@@ -136,7 +136,7 @@ jobs:
           cp artifacts/SpaceAST.zip \
             "release-assets/SpaceAST-${{ github.event.release.tag_name }}-windows-${{ matrix.target.arch }}.zip"
 
-      # 只传 tag_name/files：release 已由 tag-release.yml 建好，action 对已存在的
+      # 只传 tag_name/files：release 已由 create-release.yml 建好，action 对已存在的
       # release 走增量更新，正文、名称、预发布标记都保持原样，不会被这里改掉。
       - name: 发布产物-二进制包到 GitHub
         if: github.event.action == 'published'
@@ -372,7 +372,7 @@ jobs:
               "release-assets/SpaceAST-${{ github.event.release.tag_name }}-linux-any.gz.run"
           fi
 
-      # 只传 tag_name/files：release 已由 tag-release.yml 建好，action 对已存在的
+      # 只传 tag_name/files：release 已由 create-release.yml 建好，action 对已存在的
       # release 走增量更新，正文、名称、预发布标记都保持原样，不会被这里改掉。
       - name: 发布产物-linux 到 GitHub
         if: github.event.action == 'published'

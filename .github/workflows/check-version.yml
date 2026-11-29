@@ -1,4 +1,4 @@
-name: 版本号一致性
+name: 检查版本号
 
 on:
   pull_request:
@@ -11,11 +11,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-version-check
+  group: check-version-${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}
   cancel-in-progress: true
 
 jobs:
-  version-check:
+  check-version:
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码

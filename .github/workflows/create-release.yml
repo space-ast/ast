@@ -1,5 +1,11 @@
-name: 标签与发布
+name: 创建 Release
 
+# 在 xmake.lua 声明正式版本时打标签并创建 Release
+#
+# 正式版本号指 MAJOR.MINOR.ALTER，不带先行版本号（-alpha / -beta / -rc.1 等）。
+# 开发期声明 0.6.0-alpha.0 这种先行版本时整个流水线跳过：
+# 先行版本不上 tag、不建 release，不触发下游 release.yml 的发布构建；
+# 版本号转成 0.6.0 后的下一次推送才会真正发布。
 on:
   push:
     branches:
@@ -11,11 +17,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: tag-release-${{ github.ref }}
+  group: create-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  tag-and-release:
+  create-release:
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
@@ -25,23 +31,55 @@ jobs:
           fetch-depth: 1
 
       - name: 提取版本号
-        id: version
+        id: extract_version
         shell: bash
         run: |
-          VERSION=$(sed -n 's/^[[:space:]]*set_version("\([0-9]\+\.[0-9]\+\(\.[0-9]\+\)\?\)".*/\1/p' xmake.lua | head -1)
+          set -euo pipefail
+          # 与 scripts/ci/check-version.sh 同一套解析：set_version("X.Y.Z[-PRE][+BUILD]", {...})
+          VERSION=$(sed -n 's/^[[:space:]]*set_version[[:space:]]*([[:space:]]*"\([0-9][0-9A-Za-z.+-]*\)".*/\1/p' xmake.lua | head -n 1)
           if [ -z "$VERSION" ]; then
             echo "::error::无法从 xmake.lua 中提取版本号"
             exit 1
           fi
+          # +BUILD 是构建元数据，去除 +BUILD 后缀
+          VERSION_BASE="${VERSION%%+*}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-          echo "已提取版本号: $VERSION → 标签: v$VERSION"
+
+          # 带先行版本号的是开发中的版本
+          if [[ "$VERSION_BASE" == *-* ]]; then
+            echo "formal=false" >> "$GITHUB_OUTPUT"
+            echo "版本 $VERSION 带先行版本号"
+            exit 0
+          fi
+
+          # 正式版本必须是三段式
+          if [[ ! "$VERSION_BASE" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::版本号 $VERSION_BASE 不是 MAJOR.MINOR.ALTER 形式的正式版本"
+            exit 1
+          fi
+          TAG="v$VERSION_BASE"
+          echo "formal=true" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "VERSION: $VERSION"
+          echo "TAG: $TAG"
+
+      - name: 记录跳过信息
+        if: steps.extract_version.outputs.formal == 'false'
+        shell: bash
+        run: |
+          {
+            echo "### ⏭️ 跳过发布"
+            echo
+            echo "xmake.lua 声明的版本 \`${{ steps.extract_version.outputs.version }}\` 带先行版本号，"
+            echo "本流水线只处理正式版本（MAJOR.MINOR.ALTER），本次不打标签、不建发布。"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: 检查标签是否已存在
         id: check_tag
+        if: steps.extract_version.outputs.formal == 'true'
         shell: bash
         run: |
-          TAG="${{ steps.version.outputs.tag }}"
+          TAG="${{ steps.extract_version.outputs.tag }}"
           # 查远端而不是本地：浅克隆里没有 tag 对象, rev-parse 会永远判成不存在。
           # ls-remote 的模式是前缀匹配(refs/tags/v0.3.1 会命中 v0.3.10 / v0.3.1-rc1),
           # 所以取出 ref 名再用 -qxF 做整行精确比较。
@@ -53,29 +91,30 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: 创建标签与发布
-        if: steps.check_tag.outputs.exists == 'false'
+      - name: 创建发布
+        if: steps.extract_version.outputs.formal == 'true' && steps.check_tag.outputs.exists == 'false'
         env:
           # 必须使用 PAT 而非 GITHUB_TOKEN，否则无法触发下游的 release:published 事件
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         shell: bash
         run: |
-          TAG="${{ steps.version.outputs.tag }}"
+          TAG="${{ steps.extract_version.outputs.tag }}"
           gh release create "$TAG" \
             --title "$TAG" \
             --generate-notes \
             --target "${{ github.sha }}"
-          echo "标签与发布 $TAG 已创建"
+          echo "已创建标签与 Release: $TAG"
 
       - name: 给 data 子模块打标签
         id: tag_data
+        if: steps.extract_version.outputs.formal == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          TAG="${{ steps.version.outputs.tag }}"
+          TAG="${{ steps.extract_version.outputs.tag }}"
           DATA_REPO="space-ast/ast-data"
 
           # 获取本次发布配套的data子模块的提交 SHA
@@ -102,10 +141,10 @@ jobs:
         if: steps.tag_data.outcome == 'failure'
         shell: bash
         run: |
-          echo "::warning::ast-data 的标签 ${{ steps.version.outputs.tag }} 未打上"
+          echo "::warning::ast-data 的标签 ${{ steps.extract_version.outputs.tag }} 未打上"
           {
             echo "### ⚠️ data 子模块打标签失败"
             echo
-            echo "主仓库的 ${{ steps.version.outputs.tag }} 已发布, ast-data 上的同名标签没打上。"
-            echo "看「给 data 子模块打标签」这步的日志确认原因
+            echo "主仓库的 ${{ steps.extract_version.outputs.tag }} 已发布, ast-data 上的同名标签没打上。"
+            echo "看「给 data 子模块打标签」这步的日志确认原因"
           } >> "$GITHUB_STEP_SUMMARY"
