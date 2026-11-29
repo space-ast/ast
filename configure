@@ -4028,6 +4028,10 @@ _generate_configfile() {
     local version_major="${_ret}"
     local version_minor="${_ret2}"
     local version_alter="${_ret3}"
+    # a version may carry semver prerelease/build metadata (e.g. 1.0.0-rc1, 1.0.0+meta);
+    # VERSION_ALTER must stay numeric, so strip "-"/"+" and everything after it
+    version_alter="${version_alter%%-*}"
+    version_alter="${version_alter%%+*}"
     if test_nz "${version}"; then
         _vprint_configvar_value "VERSION" "${version}"
         _replace_configvar_value "VERSION" "${version}"; patterns="${_ret};${patterns}"

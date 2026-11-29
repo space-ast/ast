@@ -31,21 +31,21 @@ fi
 # xmake.lua 里是 `set_version("0.3.1", {...})`
 version_in_lua() {
     file_content xmake.lua \
-        | sed -n 's/^[[:space:]]*set_version[[:space:]]*("\([0-9][0-9.]*\)".*/\1/p' \
+        | sed -n 's/^[[:space:]]*set_version[[:space:]]*("\([0-9][0-9A-Za-z.+-]*\)".*/\1/p' \
         | head -n 1
 }
 
 # xmake.sh 里是 `set_version "0.3.1" "%Y%m%d"`
 version_in_sh() {
     file_content xmake.sh \
-        | sed -n 's/^[[:space:]]*set_version[[:space:]]*"\([0-9][0-9.]*\)".*/\1/p' \
+        | sed -n 's/^[[:space:]]*set_version[[:space:]]*"\([0-9][0-9A-Za-z.+-]*\)".*/\1/p' \
         | head -n 1
 }
 
 # doxyfile 里是 `PROJECT_NUMBER = 0.3.1`（等号两侧空格可有可无，行尾注释不算）
 version_in_doxyfile() {
     file_content doxyfile \
-        | sed -n 's/^[[:space:]]*PROJECT_NUMBER[[:space:]]*=[[:space:]]*\([0-9][0-9.]*\)[[:space:]]*$/\1/p' \
+        | sed -n 's/^[[:space:]]*PROJECT_NUMBER[[:space:]]*=[[:space:]]*\([0-9][0-9A-Za-z.+-]*\)[[:space:]]*$/\1/p' \
         | head -n 1
 }
 
@@ -53,7 +53,7 @@ version_in_doxyfile() {
 # 内容是 `#define AST_VERSION "0.3.1"`
 version_in_config() {
     file_content include/AstConfig.h \
-        | sed -n 's/^[[:space:]]*#define[[:space:]]*AST_VERSION[[:space:]]*"\([0-9][0-9.]*\)".*/\1/p' \
+        | sed -n 's/^[[:space:]]*#define[[:space:]]*AST_VERSION[[:space:]]*"\([0-9][0-9A-Za-z.+-]*\)".*/\1/p' \
         | head -n 1
 }
 
