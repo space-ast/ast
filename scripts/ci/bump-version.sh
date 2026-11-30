@@ -10,7 +10,7 @@
 #   scripts/ci/bump-version.sh prerelease            # 0.6.0-alpha.0 -> 0.6.0-alpha.1
 #   scripts/ci/bump-version.sh preminor --pre beta   # -> 0.7.0-beta.0
 #   scripts/ci/bump-version.sh prepatch --pre rc.3   # -> 0.6.1-rc.3
-#   scripts/ci/bump-version.sh --set 0.8.0           # 直接指定，等同 update-version.sh
+#   scripts/ci/bump-version.sh --set 0.8.0           # 直接指定，等同 set-version.sh
 #   scripts/ci/bump-version.sh --next                # 0.6.0-alpha.0 -> 0.6.0-29.g619eefa（git 派生）
 #   scripts/ci/bump-version.sh --set "$(bash scripts/ci/next-version.sh --verify)"  # 带选项的写法
 #
@@ -37,7 +37,7 @@
 #   -n, --dry-run    只打印将要得到的版本，不改文件
 #   -h, --help       显示本帮助
 #
-# 改写交给 scripts/ci/update-version.sh（perl 原地替换，保留缩进与行尾），
+# 改写交给 scripts/ci/set-version.sh（perl 原地替换，保留缩进与行尾），
 # 它改完会自动跑 scripts/ci/check-version.sh 校验五处版本号一致。
 #
 # 退出码：0 成功 · 1 版本号非法或没有递增 · 2 用法错误
@@ -68,7 +68,7 @@ usage() {
   release      只去掉预发布，核心号不动（把当前预发布转成正式版）
 
 选项:
-  --set <版本号>   直接指定新版本，不再递增（等同 update-version.sh）
+  --set <版本号>   直接指定新版本，不再递增（等同 set-version.sh）
   --next           改用 next-version.sh 生成的 git 派生版本号
                    （<基准核心号>-<提交数>.g<短 SHA>，HEAD 在 tag 上时即 tag 版本）
   --pre <标识>     预发布标识，如 beta、rc.1（带计数器时原样使用）
@@ -351,8 +351,8 @@ if [ "${dry_run}" = true ]; then
     exit 0
 fi
 
-# 实际改写与一致性校验都交给 update-version.sh
-bash scripts/ci/update-version.sh "${new}"
+# 实际改写与一致性校验都交给 set-version.sh
+bash scripts/ci/set-version.sh "${new}"
 
 echo
 echo "版本号: ${current} -> ${new}"

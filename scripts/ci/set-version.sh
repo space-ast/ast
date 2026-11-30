@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
-# 更新工程版本号，五个文件一起改：
+# 把工程版本号设为指定值，五个文件一起改：
 #   xmake.lua / xmake.sh / doxyfile / VERSION.txt / include/AstConfig.h
 #
-#   scripts/ci/update-version.sh 0.7.0     # 直接给版本号
-#   scripts/ci/update-version.sh           # 交互式输入
+#   scripts/ci/set-version.sh 0.7.0     # 直接给版本号
+#   scripts/ci/set-version.sh           # 交互式输入
 #
 # 版本号格式：MAJOR.MINOR[.ALTER][-PRERELEASE][+BUILD]，
 # 例如 0.7.0、1.0.0-rc.1；ALTER 省略按 0 处理。
