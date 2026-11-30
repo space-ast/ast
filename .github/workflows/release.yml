@@ -77,7 +77,7 @@ jobs:
       # Gitee/GitCode 那两步额外加 preserve_order（实现串行上传）：跨境实测有时只有 20–90 KB/s，
       # 同一个 job 里两路并发会把链路对半分，两个文件都拖得更久、也都更容易被掐断。
       - name: 准备发布产物-二进制包
-        if: github.event.action == 'published'
+        if: github.event.action == 'published' && !github.event.release.prerelease
         shell: bash
         run: |
           mkdir -p release-assets
@@ -87,7 +87,7 @@ jobs:
       # 只传 tag_name/files：release 已由 create-release.yml 建好，action 对已存在的
       # release 走增量更新，正文、名称、预发布标记都保持原样，不会被这里改掉。
       - name: 发布产物-二进制包到 GitHub
-        if: github.event.action == 'published'
+        if: github.event.action == 'published' && !github.event.release.prerelease
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name }}
@@ -96,7 +96,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 同步发布-二进制包到 Gitee
-        if: github.event.action == 'published'
+        if: github.event.action == 'published' && !github.event.release.prerelease
         continue-on-error: true  # 失败也不影响后续步骤
         uses: space-ast/action-git-release@v1
         timeout-minutes: 355
@@ -112,7 +112,7 @@ jobs:
           preserve_order: 'true'
 
       - name: 同步发布-二进制包到 GitCode
-        if: github.event.action == 'published'
+        if: github.event.action == 'published' && !github.event.release.prerelease
         continue-on-error: true  # 失败也不影响后续步骤
         uses: space-ast/action-git-release@v1
         timeout-minutes: 355
@@ -231,7 +231,7 @@ jobs:
       # Gitee/GitCode 那两步额外加 preserve_order（实现串行上传）：跨境实测有时只有 20–90 KB/s，
       # 同一个 job 里两路并发会把链路对半分，两个文件都拖得更久、也都更容易被掐断。
       - name: 准备发布产物-linux
-        if: github.event.action == 'published'
+        if: github.event.action == 'published' && !github.event.release.prerelease
         shell: bash
         run: |
           mkdir -p release-assets
@@ -247,7 +247,7 @@ jobs:
       # 只传 tag_name/files：release 已由 create-release.yml 建好，action 对已存在的
       # release 走增量更新，正文、名称、预发布标记都保持原样，不会被这里改掉。
       - name: 发布产物-linux 到 GitHub
-        if: github.event.action == 'published'
+        if: github.event.action == 'published' && !github.event.release.prerelease
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name }}
@@ -256,7 +256,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 同步发布-linux 产物到 Gitee
-        if: github.event.action == 'published'
+        if: github.event.action == 'published' && !github.event.release.prerelease
         continue-on-error: true  # 失败也不影响后续步骤
         uses: space-ast/action-git-release@v1
         timeout-minutes: 355
@@ -272,7 +272,7 @@ jobs:
           preserve_order: 'true'
 
       - name: 同步发布-linux 产物到 GitCode
-        if: github.event.action == 'published'
+        if: github.event.action == 'published' && !github.event.release.prerelease
         continue-on-error: true  # 失败也不影响后续步骤
         uses: space-ast/action-git-release@v1
         timeout-minutes: 355
