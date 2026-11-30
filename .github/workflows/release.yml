@@ -37,7 +37,9 @@ jobs:
           actions-cache-folder: '.xmake-cache'
           actions-cache-key: ${{ matrix.target.runner }}
 
+      # 准备发布产物
       - uses: ./.github/actions/prepare-release-assets
+        id: prepare
         with:
           plat: windows
           arch: ${{ matrix.target.arch }}
@@ -45,52 +47,17 @@ jobs:
           retention-days: 7
 
       # ── 正式发布：GitHub / Gitee / GitCode ────────────────────────────
-      # 三个平台的发布 action 都按文件名（basename）上传、不支持上传时改名，
-      # 带版本号的文件名已由 .github/actions/prepare-release-assets 统一生成，三边共用同一份 files glob。
-      # Gitee/GitCode 那两步额外加 preserve_order（实现串行上传）：跨境实测有时只有 20–90 KB/s，
-      # 同一个 job 里两路并发会把链路对半分，两个文件都拖得更久、也都更容易被掐断。
-      # 只传 tag_name/files：release 已由 create-release.yml 建好，action 对已存在的
-      # release 走增量更新，正文、名称、预发布标记都保持原样，不会被这里改掉。
-      - name: 发布产物-二进制包到 GitHub
+      # 发布策略（先发 GitHub，再串行同步 Gitee / GitCode）在
+      # .github/actions/publish-release-assets 里，release 与 nightly 共用。
+      - uses: ./.github/actions/publish-release-assets
         if: github.event.action == 'published' && !github.event.release.prerelease
-        uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.release.tag_name }}
-          files: assets/*.zip
-          fail_on_unmatched_files: true
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 同步发布-二进制包到 Gitee
-        if: github.event.action == 'published' && !github.event.release.prerelease
-        continue-on-error: true  # 失败也不影响后续步骤
-        uses: space-ast/action-git-release@v1
-        timeout-minutes: 355
-        with:
-          platform: gitee
-          repository: space-ast/ast
-          token: ${{ secrets.GITEE_TOKEN }}
           tag_name: ${{ github.event.release.tag_name }}
           name: ${{ github.event.release.name }}
           body: ${{ github.event.release.body }}
-          files: assets/*.zip
-          fail_on_unmatched_files: 'true'
-          preserve_order: 'true'
-
-      - name: 同步发布-二进制包到 GitCode
-        if: github.event.action == 'published' && !github.event.release.prerelease
-        continue-on-error: true  # 失败也不影响后续步骤
-        uses: space-ast/action-git-release@v1
-        timeout-minutes: 355
-        with:
-          platform: gitcode
-          repository: space-ast/ast
-          token: ${{ secrets.GITCODE_TOKEN }}
-          tag_name: ${{ github.event.release.tag_name }}
-          name: ${{ github.event.release.name }}
-          body: ${{ github.event.release.body }}
-          files: assets/*.zip
-          fail_on_unmatched_files: 'true'
-          preserve_order: 'true'
+          files: ${{ steps.prepare.outputs.assets_dir }}/*
+          gitee_token: ${{ secrets.GITEE_TOKEN }}
+          gitcode_token: ${{ secrets.GITCODE_TOKEN }}
 
   # Linux 在 manylinux_2_28 容器里构建：AlmaLinux 8 + glibc 2.28
   release-linux:
@@ -139,7 +106,9 @@ jobs:
       - name: 准备 Python
         uses: ./.github/actions/setup-manylinux-python
 
+      # 准备发布产物
       - uses: ./.github/actions/prepare-release-assets
+        id: prepare
         with:
           plat: linux
           arch: ${{ matrix.arch }}
@@ -147,49 +116,14 @@ jobs:
           retention-days: 7
 
       # ── 正式发布：GitHub / Gitee / GitCode ────────────────────────────
-      # 三个平台的发布 action 都按文件名（basename）上传、不支持上传时改名，
-      # 带版本号的文件名已由 .github/actions/prepare-release-assets 统一生成，三边共用同一份 files glob。
-      # Gitee/GitCode 那两步额外加 preserve_order（实现串行上传）：跨境实测有时只有 20–90 KB/s，
-      # 同一个 job 里两路并发会把链路对半分，两个文件都拖得更久、也都更容易被掐断。
-      # 只传 tag_name/files：release 已由 create-release.yml 建好，action 对已存在的
-      # release 走增量更新，正文、名称、预发布标记都保持原样，不会被这里改掉。
-      - name: 发布产物-linux 到 GitHub
+      # 发布策略（先发 GitHub，再串行同步 Gitee / GitCode）在
+      # .github/actions/publish-release-assets 里，release 与 nightly 共用。
+      - uses: ./.github/actions/publish-release-assets
         if: github.event.action == 'published' && !github.event.release.prerelease
-        uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.release.tag_name }}
-          files: assets/*
-          fail_on_unmatched_files: true
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 同步发布-linux 产物到 Gitee
-        if: github.event.action == 'published' && !github.event.release.prerelease
-        continue-on-error: true  # 失败也不影响后续步骤
-        uses: space-ast/action-git-release@v1
-        timeout-minutes: 355
-        with:
-          platform: gitee
-          repository: space-ast/ast
-          token: ${{ secrets.GITEE_TOKEN }}
           tag_name: ${{ github.event.release.tag_name }}
           name: ${{ github.event.release.name }}
           body: ${{ github.event.release.body }}
-          files: assets/*
-          fail_on_unmatched_files: 'true'
-          preserve_order: 'true'
-
-      - name: 同步发布-linux 产物到 GitCode
-        if: github.event.action == 'published' && !github.event.release.prerelease
-        continue-on-error: true  # 失败也不影响后续步骤
-        uses: space-ast/action-git-release@v1
-        timeout-minutes: 355
-        with:
-          platform: gitcode
-          repository: space-ast/ast
-          token: ${{ secrets.GITCODE_TOKEN }}
-          tag_name: ${{ github.event.release.tag_name }}
-          name: ${{ github.event.release.name }}
-          body: ${{ github.event.release.body }}
-          files: assets/*
-          fail_on_unmatched_files: 'true'
-          preserve_order: 'true'
+          files: ${{ steps.prepare.outputs.assets_dir }}/*
+          gitee_token: ${{ secrets.GITEE_TOKEN }}
+          gitcode_token: ${{ secrets.GITCODE_TOKEN }}

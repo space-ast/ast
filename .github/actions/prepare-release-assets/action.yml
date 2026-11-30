@@ -15,10 +15,19 @@ inputs:
   tag:
     description: 发布资产文件名里的版本标记(例如 v1.2.3 或 nightly)
     required: true
+  assets_dir:
+    description: 存放产物的目录
+    required: false
+    default: assets
   retention-days:
     description: 产物保留天数
     required: false
     default: '3'
+
+outputs:
+  assets_dir:
+    description: 产物所在目录
+    value: ${{ inputs.assets_dir }}
 
 runs:
   using: composite
@@ -89,26 +98,27 @@ runs:
 
     # 三个平台的发布 action 都按文件名上传、不支持上传时改名，
     # 所以在这里就按 SpaceAST-<tag>-<平台>-<架构> 复制成最终文件名；
-    # release 和 nightly 的发布步骤共用同一个 assets/ 目录。
+    # release 和 nightly 的发布步骤共用同一个产物目录（默认 assets/）。
     - name: 准备发布产物
       shell: bash
       env:
         TAG: ${{ inputs.tag }}
         PLATFORM: ${{ inputs.plat }}
         ARCH: ${{ inputs.arch }}
+        ASSETS_DIR: ${{ inputs.assets_dir }}
       run: |
         # 手动触发 release.yml 时没有 tag，用 dev 兜底，免得文件名里出现连续两个连字符
         tag="${TAG:-dev}"
-        mkdir -p assets
-        cp artifacts/SpaceAST.zip "assets/SpaceAST-${tag}-${PLATFORM}-${ARCH}.zip"
+        mkdir -p "${ASSETS_DIR}"
+        cp artifacts/SpaceAST.zip "${ASSETS_DIR}/SpaceAST-${tag}-${PLATFORM}-${ARCH}.zip"
         # 自安装源码包是纯源码、不含架构，只由 Linux x86_64 产出并发布
         if [ "${PLATFORM}" = "linux" ] && [ "${ARCH}" = "x86_64" ]; then
-          cp artifacts/SpaceAST.gz.run "assets/SpaceAST-${tag}-linux-any.gz.run"
+          cp artifacts/SpaceAST.gz.run "${ASSETS_DIR}/SpaceAST-${tag}-linux-any.gz.run"
         fi
 
     - name: 上传产物
       uses: actions/upload-artifact@v4
       with:
         name: SpaceAST-${{ inputs.tag }}-${{ inputs.plat }}-${{ inputs.arch }}
-        path: assets/
+        path: ${{ inputs.assets_dir }}
         retention-days: ${{ inputs.retention-days }}
