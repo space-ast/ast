@@ -34,7 +34,7 @@ runs:
     # arm64 上拿不到 Qt：Windows 的 windows-11-arm 和 Linux 的 linux_arm64 都没有官方构建
     - name: 配置Qt环境
       if: inputs.arch != 'arm64'
-      shell: bash
+      shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
       run: |
         xrepo install -y aqt
         xrepo info aqt
@@ -93,7 +93,7 @@ runs:
           --max-glibc=2.23 --max-glibcxx=3.4.21 --glibcxx=fail \
           --glibc-exception='lib/libcrypto.so*:2.25' \
           --glibc-exception='lib/libcurl.so*:2.28' \
-          --glibcxx-exception='lib/AstPluginCppHTTP.so:3.4.22'
+          --glibcxx-exception='lib/libAstPluginCppHTTP.so:3.4.22'
 
     # 三个平台的发布 action 都按文件名上传、不支持上传时改名，
     # 所以在这里就按 SpaceAST-<tag>-<平台>-<架构> 复制成最终文件名；
