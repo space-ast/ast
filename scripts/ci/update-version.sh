@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# 更新工程版本号，四个文件一起改：
-#   xmake.lua / xmake.sh / doxyfile / include/AstConfig.h
+# 更新工程版本号，五个文件一起改：
+#   xmake.lua / xmake.sh / doxyfile / VERSION.txt / include/AstConfig.h
 #
 #   scripts/ci/update-version.sh 0.7.0     # 直接给版本号
 #   scripts/ci/update-version.sh           # 交互式输入
@@ -45,6 +45,8 @@ export NEW_VERSION="${version}" V_MAJOR="${major}" V_MINOR="${minor}" V_ALTER="$
 perl -pi -e 's/^(\s*set_version\s*\(\s*")[0-9][0-9A-Za-z.+-]*/$1$ENV{NEW_VERSION}/' xmake.lua
 perl -pi -e 's/^(\s*set_version\s+")[0-9][0-9A-Za-z.+-]*/$1$ENV{NEW_VERSION}/'    xmake.sh
 perl -pi -e 's/^(\s*PROJECT_NUMBER\s*=\s*)[0-9][0-9A-Za-z.+-]*/$1$ENV{NEW_VERSION}/' doxyfile
+# VERSION.txt 只有一行裸版本号，整体重写
+printf '%s\n' "${version}" > VERSION.txt
 perl -pi -e '
     s/^(\s*#define\s+AST_VERSION\s+")[^"]*/$1$ENV{NEW_VERSION}/;
     s/^(\s*#define\s+AST_VERSION_MAJOR\s+)\S+/$1$ENV{V_MAJOR}/;

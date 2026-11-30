@@ -5,7 +5,7 @@ description: 把 assets/ 里的产物发到 GitHub Release，并串行同步到 
 # composite 里拿不到 secrets，两个镜像 token 只能由调用方作为输入传进来。
 inputs:
   tag_name:
-    description: Release 的 tag 名(nightly 固定传 nightly)
+    description: Release 的 tag 名
     required: true
   name:
     description: Release 名称；留空时各 action 会退回 tag 名

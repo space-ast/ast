@@ -1,26 +1,30 @@
-name: 每夜版
+name: 预发布版
 
-# 预发布：将主分支的最新提交发布为 nightly release
+# 预发布：将主分支的最新提交发布为 prerelease 标签下的预发布 release
 #
 # 在两种情况下运行：
-#   - 每天定时
-#   - 手动触发（立刻刷新 nightly 时用；在别的分支/标签上触发会把 nightly 指到那个提交）
+#   - 手动触发（立刻刷新 prerelease 时用；在别的分支/标签上触发会把 prerelease 指到那个提交）
+#   - 主分支上 VERSION.txt 变更（版本号 bump 时自动重刷）
 #
 # 正式版本发版走 release.yml，两者互不影响：
-# 夜里构建失败不会牵连发版，发版慢也不会耽误 nightly
+# 预发布构建失败不会牵连发版，发版慢也不会耽误 prerelease
 on:
-  schedule:
-    # 刻意避开整点：GitHub 的定时任务在整点最拥挤
-    - cron: '17 19 * * *'
   workflow_dispatch:
+  push:
+    # 只在主分支上运行：保证 prerelease 指向主分支的最新提交
+    branches:
+      - master
+    # 只在 VERSION.txt 变更时即版本号递增时运行
+    paths:
+      - VERSION.txt
 
 permissions:
-  # 移动 nightly tag、上传 release 资产需要
+  # 移动 prerelease tag、上传 release 资产需要
   contents: write
 
 jobs:
-  # nightly 是固定标签，每次覆盖。先移动标签、构建与上传随后进行：
-  # 构建失败时 nightly release 仍留着上一批资产，标签只标记这批资产对应的提交。
+  # prerelease 是固定标签，每次覆盖。先移动标签、构建与上传随后进行：
+  # 构建失败时 prerelease release 仍留着上一批资产，标签只标记这批资产对应的提交。
   update-tag:
     runs-on: ubuntu-latest
     steps:
@@ -30,13 +34,13 @@ jobs:
           # 全量历史有 250+ MB 而 HEAD 快照只有 12 MB，这里没必要拉历史。
           fetch-depth: 1
 
-      - name: 移动 nightly tag
+      - name: 移动 prerelease tag
         shell: bash
         run: |
-          git tag -f nightly "${{ github.sha }}"
-          git push -f origin nightly
+          git tag -f prerelease "${{ github.sha }}"
+          git push -f origin prerelease
 
-  nightly-windows:
+  prerelease-windows:
     needs: update-tag
     # 标签没推上去不该挡住构建：release 资产照样能覆盖，标签下轮再补
     if: ${{ !cancelled() }}
@@ -50,7 +54,7 @@ jobs:
     runs-on: ${{ matrix.target.runner }}
     concurrency:
       # 跨境上传要几百分钟，别让新的一次把正在上传的 job 取消掉
-      group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-nightly-windows-${{ matrix.target.arch }}
+      group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-prerelease-windows-${{ matrix.target.arch }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -70,21 +74,21 @@ jobs:
         with:
           plat: windows
           arch: ${{ matrix.target.arch }}
-          tag: nightly
+          tag: prerelease
           retention-days: 3
 
-      # ── nightly 预发布：GitHub / Gitee / GitCode ──────────────────────
-      # nightly 用固定的 nightly 标签反复覆盖，所以每次都按文件名覆盖同名附件
+      # ── prerelease 预发布：GitHub / Gitee / GitCode ───────────────────
+      # prerelease 用固定的 prerelease 标签反复覆盖，所以每次都按文件名覆盖同名附件
 
       # 发布说明里的时间戳用北京时间。runner 是 UTC，用 date -u -d 直接做偏移，
       # 不依赖 tzdata（Windows runner 的 Git Bash 没有 zoneinfo），容器里的 coreutils 行为一致。
-      - name: 生成 nightly 发布说明
-        id: nightly_note
+      - name: 生成 prerelease 发布说明
+        id: prerelease_note
         shell: bash
         run: |
           {
             echo 'body<<EOF_BODY'
-            echo '流水线每夜自动构建的先行版本, 随主分支自动更新'
+            echo '随主分支自动更新的先行版本'
             echo
             echo "最近更新：$(date -u -d '+8 hours' '+%Y-%m-%d %H:%M')(UTC+8)"
             echo 'EOF_BODY'
@@ -93,18 +97,18 @@ jobs:
       # 发布产物
       - uses: ./.github/actions/publish-release-assets
         with:
-          tag_name: nightly
-          name: Nightly Build-预发布版
-          body: ${{ steps.nightly_note.outputs.body }}
+          tag_name: prerelease
+          name: Prerelease Build-预发布版
+          body: ${{ steps.prerelease_note.outputs.body }}
           prerelease: 'true'
           files: ${{ steps.prepare.outputs.assets_dir }}/*
           gitee_token: ${{ secrets.GITEE_TOKEN }}
           gitcode_token: ${{ secrets.GITCODE_TOKEN }}
 
   # Linux 在 manylinux_2_28 容器里构建：AlmaLinux 8 + glibc 2.28
-  nightly-linux:
+  prerelease-linux:
     needs: update-tag
-    # 同 nightly-windows：标签没推上去不该挡住构建
+    # 同 prerelease-windows：标签没推上去不该挡住构建
     if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
@@ -127,8 +131,8 @@ jobs:
       # （error: Running xmake as root is extremely dangerous and no longer supported.）
       XMAKE_ROOT: y
     concurrency:
-      # 同 nightly-windows：跨境上传要几百分钟，别取消正在上传的 job
-      group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-nightly-linux-${{ matrix.arch }}
+      # 同 prerelease-windows：跨境上传要几百分钟，别取消正在上传的 job
+      group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-prerelease-linux-${{ matrix.arch }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -157,20 +161,20 @@ jobs:
         with:
           plat: linux
           arch: ${{ matrix.arch }}
-          tag: nightly
+          tag: prerelease
           retention-days: 3
 
-      # ── nightly 预发布：GitHub / Gitee / GitCode ──────────────────────
+      # ── prerelease 预发布：GitHub / Gitee / GitCode ───────────────────
 
       # 发布说明里的时间戳用北京时间。runner 是 UTC，用 date -u -d 直接做偏移，
       # 不依赖 tzdata（Windows runner 的 Git Bash 没有 zoneinfo），容器里的 coreutils 行为一致。
-      - name: 生成 nightly 发布说明
-        id: nightly_note
+      - name: 生成 prerelease 发布说明
+        id: prerelease_note
         shell: bash
         run: |
           {
             echo 'body<<EOF_BODY'
-            echo '流水线每夜自动构建的先行版本, 随主分支自动更新'
+            echo '随主分支自动更新的先行版本'
             echo
             echo "最近更新：$(date -u -d '+8 hours' '+%Y-%m-%d %H:%M')(UTC+8)"
             echo 'EOF_BODY'
@@ -179,9 +183,9 @@ jobs:
       # 发布产物
       - uses: ./.github/actions/publish-release-assets
         with:
-          tag_name: nightly
-          name: Nightly Build-预发布版
-          body: ${{ steps.nightly_note.outputs.body }}
+          tag_name: prerelease
+          name: Prerelease Build-预发布版
+          body: ${{ steps.prerelease_note.outputs.body }}
           prerelease: 'true'
           files: ${{ steps.prepare.outputs.assets_dir }}/*
           gitee_token: ${{ secrets.GITEE_TOKEN }}

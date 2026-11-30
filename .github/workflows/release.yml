@@ -47,8 +47,6 @@ jobs:
           retention-days: 7
 
       # ── 正式发布：GitHub / Gitee / GitCode ────────────────────────────
-      # 发布策略（先发 GitHub，再串行同步 Gitee / GitCode）在
-      # .github/actions/publish-release-assets 里，release 与 nightly 共用。
       - uses: ./.github/actions/publish-release-assets
         if: github.event.action == 'published' && !github.event.release.prerelease
         with:
@@ -116,8 +114,6 @@ jobs:
           retention-days: 7
 
       # ── 正式发布：GitHub / Gitee / GitCode ────────────────────────────
-      # 发布策略（先发 GitHub，再串行同步 Gitee / GitCode）在
-      # .github/actions/publish-release-assets 里，release 与 nightly 共用。
       - uses: ./.github/actions/publish-release-assets
         if: github.event.action == 'published' && !github.event.release.prerelease
         with:

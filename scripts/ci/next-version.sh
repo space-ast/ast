@@ -207,8 +207,8 @@ if ! printf '%s\n' "${declared}" | awk -v mode=validate "${SEMVER_AWK}"; then
     exit 2
 fi
 
-# 只认可达的语义化 tag：nightly、v0.2、v0.1-beta 这类不合规 tag 直接忽略；
-# 不用 git describe 是因为它按“最近”选 tag，本仓库会选中移动 tag nightly
+# 只认可达的语义化 tag，不合规 tag 直接忽略；
+# 不用 git describe 是因为它按“最近”选 tag，本仓库会选中移动 tag prerelease
 max_tag="$(git tag --merged HEAD --list '*' | awk -v mode=max "${SEMVER_AWK}")"
 
 head_commit="$(git rev-parse HEAD)"

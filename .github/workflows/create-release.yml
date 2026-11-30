@@ -1,6 +1,6 @@
 name: 创建 Release
 
-# 在 xmake.lua 声明正式版本时打标签并创建 Release
+# 在 VERSION.txt 声明正式版本时打标签并创建 Release
 #
 # 正式版本号指 MAJOR.MINOR.ALTER，不带先行版本号（-alpha / -beta / -rc.1 等）。
 # 开发期声明 0.6.0-alpha.0 这种先行版本时整个流水线跳过：
@@ -11,7 +11,7 @@ on:
     branches:
       - master
     paths:
-      - 'xmake.lua'
+      - 'VERSION.txt'
 
 permissions:
   contents: write
@@ -27,7 +27,7 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v4
         with:
-          # 只读 xmake.lua + 查远端 tag，不需要本地历史
+          # 只读 VERSION.txt + 查远端 tag，不需要本地历史
           fetch-depth: 1
 
       - name: 提取版本号
@@ -35,10 +35,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # 与 scripts/ci/check-version.sh 同一套解析：set_version("X.Y.Z[-PRE][+BUILD]", {...})
-          VERSION=$(sed -n 's/^[[:space:]]*set_version[[:space:]]*([[:space:]]*"\([0-9][0-9A-Za-z.+-]*\)".*/\1/p' xmake.lua | head -n 1)
+          # VERSION.txt 只有一行裸版本号；只取首行并去掉空白
+          VERSION=$(head -n 1 VERSION.txt | tr -d '[:space:]')
           if [ -z "$VERSION" ]; then
-            echo "::error::无法从 xmake.lua 中提取版本号"
+            echo "::error::无法从 VERSION.txt 中提取版本号"
             exit 1
           fi
           # +BUILD 是构建元数据，去除 +BUILD 后缀
@@ -70,7 +70,7 @@ jobs:
           {
             echo "### ⏭️ 跳过发布"
             echo
-            echo "xmake.lua 声明的版本 \`${{ steps.extract_version.outputs.version }}\` 带先行版本号，"
+            echo "VERSION.txt 声明的版本 \`${{ steps.extract_version.outputs.version }}\` 带先行版本号，"
             echo "本流水线只处理正式版本（MAJOR.MINOR.ALTER），本次不打标签、不建发布。"
           } >> "$GITHUB_STEP_SUMMARY"
 

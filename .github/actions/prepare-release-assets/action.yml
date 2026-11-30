@@ -1,10 +1,9 @@
 name: 准备发布产物
 description: 配置 Qt、编译 debug/release、打包 zip 与自安装源码包、按版本号准备发布资产、上传产物，并在 Linux 上校验 ABI 门槛
 
-# release.yml 和 nightly.yml 共用这一套构建步骤，差异全部收敛成输入：
-#   - Windows 上编译 debug 和 release，Linux 上只编译 release
-#   - 自安装源码包在 Linux x86_64 上打包
-#   - ABI 门槛在 Linux 上校验
+# - Windows 上编译 debug 和 release，Linux 上只编译 release
+# - 自安装源码包在 Linux x86_64 上打包
+# - ABI 门槛在 Linux 上校验
 inputs:
   plat:
     description: 编译平台(windows 或 linux)
@@ -13,7 +12,7 @@ inputs:
     description: 编译架构(x64 / x86 / arm64 / x86_64)
     required: true
   tag:
-    description: 发布资产文件名里的版本标记(例如 v1.2.3 或 nightly)
+    description: 发布资产文件名里的版本标记
     required: true
   assets_dir:
     description: 存放产物的目录
@@ -98,7 +97,7 @@ runs:
 
     # 三个平台的发布 action 都按文件名上传、不支持上传时改名，
     # 所以在这里就按 SpaceAST-<tag>-<平台>-<架构> 复制成最终文件名；
-    # release 和 nightly 的发布步骤共用同一个产物目录（默认 assets/）。
+    # release 和 prerelease 的发布步骤共用同一个产物目录（默认 assets/）。
     - name: 准备发布产物
       shell: bash
       env:
