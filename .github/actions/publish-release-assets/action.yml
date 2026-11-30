@@ -1,0 +1,76 @@
+name: 发布产物
+description: 把 assets/ 里的产物发到 GitHub Release，并串行同步到 Gitee / GitCode 镜像
+
+# 发布产物：先 GitHub，再 Gitee、GitCode；镜像平台失败不判定整个 job 失败。
+# composite 里拿不到 secrets，两个镜像 token 只能由调用方作为输入传进来。
+inputs:
+  tag_name:
+    description: Release 的 tag 名
+    required: true
+  name:
+    description: Release 名称；留空时各 action 会退回 tag 名
+    required: false
+    default: ''
+  body:
+    description: Release 正文
+    required: false
+    default: ''
+  prerelease:
+    description: 是否标记为预发布(true / false)
+    required: false
+    default: 'false'
+  files:
+    description: 待上传附件的 glob, 例如 assets/*.zip 或 assets/*
+    required: true
+  gitee_token:
+    description: Gitee 访问令牌
+    required: true
+  gitcode_token:
+    description: GitCode 访问令牌
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: 发布到 GitHub
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ inputs.tag_name }}
+        name: ${{ inputs.name }}
+        body: ${{ inputs.body }}
+        prerelease: ${{ inputs.prerelease }}
+        files: ${{ inputs.files }}
+        fail_on_unmatched_files: true
+        token: ${{ github.token }}
+
+    # 跨境实测有时只有 20–90 KB/s，两个文件并发会把链路对半分，
+    # 所以镜像这边用 preserve_order 串行上传；失败也不影响后续步骤。
+    - name: 发布到 Gitee
+      continue-on-error: true
+      uses: space-ast/action-git-release@v1
+      with:
+        platform: gitee
+        repository: space-ast/ast
+        token: ${{ inputs.gitee_token }}
+        tag_name: ${{ inputs.tag_name }}
+        name: ${{ inputs.name }}
+        body: ${{ inputs.body }}
+        prerelease: ${{ inputs.prerelease }}
+        files: ${{ inputs.files }}
+        fail_on_unmatched_files: 'true'
+        preserve_order: 'true'
+
+    - name: 发布到 GitCode
+      continue-on-error: true
+      uses: space-ast/action-git-release@v1
+      with:
+        platform: gitcode
+        repository: space-ast/ast
+        token: ${{ inputs.gitcode_token }}
+        tag_name: ${{ inputs.tag_name }}
+        name: ${{ inputs.name }}
+        body: ${{ inputs.body }}
+        prerelease: ${{ inputs.prerelease }}
+        files: ${{ inputs.files }}
+        fail_on_unmatched_files: 'true'
+        preserve_order: 'true'

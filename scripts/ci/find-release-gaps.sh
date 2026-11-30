@@ -185,8 +185,7 @@ main() {
     # gh 自己会先读 GH_TOKEN / GITHUB_TOKEN, 读不到再退回本机 `gh auth login` 的登录态；
     # 确实没有凭据时 gh 会自己报错, 脚本按非零退出。
     #
-    # releases/latest 取的是最新一个非草稿、非预发布的 release, 所以 nightly(prerelease)
-    # 不会命中, 拿到的一定是最新正式版。
+    # releases/latest 取的是最新一个非草稿、非预发布的 release, 所以预发布不会命中, 拿到的一定是最新正式版。
     tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)
     case "$tag" in
         ""|null) die "取不到最新正式版的 tag" ;;

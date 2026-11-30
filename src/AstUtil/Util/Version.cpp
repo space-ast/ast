@@ -460,7 +460,7 @@ int Version::compare(const Version& other) const
 
 const Version& aVersion()
 {
-    static const Version version(AST_VERSION_MAJOR, AST_VERSION_MINOR, AST_VERSION_ALTER);
+    static const Version version = Version::Parse(AST_VERSION);
     return version;
 }
 

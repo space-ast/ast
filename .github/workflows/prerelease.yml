@@ -1,0 +1,223 @@
+name: 预发布版
+
+# 预发布：将主分支的最新提交发布为 prerelease 标签下的预发布 release
+#
+# 在两种情况下运行：
+#   - 手动触发（立刻刷新 prerelease 时用；在别的分支/标签上触发会把 prerelease 指到那个提交）
+#   - 主分支上 VERSION.txt 变更（版本号 bump 时自动重刷）
+#
+# 正式版本发版走 release.yml，两者互不影响：
+# 预发布构建失败不会牵连发版，发版慢也不会耽误 prerelease
+on:
+  workflow_dispatch:
+  push:
+    # 只在主分支上运行：保证 prerelease 指向主分支的最新提交
+    branches:
+      - master
+    # 只在 VERSION.txt 变更时即版本号递增时运行
+    paths:
+      - VERSION.txt
+
+permissions:
+  # 移动 prerelease tag、上传 release 资产需要
+  contents: write
+
+concurrency:
+  # prerelease 标签和资产是全局共享的：两次 run 并行会交错成标签指向 A、资产来自 B。
+  # 整个工作流用同一个 group 串行，不取消正在跑的那次（跨境上传要几百分钟）。
+  # 排队期间又来了新 run 时，GitHub 会丢掉排队中的旧 run，只构建最新的那次。
+  group: prerelease-publish
+  cancel-in-progress: false
+
+jobs:
+  # prerelease 是固定标签，每次覆盖。先移动标签、构建与上传随后进行：
+  # 构建失败时 prerelease release 仍留着上一批资产，标签只标记这批资产对应的提交。
+  update-tag:
+    runs-on: ubuntu-latest
+    outputs:
+      # 过期的 run 不发布：false 时下游构建与上传全部跳过
+      publish: ${{ steps.guard.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # ls-remote 不读本地历史，tag 也只打在 github.sha（即 HEAD）上，
+          # 全量历史有 250+ MB 而 HEAD 快照只有 12 MB，这里没必要拉历史。
+          fetch-depth: 1
+
+      # 重跑旧 run 时 github.sha 仍是那次的旧提交，直接推会把 prerelease 标签拉回去，构建随后还会用旧产物覆盖新资产。
+      # 自动触发的 run 只在提交仍是 master 顶端时发布；手动触发可能故意指向别的分支/标签，不拦。
+      - name: 判断是否需要发布
+        id: guard
+        shell: bash
+        run: |
+          # 手动触发可能故意指向别的分支/标签，直接放行
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "手动触发，发布 ${{ github.sha }}"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # 其它事件也走下面的顶端校验，不会无条件放行
+          # ls-remote 不读本地历史，只取远端 master 顶端
+          TIP="$(git ls-remote origin refs/heads/master | awk '{print $1}')"
+          if [ -z "${TIP}" ]; then
+            echo "::warning::取不到远端 master 顶端（ls-remote 失败），跳过发布"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "${TIP}" != "${{ github.sha }}" ]; then
+            echo "::warning::本次提交 ${{ github.sha }} 不是 master 当前顶端 ${TIP}（疑似重跑旧 run），跳过发布"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 移动 prerelease tag
+        if: steps.guard.outputs.publish == 'true'
+        # 标签没推上去不该挡住构建：release 资产照样能覆盖，标签下轮再补
+        continue-on-error: true
+        shell: bash
+        run: |
+          git tag -f prerelease "${{ github.sha }}"
+          git push -f origin prerelease
+
+  prerelease-windows:
+    needs: update-tag
+    # 过期的自动 run 不发布；标签推送失败不影响构建（那一步是 continue-on-error）
+    if: needs.update-tag.outputs.publish == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { runner: windows-2022,   arch: x64   }
+          - { runner: windows-2022,   arch: x86   }
+          - { runner: windows-11-arm, arch: arm64 }
+    runs-on: ${{ matrix.target.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          # this is not supported, use dev branch instead
+          # xmake-version: local#
+          xmake-version: branch@dev
+          actions-cache-folder: '.xmake-cache'
+          actions-cache-key: ${{ matrix.target.runner }}
+
+      # 准备发布产物
+      - uses: ./.github/actions/prepare-release-assets
+        id: prepare
+        with:
+          plat: windows
+          arch: ${{ matrix.target.arch }}
+          tag: prerelease
+          retention-days: 3
+
+      # ── prerelease 预发布：GitHub / Gitee / GitCode ───────────────────
+      # prerelease 用固定的 prerelease 标签反复覆盖，所以每次都按文件名覆盖同名附件
+
+      # 发布说明里的时间戳用北京时间。runner 是 UTC，用 date -u -d 直接做偏移，
+      # 不依赖 tzdata（Windows runner 的 Git Bash 没有 zoneinfo），容器里的 coreutils 行为一致。
+      - name: 生成 prerelease 发布说明
+        id: prerelease_note
+        shell: bash
+        run: |
+          {
+            echo 'body<<EOF_BODY'
+            echo '随主分支自动更新的先行版本'
+            echo
+            echo "最近更新：$(date -u -d '+8 hours' '+%Y-%m-%d %H:%M')(UTC+8)"
+            echo 'EOF_BODY'
+          } >> "$GITHUB_OUTPUT"
+
+      # 发布产物
+      - uses: ./.github/actions/publish-release-assets
+        with:
+          tag_name: prerelease
+          name: Prerelease Build-预发布版
+          body: ${{ steps.prerelease_note.outputs.body }}
+          prerelease: 'true'
+          files: ${{ steps.prepare.outputs.assets_dir }}/*
+          gitee_token: ${{ secrets.GITEE_TOKEN }}
+          gitcode_token: ${{ secrets.GITCODE_TOKEN }}
+
+  # Linux 在 manylinux_2_28 容器里构建：AlmaLinux 8 + glibc 2.28
+  prerelease-linux:
+    needs: update-tag
+    # 同 prerelease-windows：过期 run 不发布
+    if: needs.update-tag.outputs.publish == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            image: manylinux_2_28_x86_64
+            arch: x86_64
+          - runner: ubuntu-22.04-arm
+            image: manylinux_2_28_aarch64
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: quay.io/pypa/${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # 容器里以 root 运行，xmake 默认拒绝工作，需要设置 XMAKE_ROOT=y 才能正常工作
+      # （error: Running xmake as root is extremely dangerous and no longer supported.）
+      XMAKE_ROOT: y
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: 配置系统依赖
+        uses: ./.github/actions/setup-manylinux-deps
+        with:
+          # 发布构建额外打印工具链诊断，便于排查 ABI 相关问题时对照
+          diagnostics: 'true'
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: branch@dev
+          actions-cache-folder: '.xmake-cache'
+          actions-cache-key: ${{ matrix.image }}
+
+      # Python 要在 composite 之前就绪：Qt（aqt）和 AstPy 都依赖它
+      - name: 准备 Python
+        uses: ./.github/actions/setup-manylinux-python
+
+      # 准备发布产物
+      - uses: ./.github/actions/prepare-release-assets
+        id: prepare
+        with:
+          plat: linux
+          arch: ${{ matrix.arch }}
+          tag: prerelease
+          retention-days: 3
+
+      # ── prerelease 预发布：GitHub / Gitee / GitCode ───────────────────
+
+      # 发布说明里的时间戳用北京时间。runner 是 UTC，用 date -u -d 直接做偏移，
+      # 不依赖 tzdata（Windows runner 的 Git Bash 没有 zoneinfo），容器里的 coreutils 行为一致。
+      - name: 生成 prerelease 发布说明
+        id: prerelease_note
+        shell: bash
+        run: |
+          {
+            echo 'body<<EOF_BODY'
+            echo '随主分支自动更新的先行版本'
+            echo
+            echo "最近更新：$(date -u -d '+8 hours' '+%Y-%m-%d %H:%M')(UTC+8)"
+            echo 'EOF_BODY'
+          } >> "$GITHUB_OUTPUT"
+
+      # 发布产物
+      - uses: ./.github/actions/publish-release-assets
+        with:
+          tag_name: prerelease
+          name: Prerelease Build-预发布版
+          body: ${{ steps.prerelease_note.outputs.body }}
+          prerelease: 'true'
+          files: ${{ steps.prepare.outputs.assets_dir }}/*
+          gitee_token: ${{ secrets.GITEE_TOKEN }}
+          gitcode_token: ${{ secrets.GITCODE_TOKEN }}
