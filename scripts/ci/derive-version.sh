@@ -2,10 +2,10 @@
 #
 # 根据 git 历史与 tag，为当前提交生成带先行版本（prerelease）的 semver 版本号。
 #
-#   scripts/ci/next-version.sh                 # 例：0.6.0-29.g619eefa
-#   scripts/ci/next-version.sh --require-clean # 工作区有跟踪文件改动就失败
-#   scripts/ci/next-version.sh --verify        # 校验合法 semver 且不早于最近 tag
-#   scripts/ci/next-version.sh --base 0.7.0    # 覆盖 xmake.lua 里的声明版本
+#   scripts/ci/derive-version.sh                 # 例：0.6.0-29.g619eefa
+#   scripts/ci/derive-version.sh --require-clean # 工作区有跟踪文件改动就失败
+#   scripts/ci/derive-version.sh --verify        # 校验合法 semver 且不早于最近 tag
+#   scripts/ci/derive-version.sh --base 0.7.0    # 覆盖 xmake.lua 里的声明版本
 #
 # 版本号 = <基准核心号>-<距最近语义化 tag 的提交数>.g<短 SHA>
 #
@@ -43,7 +43,7 @@ cd "${root}"
 
 usage() {
     cat <<'EOF'
-用法: scripts/ci/next-version.sh [选项]
+用法: scripts/ci/derive-version.sh [选项]
 
   --base <版本号>   覆盖 xmake.lua 里的声明版本
   --require-clean   工作区有未提交的跟踪文件改动时失败（忽略子模块与未跟踪文件）

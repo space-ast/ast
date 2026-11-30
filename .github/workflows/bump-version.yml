@@ -6,7 +6,7 @@ name: 递增预发布版本号
 #   预发布号                    -> 递增
 #   正式版 + tag 不存在         -> 跳过（create-release.yml 还没来得及打 tag）
 #   正式版 + tag 指向 HEAD      -> 跳过（就是发版提交本身，重跑也安全）
-#   正式版 + tag 指向更早的提交  -> 递增（发版已完成，next-version.sh 补一个 minor）
+#   正式版 + tag 指向更早的提交  -> 递增（发版已完成，derive-version.sh 补一个 minor）
 #
 # 推送用 RELEASE_TOKEN（PAT）：GITHUB_TOKEN 推的提交不会触发其它 workflow，预发布包就不会重建。
 # 只推一次，被拒就让这次失败、不重试，下一次合并会重新递增版本号。
@@ -39,7 +39,7 @@ jobs:
         with:
           # pull_request 事件默认检出 refs/pull/<n>/merge，PR 关闭后它可能已经不在了
           ref: master
-          # next-version.sh 要数 tag 到 HEAD 的提交数，浅克隆没有 tag 会直接失败
+          # derive-version.sh 要数 tag 到 HEAD 的提交数，浅克隆没有 tag 会直接失败
           fetch-depth: 0
           fetch-tags: true
           filter: blob:none     # 只取提交和树；工作树文件在 checkout 时按需补
@@ -84,8 +84,8 @@ jobs:
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
           set -euo pipefail
-          bash scripts/ci/bump-version.sh --next
-          # --next 算出的版本号就是当前提交的派生值时不产生改动，也就不需要提交
+          bash scripts/ci/bump-version.sh --derive
+          # --derive 算出的版本号就是当前提交的派生值时不产生改动，也就不需要提交
           git diff --quiet && { echo "::notice::版本号已经是当前提交的派生值，不提交"; exit 0; }
 
           version="$(head -n 1 VERSION.txt | tr -d '[:space:]')"
