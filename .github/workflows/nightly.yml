@@ -1,6 +1,6 @@
 name: 每夜版
 
-# 预发布：将主分支的最新提交发布为 nightly release 
+# 预发布：将主分支的最新提交发布为 nightly release
 #
 # 在两种情况下运行：
 #   - 每天定时
@@ -64,48 +64,15 @@ jobs:
           actions-cache-folder: '.xmake-cache'
           actions-cache-key: ${{ matrix.target.runner }}
 
-      # arm64 上拿不到 Qt
-      - name: 配置Qt环境
-        if: matrix.target.arch != 'arm64'
-        run: |
-          xrepo install -y aqt
-          xrepo info aqt
-          xmake require -y qt
-
-      - name: 配置debug版本
-        run: |
-          xmake f -cy --with_test=n --with_examples=n -m debug -a ${{ matrix.target.arch }}
-
-      - name: 编译debug版本
-        run: |
-          xmake -ay
-
-      - name: 配置release版本
-        run: |
-          xmake f -cy --with_test=n --with_examples=n -m release -a ${{ matrix.target.arch }}
-
-      - name: 编译release版本
-        run: |
-          xmake -ay
-
-      - name: 打包二进制包
-        run: |
-          xmake pack -y -f zip -o artifacts/ --basename=SpaceAST
-      
-      - name: 上传产物
-        uses: actions/upload-artifact@v4
+      - uses: ./.github/actions/prepare-release-assets
         with:
-          name: SpaceAST-windows-${{ matrix.target.arch }}
-          path: artifacts/
+          plat: windows
+          arch: ${{ matrix.target.arch }}
+          tag: nightly
+          retention-days: 3
 
       # ── nightly 预发布：GitHub / Gitee / GitCode ──────────────────────
       # nightly 用固定的 nightly 标签反复覆盖，所以每次都按文件名覆盖同名附件
-      - name: 准备 nightly 产物
-        shell: bash
-        run: |
-          mkdir -p nightly-assets
-          cp artifacts/SpaceAST.zip \
-            "nightly-assets/SpaceAST-nightly-windows-${{ matrix.target.arch }}.zip"
 
       # 发布说明里的时间戳用北京时间。runner 是 UTC，用 date -u -d 直接做偏移，
       # 不依赖 tzdata（Windows runner 的 Git Bash 没有 zoneinfo），容器里的 coreutils 行为一致。
@@ -129,7 +96,7 @@ jobs:
           tag_name: nightly
           name: Nightly Build-预发布版
           prerelease: true
-          files: nightly-assets/*.zip
+          files: assets/*.zip
           fail_on_unmatched_files: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -145,7 +112,7 @@ jobs:
           name: Nightly Build-预发布版
           body: ${{ steps.nightly_note.outputs.body }}
           prerelease: 'true'
-          files: nightly-assets/*.zip
+          files: assets/*.zip
           overwrite_files: 'true'
           fail_on_unmatched_files: 'true'
           preserve_order: 'true'
@@ -162,7 +129,7 @@ jobs:
           name: Nightly Build-预发布版
           body: ${{ steps.nightly_note.outputs.body }}
           prerelease: 'true'
-          files: nightly-assets/*.zip
+          files: assets/*.zip
           overwrite_files: 'true'
           fail_on_unmatched_files: 'true'
           preserve_order: 'true'
@@ -213,62 +180,18 @@ jobs:
           actions-cache-folder: '.xmake-cache'
           actions-cache-key: ${{ matrix.image }}
 
+      # Python 要在 composite 之前就绪：Qt（aqt）和 AstPy 都依赖它
       - name: 准备 Python
         uses: ./.github/actions/setup-manylinux-python
 
-      # Qt 5.15.2 没有 linux_arm64 官方构建，arm64 只能跳过
-      - name: 配置Qt环境
-        if: matrix.arch == 'x86_64'
-        run: |
-          xrepo install -y aqt
-          xrepo info aqt
-          xmake require -y qt
-
-      # linux 下只用编译 release 版本
-      - name: 配置release版本
-        run: |
-          xmake f -cy --with_test=n --with_examples=n -m release -a ${{ matrix.arch }}
-
-      - name: 编译release版本
-        run: |
-          xmake -ay
-
-      - name: 打包二进制包
-        run: |
-          xmake pack -y -f zip -o artifacts/ --basename=SpaceAST
-
-      - name: 打包自安装源码包
-        if: matrix.arch == 'x86_64'
-        run: |
-          xmake pack -y -f runself -o artifacts/ --basename=SpaceAST
-      
-      - name: 上传产物
-        uses: actions/upload-artifact@v4
+      - uses: ./.github/actions/prepare-release-assets
         with:
-          name: SpaceAST-linux-${{ matrix.arch }}
-          path: artifacts/
-      
-      # 检查动态库的 ABI 版本是否符合要求，使得能在大部分linux发行版上运行。
-      # 例外理由见 release.yml 里同名步骤的注释。
-      - name: ABI 门槛校验
-        run: |
-          bash scripts/ci/check-abi.sh artifacts/SpaceAST.zip \
-            --max-glibc=2.23 --max-glibcxx=3.4.21 --glibcxx=fail \
-            --glibc-exception='lib/libcrypto.so*:2.25' \
-            --glibc-exception='lib/libcurl.so*:2.28' \
-            --glibcxx-exception='lib/AstPluginCppHTTP.so:3.4.22'
+          plat: linux
+          arch: ${{ matrix.arch }}
+          tag: nightly
+          retention-days: 3
 
       # ── nightly 预发布：GitHub / Gitee / GitCode ──────────────────────
-      - name: 准备 nightly 产物-linux
-        shell: bash
-        run: |
-          mkdir -p nightly-assets
-          cp artifacts/SpaceAST.zip \
-            "nightly-assets/SpaceAST-nightly-linux-${{ matrix.arch }}.zip"
-          # 同正式发布: linux-any 的源码包只由 x86_64 发
-          if [ "${{ matrix.arch }}" = "x86_64" ]; then
-            cp artifacts/SpaceAST.gz.run "nightly-assets/SpaceAST-nightly-linux-any.gz.run"
-          fi
 
       # 发布说明里的时间戳用北京时间。runner 是 UTC，用 date -u -d 直接做偏移，
       # 不依赖 tzdata（Windows runner 的 Git Bash 没有 zoneinfo），容器里的 coreutils 行为一致。
@@ -292,7 +215,7 @@ jobs:
           tag_name: nightly
           name: Nightly Build-预发布版
           prerelease: true
-          files: nightly-assets/*
+          files: assets/*
           fail_on_unmatched_files: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -308,7 +231,7 @@ jobs:
           name: Nightly Build-预发布版
           body: ${{ steps.nightly_note.outputs.body }}
           prerelease: 'true'
-          files: nightly-assets/*
+          files: assets/*
           overwrite_files: 'true'
           fail_on_unmatched_files: 'true'
           preserve_order: 'true'
@@ -325,7 +248,7 @@ jobs:
           name: Nightly Build-预发布版
           body: ${{ steps.nightly_note.outputs.body }}
           prerelease: 'true'
-          files: nightly-assets/*
+          files: assets/*
           overwrite_files: 'true'
           fail_on_unmatched_files: 'true'
           preserve_order: 'true'

@@ -1,0 +1,114 @@
+name: 准备发布产物
+description: 配置 Qt、编译 debug/release、打包 zip 与自安装源码包、按版本号准备发布资产、上传产物，并在 Linux 上校验 ABI 门槛
+
+# release.yml 和 nightly.yml 共用这一套构建步骤，差异全部收敛成输入：
+#   - Windows 上编译 debug 和 release，Linux 上只编译 release
+#   - 自安装源码包在 Linux x86_64 上打包
+#   - ABI 门槛在 Linux 上校验
+inputs:
+  plat:
+    description: 编译平台(windows 或 linux)
+    required: true
+  arch:
+    description: 编译架构(x64 / x86 / arm64 / x86_64)
+    required: true
+  tag:
+    description: 发布资产文件名里的版本标记(例如 v1.2.3 或 nightly)
+    required: true
+  retention-days:
+    description: 产物保留天数
+    required: false
+    default: '3'
+
+runs:
+  using: composite
+  steps:
+    # arm64 上拿不到 Qt：Windows 的 windows-11-arm 和 Linux 的 linux_arm64 都没有官方构建
+    - name: 配置Qt环境
+      if: inputs.arch != 'arm64'
+      shell: bash
+      run: |
+        xrepo install -y aqt
+        xrepo info aqt
+        xmake require -y qt
+
+    # Windows 侧额外编译 debug，覆盖 D 后缀库的编译；Linux 上只编译 release
+    - name: 配置debug版本
+      if: inputs.plat == 'windows'
+      shell: bash
+      run: |
+        xmake f -cy --with_test=n --with_examples=n -m debug -a ${{ inputs.arch }} -p ${{ inputs.plat }}
+
+    - name: 编译debug版本
+      if: inputs.plat == 'windows'
+      shell: bash
+      run: |
+        xmake -ay
+
+    - name: 配置release版本
+      shell: bash
+      run: |
+        xmake f -cy --with_test=n --with_examples=n -m release -a ${{ inputs.arch }} -p ${{ inputs.plat }}
+
+    - name: 编译release版本
+      shell: bash
+      run: |
+        xmake -ay
+
+    - name: 打包二进制包
+      shell: bash
+      run: |
+        xmake pack -y -f zip -o artifacts/ --basename=SpaceAST
+
+    - name: 打包自安装源码包
+      if: inputs.plat == 'linux' && inputs.arch == 'x86_64'
+      shell: bash
+      run: |
+        xmake pack -y -f runself -o artifacts/ --basename=SpaceAST
+
+    # 检查动态库的 ABI 版本是否符合要求，使得能在大部分linux发行版上运行。
+    # openssl3 会从源码构建，且 openssl3/libcurl 都按共享库安装安装
+    # 版本较高的 getentropy/fcntl64 落在 libcrypto.so.3（实测 2.25）和 libcurl.so.4（实测 2.28）上，
+    # 这些库在旧系统上加载失败只是让插件自动缺席（PluginRegistry 会跳过），
+    # 因此只对这两个库放宽门槛，其余文件仍卡 2.23。
+    # 例外按库名放宽（libcrypto.so* / libcurl.so*）：
+    # xmake pack 会把开发用的无版本软链解引用成实体文件，
+    # 包里同时存在 libcurl.so、libcurl.so.4、libcurl.so.4.8.0三份同库副本，
+    # 只匹配带版本号的名字会漏掉无版本那份。
+    # cpp-httplib 是头文件库，会带进 std::thread（GLIBCXX 3.4.22 = GCC 6），
+    # 在 libstdc++ 5.x 的系统上同样只是让 CppHTTP 插件缺席（CURL 插件不受影响）。
+    - name: ABI 门槛校验
+      if: inputs.plat == 'linux'
+      shell: bash
+      run: |
+        bash scripts/ci/check-abi.sh artifacts/SpaceAST.zip \
+          --max-glibc=2.23 --max-glibcxx=3.4.21 --glibcxx=fail \
+          --glibc-exception='lib/libcrypto.so*:2.25' \
+          --glibc-exception='lib/libcurl.so*:2.28' \
+          --glibcxx-exception='lib/AstPluginCppHTTP.so:3.4.22'
+
+    # 三个平台的发布 action 都按文件名上传、不支持上传时改名，
+    # 所以在这里就按 SpaceAST-<tag>-<平台>-<架构> 复制成最终文件名；
+    # release 和 nightly 的发布步骤共用同一个 assets/ 目录。
+    - name: 准备发布产物
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+        PLATFORM: ${{ inputs.plat }}
+        ARCH: ${{ inputs.arch }}
+      run: |
+        # 手动触发 release.yml 时没有 tag，用 dev 兜底，免得文件名里出现连续两个连字符
+        tag="${TAG:-dev}"
+        mkdir -p assets
+        cp artifacts/SpaceAST.zip "assets/SpaceAST-${tag}-${PLATFORM}-${ARCH}.zip"
+        # 自安装源码包是纯源码、不含架构，只由 Linux x86_64 产出并发布
+        if [ "${PLATFORM}" = "linux" ] && [ "${ARCH}" = "x86_64" ]; then
+          cp artifacts/SpaceAST.gz.run "assets/SpaceAST-${tag}-linux-any.gz.run"
+        fi
+
+    - name: 上传产物
+      uses: actions/upload-artifact@v4
+      with:
+        name: SpaceAST-${{ inputs.tag }}-${{ inputs.plat }}-${{ inputs.arch }}
+        path: assets/
+        retention-days: ${{ inputs.retention-days }}
