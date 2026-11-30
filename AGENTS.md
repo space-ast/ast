@@ -118,6 +118,7 @@ CI 上（覆盖率工作流），构建前会通过 `cp -r test/archive/* test/`
 
 GitHub Actions 工作流：
 - `release.yml` — 发布正式 release 时构建打包（Windows x64/x86/arm64、Linux x86_64/arm64），上传正式发布产物。
+- `bump-version.yml` — PR 合并进主分支后递增 prerelease 版本号，更改版本号配置文件后推回主分支，发版合并、fork PR 合并不递增。
 - `prerelease.yml` — 在最新的主分支上构建并覆盖 `prerelease` 标签的预发布：master 上 `VERSION.txt` 变更或手动触发。
 - `create-release.yml` — `VERSION.txt` 声明正式版本时打标签、创建 release，并给 data 子模块打同名标签。
 - `coverage.yml` — 在 Ubuntu 上以覆盖率模式构建，运行测试，上传 lcov 数据到 Codecov。
