@@ -35,6 +35,7 @@ class AST_UTIL_API PropertyObjectList: public Property
 {
 public:
     PropertyObjectList(FPropertyGetSize getSize, FPropertyGetItemByIndex getItemByIndex, FPropertyReplaceItems replaceItems, Class* elementClass);
+    A_DISABLE_COPY(PropertyObjectList);
 public:
     errc_t accept(PropertyVisitor& visitor, const void* container) override;
     errc_t getValueDouble(const void* container, double& value) override;
