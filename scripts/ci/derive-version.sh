@@ -120,6 +120,8 @@ function base_version(d, t,   A, B) {
     split_parts(d, B)
     if (t == "") return B["core"]
     split_parts(t, A)
+    # 同核心的预发布 tag 一律以它为基础嵌套(0.6.0-rc.1 -> 0.6.0-rc.1.<n>.g<sha>)
+    if (!A["release"] && A["core"] == B["core"]) return A["core"] "-" A["pre"]
     if (ver_cmp(d, t) > 0) return B["core"]
     if (!A["release"]) return A["core"] "-" A["pre"]
     # 声明已落后: 按 minor 递增, patch 归零

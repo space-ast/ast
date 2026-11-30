@@ -22,11 +22,21 @@ permissions:
   # 移动 prerelease tag、上传 release 资产需要
   contents: write
 
+concurrency:
+  # prerelease 标签和资产是全局共享的：两次 run 并行会交错成标签指向 A、资产来自 B。
+  # 整个工作流用同一个 group 串行，不取消正在跑的那次（跨境上传要几百分钟）。
+  # 排队期间又来了新 run 时，GitHub 会丢掉排队中的旧 run，只构建最新的那次。
+  group: prerelease-publish
+  cancel-in-progress: false
+
 jobs:
   # prerelease 是固定标签，每次覆盖。先移动标签、构建与上传随后进行：
   # 构建失败时 prerelease release 仍留着上一批资产，标签只标记这批资产对应的提交。
   update-tag:
     runs-on: ubuntu-latest
+    outputs:
+      # 过期的 run 不发布：false 时下游构建与上传全部跳过
+      publish: ${{ steps.guard.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,7 +44,36 @@ jobs:
           # 全量历史有 250+ MB 而 HEAD 快照只有 12 MB，这里没必要拉历史。
           fetch-depth: 1
 
+      # 重跑旧 run 时 github.sha 仍是那次的旧提交，直接推会把 prerelease 标签拉回去，构建随后还会用旧产物覆盖新资产。
+      # 自动触发的 run 只在提交仍是 master 顶端时发布；手动触发可能故意指向别的分支/标签，不拦。
+      - name: 判断是否需要发布
+        id: guard
+        shell: bash
+        run: |
+          # 手动触发可能故意指向别的分支/标签，直接放行
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "手动触发，发布 ${{ github.sha }}"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # 其它事件也走下面的顶端校验，不会无条件放行
+          # ls-remote 不读本地历史，只取远端 master 顶端
+          TIP="$(git ls-remote origin refs/heads/master | awk '{print $1}')"
+          if [ -z "${TIP}" ]; then
+            echo "::warning::取不到远端 master 顶端（ls-remote 失败），跳过发布"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "${TIP}" != "${{ github.sha }}" ]; then
+            echo "::warning::本次提交 ${{ github.sha }} 不是 master 当前顶端 ${TIP}（疑似重跑旧 run），跳过发布"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 移动 prerelease tag
+        if: steps.guard.outputs.publish == 'true'
+        # 标签没推上去不该挡住构建：release 资产照样能覆盖，标签下轮再补
+        continue-on-error: true
         shell: bash
         run: |
           git tag -f prerelease "${{ github.sha }}"
@@ -42,8 +81,8 @@ jobs:
 
   prerelease-windows:
     needs: update-tag
-    # 标签没推上去不该挡住构建：release 资产照样能覆盖，标签下轮再补
-    if: ${{ !cancelled() }}
+    # 过期的自动 run 不发布；标签推送失败不影响构建（那一步是 continue-on-error）
+    if: needs.update-tag.outputs.publish == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -52,10 +91,6 @@ jobs:
           - { runner: windows-2022,   arch: x86   }
           - { runner: windows-11-arm, arch: arm64 }
     runs-on: ${{ matrix.target.runner }}
-    concurrency:
-      # 跨境上传要几百分钟，别让新的一次把正在上传的 job 取消掉
-      group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-prerelease-windows-${{ matrix.target.arch }}
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -108,8 +143,8 @@ jobs:
   # Linux 在 manylinux_2_28 容器里构建：AlmaLinux 8 + glibc 2.28
   prerelease-linux:
     needs: update-tag
-    # 同 prerelease-windows：标签没推上去不该挡住构建
-    if: ${{ !cancelled() }}
+    # 同 prerelease-windows：过期 run 不发布
+    if: needs.update-tag.outputs.publish == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -130,10 +165,6 @@ jobs:
       # 容器里以 root 运行，xmake 默认拒绝工作，需要设置 XMAKE_ROOT=y 才能正常工作
       # （error: Running xmake as root is extremely dangerous and no longer supported.）
       XMAKE_ROOT: y
-    concurrency:
-      # 同 prerelease-windows：跨境上传要几百分钟，别取消正在上传的 job
-      group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-prerelease-linux-${{ matrix.arch }}
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
