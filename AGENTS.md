@@ -117,7 +117,9 @@ CI 上（覆盖率工作流），构建前会通过 `cp -r test/archive/* test/`
 ## CI
 
 GitHub Actions 工作流：
-- `release.yml` — master 推送和发布 tag 时构建打包（Windows x64/x86/arm64、Linux x86_64/arm64），更新 nightly 并上传正式发布产物。
+- `release.yml` — 发布正式 release 时构建打包（Windows x64/x86/arm64、Linux x86_64/arm64），上传正式发布产物。
+- `nightly.yml` — 每天定时（兼手动触发）构建 master 顶端，覆盖 nightly 预发布。
+- `create-release.yml` — xmake.lua 声明正式版本时打标签、创建 release，并给 data 子模块打同名标签。
 - `coverage.yml` — 在 Ubuntu 上以覆盖率模式构建，运行测试，上传 lcov 数据到 Codecov。
 - `deploy-docs.yml` — 将文档部署到 GitHub Pages。
 

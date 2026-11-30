@@ -1,69 +1,17 @@
 name: 构建与发布
 
+# 在发布正式 release 时构建并打包
 on:
-  push:
-    branches:
-      - master  # 仅 master 推送触发；tag 推送不触发
   release:
     types: [published]
-  workflow_dispatch:  # 手动触发，便于不推 master 也能验证构建与打包
+  workflow_dispatch:  # 手动触发只构建打包，不发布
 
 permissions:
-  # 推 nightly tag、上传 release 产物需要；显式声明，不依赖仓库默认权限设置
+  # 上传 release 产物需要；显式声明，不依赖仓库默认权限设置
   contents: write
 
 jobs:
-  # 判断是否需要更新 nightly 版本
-  nightly-guard:
-    runs-on: ubuntu-latest
-    outputs:
-      ok: ${{ steps.guard.outputs.ok }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          # ls-remote 不读本地历史，tag 也只打在 github.sha（即 HEAD）上，
-          # 全量历史有 250+ MB 而 HEAD 快照只有 12 MB，这里没必要拉历史。
-          fetch-depth: 1
-
-      - name: 检查 nightly 可否更新
-        id: guard
-        shell: bash
-        run: |
-          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
-            echo "非 master 分支($GITHUB_REF)，不更新 nightly"
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          SHA="${{ github.sha }}"
-          # 只允许"仍然是 master 顶端"的提交更新 nightly。
-          # 重跑旧的 run 时 github.sha 仍是那次 push 的旧提交，直接推会把 nightly 标签重置为旧提交。
-          # 用 ls-remote 比对远端顶端，不依赖本地历史。
-          TIP="$(git ls-remote origin refs/heads/master 2>/dev/null || true)"
-          TIP="${TIP%%[[:space:]]*}"
-          echo "TIP=$TIP"
-          echo "SHA=$SHA"
-          if [ -z "$TIP" ]; then
-            echo "::warning::取不到远端 master 顶端(ls-remote 失败)，跳过 nightly 更新"
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          elif [ "$TIP" = "$SHA" ]; then
-            echo "master 顶端即本次提交，允许更新 nightly"
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::本次提交 $SHA 不是 master 当前顶端 $TIP(疑似重跑旧 run, 或构建期间已有新推送)，跳过 nightly 更新，避免回退"
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: 更新 nightly tag
-        if: steps.guard.outputs.ok == 'true'
-        shell: bash
-        run: |
-          git tag -f nightly "${{ github.sha }}"
-          git push -f origin nightly
-
   release-windows:
-    needs: nightly-guard
-    # guard 自身失败不该挡住构建（nightly 与否由它的 outputs 决定）；但被取消时不必再跑
-    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -179,84 +127,8 @@ jobs:
           fail_on_unmatched_files: 'true'
           preserve_order: 'true'
 
-      # ── nightly 预发布：GitHub / Gitee / GitCode ──────────────────────
-      # nightly 用固定的 nightly 标签反复覆盖，所以每次都按文件名覆盖同名附件
-      - name: 准备 nightly 产物
-        if: needs.nightly-guard.outputs.ok == 'true'
-        shell: bash
-        run: |
-          mkdir -p nightly-assets
-          cp artifacts/SpaceAST.zip \
-            "nightly-assets/SpaceAST-nightly-windows-${{ matrix.target.arch }}.zip"
-
-      # 发布说明里的时间戳用北京时间。runner 是 UTC，用 date -u -d 直接做偏移，
-      # 不依赖 tzdata（Windows runner 的 Git Bash 没有 zoneinfo），容器里的 coreutils 行为一致。
-      - name: 生成 nightly 发布说明
-        id: nightly_note
-        if: needs.nightly-guard.outputs.ok == 'true'
-        shell: bash
-        run: |
-          {
-            echo 'body<<EOF_BODY'
-            echo '流水线自动构建的每夜版, 随主分支更新'
-            echo
-            echo "最近更新：$(date -u -d '+8 hours' '+%Y-%m-%d %H:%M')(UTC+8)"
-            echo 'EOF_BODY'
-          } >> "$GITHUB_OUTPUT"
-
-      # prerelease 必须显式传：GitHub 创建 release 接口的 make_latest 默认是 true，
-      # 漏传会让首次创建出来的 nightly release 被当成正式版。
-      - name: 更新 nightly 产物到 GitHub
-        if: needs.nightly-guard.outputs.ok == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: nightly
-          name: Nightly Build-预发布版
-          prerelease: true
-          files: nightly-assets/*.zip
-          fail_on_unmatched_files: true
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 更新 nightly 到 Gitee
-        if: needs.nightly-guard.outputs.ok == 'true'
-        continue-on-error: true  # 失败也不影响后续步骤
-        uses: space-ast/action-git-release@v1
-        timeout-minutes: 355
-        with:
-          platform: gitee
-          repository: space-ast/ast
-          token: ${{ secrets.GITEE_TOKEN }}
-          tag_name: nightly
-          name: Nightly Build-预发布版
-          body: ${{ steps.nightly_note.outputs.body }}
-          prerelease: 'true'
-          files: nightly-assets/*.zip
-          overwrite_files: 'true'
-          fail_on_unmatched_files: 'true'
-          preserve_order: 'true'
-
-      - name: 更新 nightly 到 GitCode
-        if: needs.nightly-guard.outputs.ok == 'true'
-        continue-on-error: true  # 失败也不影响后续步骤
-        uses: space-ast/action-git-release@v1
-        timeout-minutes: 355
-        with:
-          platform: gitcode
-          repository: space-ast/ast
-          token: ${{ secrets.GITCODE_TOKEN }}
-          tag_name: nightly
-          name: Nightly Build-预发布版
-          body: ${{ steps.nightly_note.outputs.body }}
-          prerelease: 'true'
-          files: nightly-assets/*.zip
-          overwrite_files: 'true'
-          fail_on_unmatched_files: 'true'
-          preserve_order: 'true'
-
   # Linux 在 manylinux_2_28 容器里构建：AlmaLinux 8 + glibc 2.28
   release-linux:
-    needs: nightly-guard
-    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -412,82 +284,5 @@ jobs:
           name: ${{ github.event.release.name }}
           body: ${{ github.event.release.body }}
           files: release-assets/*
-          fail_on_unmatched_files: 'true'
-          preserve_order: 'true'
-
-      # ── nightly 预发布：GitHub / Gitee / GitCode ──────────────────────
-      - name: 准备 nightly 产物-linux
-        if: needs.nightly-guard.outputs.ok == 'true'
-        shell: bash
-        run: |
-          mkdir -p nightly-assets
-          cp artifacts/SpaceAST.zip \
-            "nightly-assets/SpaceAST-nightly-linux-${{ matrix.arch }}.zip"
-          # 同正式发布: linux-any 的源码包只由 x86_64 发
-          if [ "${{ matrix.arch }}" = "x86_64" ]; then
-            cp artifacts/SpaceAST.gz.run "nightly-assets/SpaceAST-nightly-linux-any.gz.run"
-          fi
-
-      # 发布说明里的时间戳用北京时间。runner 是 UTC，用 date -u -d 直接做偏移，
-      # 不依赖 tzdata（Windows runner 的 Git Bash 没有 zoneinfo），容器里的 coreutils 行为一致。
-      - name: 生成 nightly 发布说明
-        id: nightly_note
-        if: needs.nightly-guard.outputs.ok == 'true'
-        shell: bash
-        run: |
-          {
-            echo 'body<<EOF_BODY'
-            echo '流水线自动构建的每夜版, 随主分支更新'
-            echo
-            echo "最近更新：$(date -u -d '+8 hours' '+%Y-%m-%d %H:%M')(UTC+8)"
-            echo 'EOF_BODY'
-          } >> "$GITHUB_OUTPUT"
-
-      # prerelease 必须显式传：GitHub 创建 release 接口的 make_latest 默认是 true，
-      # 漏传会让首次创建出来的 nightly release 被当成正式版。
-      - name: 更新 nightly 产物到 GitHub
-        if: needs.nightly-guard.outputs.ok == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: nightly
-          name: Nightly Build-预发布版
-          prerelease: true
-          files: nightly-assets/*
-          fail_on_unmatched_files: true
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 更新 nightly 到 Gitee
-        if: needs.nightly-guard.outputs.ok == 'true'
-        continue-on-error: true  # 失败也不影响后续步骤
-        uses: space-ast/action-git-release@v1
-        timeout-minutes: 355
-        with:
-          platform: gitee
-          repository: space-ast/ast
-          token: ${{ secrets.GITEE_TOKEN }}
-          tag_name: nightly
-          name: Nightly Build-预发布版
-          body: ${{ steps.nightly_note.outputs.body }}
-          prerelease: 'true'
-          files: nightly-assets/*
-          overwrite_files: 'true'
-          fail_on_unmatched_files: 'true'
-          preserve_order: 'true'
-
-      - name: 更新 nightly 到 GitCode
-        if: needs.nightly-guard.outputs.ok == 'true'
-        continue-on-error: true  # 失败也不影响后续步骤
-        uses: space-ast/action-git-release@v1
-        timeout-minutes: 355
-        with:
-          platform: gitcode
-          repository: space-ast/ast
-          token: ${{ secrets.GITCODE_TOKEN }}
-          tag_name: nightly
-          name: Nightly Build-预发布版
-          body: ${{ steps.nightly_note.outputs.body }}
-          prerelease: 'true'
-          files: nightly-assets/*
-          overwrite_files: 'true'
           fail_on_unmatched_files: 'true'
           preserve_order: 'true'
