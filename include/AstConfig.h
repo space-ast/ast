@@ -1,9 +1,9 @@
 #pragma once
-#define AST_VERSION             "0.6.0-alpha.0"
+#define AST_VERSION             "0.6.0-37.g93a40d6"
 #define AST_VERSION_MAJOR       0
 #define AST_VERSION_MINOR       6
 #define AST_VERSION_ALTER       0
-#define AST_VERSION_PRERELEASE  alpha.0
+#define AST_VERSION_PRERELEASE  37.g93a40d6
 
 // 下面是项目编译期配置宏，用于在编译期启动或禁用项目的特定功能，你可以根据需要定义或注释掉这些宏
 // 有些宏定义会改变项目的二进制接口(ABI)，使用不同配置宏编译的库文件互不兼容
