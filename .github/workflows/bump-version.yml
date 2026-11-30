@@ -3,10 +3,11 @@ name: 递增预发布版本号
 # PR 合并进主分支后把版本号递增一次，修改五处版本声明并推回主分支
 #
 # 判定规则（判断是否需要递增）：
-#   预发布号                    -> 递增
-#   正式版 + tag 不存在         -> 跳过（create-release.yml 还没来得及打 tag）
-#   正式版 + tag 指向 HEAD      -> 跳过（就是发版提交本身，重跑也安全）
-#   正式版 + tag 指向更早的提交  -> 递增（发版已完成，derive-version.sh 补一个 minor）
+#   预发布号                       -> 递增
+#   正式版 + tag 不存在            -> 跳过（create-release.yml 还没来得及打 tag）
+#   正式版 + tag 指向 HEAD         -> 跳过（就是发版提交本身，重跑也安全）
+#   正式版 + tag 指向更早的提交     -> 递增（发版已完成，derive-version.sh 补一个 minor）
+#   上次改 VERSION.txt 后无其它改动 -> 跳过（重跑旧 run、只有空提交）
 #
 # 推送用 RELEASE_TOKEN（PAT）：GITHUB_TOKEN 推的提交不会触发其它 workflow，预发布包就不会重建。
 # 只推一次，被拒就让这次失败、不重试，下一次合并会重新递增版本号。
@@ -70,6 +71,13 @@ jobs:
             tag="$(git rev-parse -q --verify "refs/tags/v${base}^{commit}" || true)"
             [ -z "${tag}" ] && skip "tag v${base} 还没打上：create-release.yml 正在发版"
             [ "${tag}" = "$(git rev-parse HEAD)" ] && skip "HEAD 就是 tag v${base} 指向的发版提交"
+          fi
+
+          # 上一次改 VERSION.txt 之后没有改动其它文件(重跑旧 run、只有空提交)
+          # 说明版本号已经描述当前 HEAD, 再递增只会多一个空提交
+          last="$(git log -1 --format=%H -- VERSION.txt)"
+          if git diff --quiet "${last}" HEAD -- . ':(exclude)VERSION.txt'; then
+            skip "自上次修改 VERSION.txt 以来没有其它改动"
           fi
 
           echo "bump=true" >> "$GITHUB_OUTPUT"
