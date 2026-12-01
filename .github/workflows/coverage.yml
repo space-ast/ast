@@ -32,6 +32,7 @@ jobs:
       - uses: ./.github/actions/setup-xmake
         with:
           os: 'ubuntu-latest'
+          plat: 'linux'
           arch: 'x86_64'
           mode: 'coverage'
 

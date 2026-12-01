@@ -1,12 +1,12 @@
 name: 准备发布产物
 description: 配置 Qt、编译 debug/release、打包 zip 与自安装源码包、按版本号准备发布资产、上传产物，并在 Linux 上校验 ABI 门槛
 
-# - Windows 上编译 debug 和 release，Linux 上只编译 release
+# - Windows 上编译 debug 和 release，mingw 与 Linux 上只编译 release
 # - 自安装源码包在 Linux x86_64 上打包
 # - ABI 门槛在 Linux 上校验
 inputs:
   plat:
-    description: 编译平台(windows 或 linux)
+    description: 编译平台(windows / mingw / linux)
     required: true
   arch:
     description: 编译架构(x64 / x86 / arm64 / x86_64)
@@ -31,21 +31,12 @@ outputs:
 runs:
   using: composite
   steps:
-    # arm64 上拿不到 Qt：Windows 的 windows-11-arm 和 Linux 的 linux_arm64 都没有官方构建
-    - name: 配置Qt环境
-      if: inputs.arch != 'arm64'
-      shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
-      run: |
-        xrepo install -y aqt
-        xrepo info aqt
-        xmake require -y qt
-
-    # Windows 侧额外编译 debug，覆盖 D 后缀库的编译；Linux 上只编译 release
+    # Windows(MSVC) 侧额外编译 debug，覆盖 D 后缀库的编译；mingw 与 Linux 上只编译 release
     - name: 配置debug版本
       if: inputs.plat == 'windows'
       shell: bash
       run: |
-        xmake f -cy --with_test=n --with_examples=n -m debug -a ${{ inputs.arch }} -p ${{ inputs.plat }}
+        xmake f -cy --with_test=n --with_examples=n --check_warnings=n -m debug -a ${{ inputs.arch }} -p ${{ inputs.plat }}
 
     - name: 编译debug版本
       if: inputs.plat == 'windows'
@@ -56,7 +47,7 @@ runs:
     - name: 配置release版本
       shell: bash
       run: |
-        xmake f -cy --with_test=n --with_examples=n -m release -a ${{ inputs.arch }} -p ${{ inputs.plat }}
+        xmake f -cy --with_test=n --with_examples=n --check_warnings=n -m release -a ${{ inputs.arch }} -p ${{ inputs.plat }}
 
     - name: 编译release版本
       shell: bash
