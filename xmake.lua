@@ -253,9 +253,9 @@ else
     -- 导致 libcurl 编译报 #error、cpp-httplib 的 CMake 找不到 OpenSSL 3，两个网络插件被静默跳过。
     -- 
     -- 因此不使用系统中的 openssl 库，直接从源码编译
-    -- 同时将 openssl3 和 libcurl 都编译为共享库：两个插件共享一份，不必各自静态嵌入；
+    -- 同时将 openssl3 编译为共享库：两个插件共享一份，不必各自静态嵌入；
     add_requireconfs("**.openssl3", {system = false, configs = {shared = true}})
-    add_requireconfs("libcurl", {configs = {shared = true}})
+    add_requireconfs("libcurl", {system = false, configs = {shared = false}})
 
     add_requires("cminpack", {optional = true, configs = {long_double = true}})     -- 可选的cminpack库，用于求解非线性方程组
     add_requires("cspice", {optional = true})                                       -- 可选的cspice库，用于天文计算
