@@ -19,12 +19,12 @@ jobs:
         # arm64 必须跑在 ubuntu-22.04-arm/windows-11-arm 上
         # 交叉编译出来的 arm64 在 x86_64/x64 上执行不了，测试无法进行
         target:
-          - { runner: ubuntu-22.04,     plat: linux,   arch: x86_64 }
-          - { runner: ubuntu-22.04-arm, plat: linux,   arch: arm64  }
-          - { runner: windows-2022,     plat: windows, arch: x64    }
-          - { runner: windows-2022,     plat: windows, arch: x86    }
-          - { runner: windows-11-arm,   plat: windows, arch: arm64  }
-          - { runner: windows-2022,     plat: mingw,   arch: x86_64 }
+          - { plat: linux  , arch: x86_64,  runner: ubuntu-22.04     }
+          - { plat: linux  , arch: arm64 ,  runner: ubuntu-22.04-arm }
+          - { plat: windows, arch: x64   ,  runner: windows-2022     }
+          - { plat: windows, arch: x86   ,  runner: windows-2022     }
+          - { plat: windows, arch: arm64 ,  runner: windows-11-arm   }
+          - { plat: mingw  , arch: x86_64,  runner: windows-2022     }
           
     concurrency:
       group: test-${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-${{ matrix.target.runner }}-${{ matrix.target.plat }}-${{ matrix.target.arch }}-${{ matrix.mode }}
@@ -94,20 +94,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: ubuntu-22.04
-            image: manylinux_2_28_x86_64
-            plat: linux
+        mode: [release]
+        target:
+          - plat: linux
             arch: x86_64
-            mode: release
-          - runner: ubuntu-22.04-arm
-            image: manylinux_2_28_aarch64
-            plat: linux
+            runner: ubuntu-22.04
+            image: manylinux_2_28_x86_64
+          - plat: linux
             arch: arm64
-            mode: release
-    runs-on: ${{ matrix.runner }}
+            runner: ubuntu-22.04-arm
+            image: manylinux_2_28_aarch64
+    runs-on: ${{ matrix.target.runner }}
     container:
-      image: quay.io/pypa/${{ matrix.image }}
+      image: quay.io/pypa/${{ matrix.target.image }}
     defaults:
       run:
         shell: bash
@@ -115,7 +114,7 @@ jobs:
       # 容器里以 root 运行，xmake 默认拒绝工作，需要设置 XMAKE_ROOT=y 才能正常工作
       XMAKE_ROOT: y
     concurrency:
-      group: test-manylinux-${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-${{ matrix.plat }}-${{ matrix.arch }}
+      group: test-manylinux-${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-${{ matrix.target.plat }}-${{ matrix.target.arch }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
@@ -128,10 +127,10 @@ jobs:
 
       - uses: ./.github/actions/setup-xmake
         with:
-          os: ${{ matrix.image }}
-          plat: ${{ matrix.plat }}
-          arch: ${{ matrix.arch }}
-          mode: ${{ matrix.mode }}
+          os: ${{ matrix.target.image }}
+          plat: ${{ matrix.target.plat }}
+          arch: ${{ matrix.target.arch }}
+          mode: ${{ matrix.target.mode }}
 
       - name: 准备 Python
         uses: ./.github/actions/setup-manylinux-python
@@ -140,7 +139,7 @@ jobs:
         # 依赖包安装要从网络取源码并编译，卡住时必须尽快失败
         timeout-minutes: 60
         run: |
-          xmake f -cy --with_test=y -m ${{ matrix.mode }} -a ${{ matrix.arch }} -p ${{ matrix.plat }}
+          xmake f -cy --with_test=y -m ${{ matrix.mode }} -a ${{ matrix.target.arch }} -p ${{ matrix.target.plat }}
           xmake show
 
       - name: 恢复归档测试用例
