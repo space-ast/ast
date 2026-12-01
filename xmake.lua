@@ -100,6 +100,7 @@ set_policy("build.progress_style", "multirow")              -- 编译进度条�
 set_policy("package.precompiled", false)                    -- 禁止从远程下载预编译的第三方库，而是在本地从源代码编译(osg使用预编译库流水线会报错)
 set_policy("build.rpath", false)                            -- 禁止xmake隐式添加runpath
 set_policy("install.rpath", false)                          -- 禁止xmake隐式添加runpath
+set_policy("package.include_external_headers", true)        -- 将第三方库的头文件作为外部头文件引用（如使用 -isystem），减少警告
 
 -- MSVC（VS2022 17.10 起）的 STL 会给 basic_string/vector 打 ASan 容器标注，并用
 --   #pragma detect_mismatch("annotate_string"/"annotate_vector", ...)
