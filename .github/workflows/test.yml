@@ -25,6 +25,9 @@ jobs:
           - { plat: windows, arch: x86   ,  runner: windows-2022     }
           - { plat: windows, arch: arm64 ,  runner: windows-11-arm   }
           - { plat: mingw  , arch: x86_64,  runner: windows-2022     }
+        exclude:
+          - mode: asan
+            target: { plat: mingw, arch: x86_64, runner: windows-2022 }
           
     concurrency:
       group: test-${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-${{ matrix.target.runner }}-${{ matrix.target.plat }}-${{ matrix.target.arch }}-${{ matrix.mode }}

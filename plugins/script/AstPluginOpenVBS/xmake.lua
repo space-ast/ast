@@ -6,7 +6,7 @@ if has_package("openvbs") then
         add_deps("AstScript")
         add_packages("openvbs")
         add_defines("AST_BUILD_PLUGIN_OPENVBS")
-        if is_plat("windows") then
+        if is_plat("windows", "mingw") then
             add_syslinks("oleaut32", "ole32", "uuid")
         elseif is_plat("linux", "macosx", "bsd") then
             add_syslinks("dl")
