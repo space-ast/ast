@@ -13,6 +13,7 @@ permissions:
 concurrency:
   group: release-publish
   cancel-in-progress: false
+  queue: max
 
 jobs:
   release-windows-mingw:

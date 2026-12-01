@@ -28,6 +28,7 @@ concurrency:
   # 排队期间又来了新 run 时，GitHub 会丢掉排队中的旧 run，只构建最新的那次。
   group: prerelease-publish
   cancel-in-progress: false
+  queue: max
 
 jobs:
   # prerelease 是固定标签，每次覆盖。
