@@ -86,7 +86,7 @@ jobs:
     strategy:
       # 一个附件失败不该连坐其他的，剩下的继续补。
       fail-fast: false
-      # 关键：串行执行，避免同时上传多个附件，导致带宽不足从而失败。
+      # 串行执行，避免同时上传多个附件，导致带宽不足从而失败。
       max-parallel: 1
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}

@@ -130,7 +130,7 @@ jobs:
           os: ${{ matrix.target.image }}
           plat: ${{ matrix.target.plat }}
           arch: ${{ matrix.target.arch }}
-          mode: ${{ matrix.target.mode }}
+          mode: ${{ matrix.mode }}
 
       - name: 准备 Python
         uses: ./.github/actions/setup-manylinux-python

@@ -101,6 +101,8 @@ jobs:
     if: needs.release-meta.outputs.publish == 'true'
     strategy:
       fail-fast: false
+      # 避免并行上传的附件数量过多，导致带宽不足从而失败。
+      max-parallel: 2
       matrix:
         target:
           - { plat: windows, arch: x64   , runner: windows-2022   }
@@ -150,6 +152,8 @@ jobs:
     if: needs.release-meta.outputs.publish == 'true'
     strategy:
       fail-fast: false
+      # 避免并行上传的附件数量过多，导致带宽不足从而失败。
+      max-parallel: 2
       matrix:
         target:
           - arch: x86_64
