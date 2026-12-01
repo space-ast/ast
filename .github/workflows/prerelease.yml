@@ -25,7 +25,6 @@ permissions:
 concurrency:
   # prerelease 标签和资产是全局共享的：两次 run 并行会交错成标签指向 A、资产来自 B。
   # 整个工作流用同一个 group 串行，不取消正在跑的那次（跨境上传要几百分钟）。
-  # 排队期间又来了新 run 时，GitHub 会丢掉排队中的旧 run，只构建最新的那次。
   group: prerelease-publish
   cancel-in-progress: false
   queue: max
