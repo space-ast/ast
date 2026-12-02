@@ -154,11 +154,6 @@ namespace posix
     AST_UTIL_API
     char* getcwd(char* buf, size_t size);
 
-    using ::fdopen;
-    using ::read;
-    using ::write;
-    using ::close;
-    using ::abort;
 #else
     using ::fileno;
     using ::isatty;
@@ -172,27 +167,13 @@ namespace posix
     using ::rmdir;
     using ::chdir;
     using ::getcwd;
+#endif
     using ::fdopen;
     using ::read;
     using ::write;
     using ::close;
     using ::abort;
-
-#endif
-
-#if defined(__BORLANDC__) || defined(__SunOS_5_8) || defined(__SunOS_5_9)
-    /// @brief 获取环境变量的值
-    /// @param name 环境变量名
-    /// @return 环境变量的值，如果不存在则返回nullptr
-    A_ALWAYS_INLINE
-    const char* getenv(const char* name){
-        const char* const env = std::getenv(name);
-        return (env != nullptr && env[0] != '\0') ? env : nullptr;
-    }
-#else
-    using std::getenv;
-#endif
-
+    using ::getenv;
 
 }
 AST_NAMESPACE_END
