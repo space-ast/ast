@@ -348,6 +348,27 @@ std::string aTarPath(StringView path)
     return std::string(path);
 }
 
+std::string aTarExtractCommand(EArchiveFormat fmt, StringView archive, StringView target)
+{
+    std::string cmd = "tar ";
+    // GNU tar 会把盘符路径当作远程归档，需要 --force-local
+    if (const char* localOption = aTarLocalOption(archive))
+    {
+        cmd += localOption;
+        cmd += " ";
+    }
+    cmd += "-x";
+    if (const char* flag = aTarCompressFlag(fmt))
+        cmd += flag;
+    cmd += "f \"";
+    // GNU tar 会把反斜杠当转义字符（-C 目录尤其致命），需要正斜杠；其它实现保持原样
+    cmd += aTarPath(archive);
+    cmd += "\" -C \"";
+    cmd += aTarPath(target);
+    cmd += "\"";
+    return cmd;
+}
+
 // ============================================================
 // Raw 后端共享工具函数（CompressorImplRaw 和 ExtractorImplRaw 共享）
 // ============================================================

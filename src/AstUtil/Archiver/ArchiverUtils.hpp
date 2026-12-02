@@ -158,6 +158,15 @@ const char* aTarCompressFlag(EArchiveFormat fmt);
 /// @return 需要时返回 "--force-local"，否则返回 nullptr
 const char* aTarLocalOption(StringView archivePath);
 
+/// @brief 构造 tar 解压命令
+/// @details tar 格式与 zip 的 tar 回退共用，统一处理 GNU tar 的
+///          --force-local 和路径写法，避免各调用点各写一份。
+/// @param fmt 归档格式（zip 时只解压，不加压缩 flag）
+/// @param archive 归档文件路径（-f 的参数）
+/// @param target 解压目标目录（-C 的参数）
+/// @return 完整的命令行字符串
+std::string aTarExtractCommand(EArchiveFormat fmt, StringView archive, StringView target);
+
 #endif
 
 AST_NAMESPACE_END
