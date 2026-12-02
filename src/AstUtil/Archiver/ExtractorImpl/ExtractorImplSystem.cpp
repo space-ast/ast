@@ -134,13 +134,21 @@ errc_t ExtractorImplSystem::extract(StringView source, StringView target) const
             return eErrorNotImplemented;
         }
 
-        std::string cmd = "tar -x";
+        std::string cmd = "tar ";
+        // GNU tar 会把盘符路径当作远程归档，需要 --force-local
+        if (const char* localOption = aTarLocalOption(srcStr))
+        {
+            cmd += localOption;
+            cmd += " ";
+        }
+        cmd += "-x";
         const char* flag = aTarCompressFlag(fmt);
         if (flag) { cmd += flag; }
         cmd += "f \"";
-        cmd += srcStr;
+        // GNU tar 会把反斜杠当转义字符（-C 目录尤其致命），需要正斜杠；其它实现保持原样
+        cmd += aTarPath(srcStr);
         cmd += "\" -C \"";
-        cmd += tgtStr;
+        cmd += aTarPath(tgtStr);
         cmd += "\"";
         return aRunCommand(cmd);
     }
@@ -165,10 +173,18 @@ errc_t ExtractorImplSystem::extract(StringView source, StringView target) const
         // 最后尝试 tar（某些 tar 版本支持 zip）
         if (aIsCommandAvailable("tar"))
         {
-            std::string cmd = "tar -xf \"";
-            cmd += srcStr;
+            std::string cmd = "tar ";
+            // GNU tar 会把盘符路径当作远程归档，需要 --force-local
+            if (const char* localOption = aTarLocalOption(srcStr))
+            {
+                cmd += localOption;
+                cmd += " ";
+            }
+            cmd += "-xf \"";
+            // GNU tar 会把反斜杠当转义字符（-C 目录尤其致命），需要正斜杠；其它实现保持原样
+            cmd += aTarPath(srcStr);
             cmd += "\" -C \"";
-            cmd += tgtStr;
+            cmd += aTarPath(tgtStr);
             cmd += "\"";
             return aRunCommand(cmd);
         }

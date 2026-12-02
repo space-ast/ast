@@ -362,6 +362,34 @@ TEST_F(ArchiverTest, System_RoundTrip_TarBz2)
     EXPECT_EQ(readFile(extractedDir + "/bz2.txt"), "bzip2 compressed content");
 }
 
+// 冒号归档路径：GNU tar 会把 "host:path" 当成远程归档，需要 --force-local
+// 才按本地文件处理。Windows 文件名不允许含冒号，故仅在 POSIX 上跑。
+TEST_F(ArchiverTest, System_ColonPath_RoundTrip_TarGz)
+{
+#ifdef _WIN32
+    GTEST_SKIP() << "Windows file names cannot contain ':'";
+#else
+    CompressorImplSystem& compSys = CompressorImplSystem::Instance();
+    ExtractorImplSystem& extSys = ExtractorImplSystem::Instance();
+
+    if (!compSys.canCompress("", tmpPath("test.tar.gz").c_str()) || !extSys.canExtract(tmpPath("test.tar.gz").c_str()))
+        GTEST_SKIP() << "System tar/gzip tools not available";
+
+    std::string srcDir = tmpPath("colon_src");
+    createTestDirectory(srcDir);
+
+    std::string tgzFile = tmpPath("colon:name.tar.gz");
+    ASSERT_EQ(compSys.compress(srcDir.c_str(), tgzFile.c_str(), srcDir.c_str()), eNoError);
+    EXPECT_TRUE(fileExists(tgzFile));
+    EXPECT_EQ(aDetectArchiveFormat(tgzFile.c_str()), EArchiveFormat::eTarGz);
+
+    std::string extractedDir = tmpPath("colon_extracted");
+    ASSERT_EQ(extSys.extract(tgzFile.c_str(), extractedDir.c_str()), eNoError);
+
+    verifyDirectoriesEqual(srcDir, extractedDir);
+#endif
+}
+
 TEST_F(ArchiverTest, System_RoundTrip_7z)
 {
     CompressorImplSystem& compSys = CompressorImplSystem::Instance();

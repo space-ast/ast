@@ -105,6 +105,14 @@ AST_UTIL_API bool aIsArchiveFile(StringView path);
 void aResolveArchivePath(StringView source, StringView curdir,
                           std::string& outWorkDir, std::string& outRelativePath);
 
+/// @brief 按系统 tar 的实现选择路径写法
+/// @details 
+/// GNU tar 会把反斜杠当转义字符，必须用正斜杠；
+/// bsdtar 等实现两种写法都能处理，保持调用方给的原始写法即可。
+/// @param path 路径
+/// @return 实际传给 tar 的路径字符串
+std::string aTarPath(StringView path);
+
 /// @brief 复制单个文件（供 Raw 后端共享）
 /// @param from 源文件路径
 /// @param to 目标文件路径
@@ -140,6 +148,15 @@ errc_t aRunCommand(const std::string& cmd);
 /// @param fmt 归档格式
 /// @return flag 字符串（"z"/"j"/"J"），非压缩格式返回 nullptr
 const char* aTarCompressFlag(EArchiveFormat fmt);
+
+/// @brief 获取 tar 命令的"归档路径按本地文件处理"附加选项
+/// @details GNU tar 会把含冒号的归档路径当作远程归档（host:path），
+///          Windows 盘符路径（如 "D:\\a\\x.tar.gz"）因此会报
+///          "Cannot connect to D: resolve failed"，需用 --force-local 强制本地处理。
+///          bsdtar、busybox tar 等不支持该选项，所以只在 GNU tar 上添加。
+/// @param archivePath 归档文件路径（-f 的参数）
+/// @return 需要时返回 "--force-local"，否则返回 nullptr
+const char* aTarLocalOption(StringView archivePath);
 
 #endif
 
