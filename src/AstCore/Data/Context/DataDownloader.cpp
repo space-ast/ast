@@ -30,6 +30,7 @@
 #include "AstConfig.h"
 #include <ctime>
 #include <cstdio>
+#include <cassert>
 
 AST_NAMESPACE_BEGIN
 
