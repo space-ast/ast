@@ -42,6 +42,12 @@
 
 AST_NAMESPACE_BEGIN
 
+/// @brief 空设备路径
+#ifdef _WIN32
+#define A_NULL_DEVICE "NUL"
+#else
+#define A_NULL_DEVICE "/dev/null"
+#endif
 
 /// @brief posix 函数
 /// @details  该命名空间包含了可移植操作系统接口(posix)所定义的函数，
@@ -62,11 +68,6 @@ namespace posix
         return ::_fileno(file);
     }
 
-    /// @brief 删除目录
-    /// @param path 目录路径
-    /// @return 如果成功则返回0，否则返回-1
-    AST_UTIL_API
-    int rmdir(const char* path);
 
     /// @brief 判断文件描述符是否为终端
     /// @param fd 文件描述符
@@ -95,6 +96,31 @@ namespace posix
         return ::_fstat(fd, buf);
     }
 
+    /// @brief 打开一个子进程的输出流
+    /// @param command 命令字符串
+    /// @param mode 打开模式
+    /// @return 指向FILE结构体的指针，如果失败则返回nullptr
+    A_ALWAYS_INLINE
+    std::FILE* (popen)(const char* command, const char* mode)
+    {
+        return ::_popen(command, mode);
+    }
+
+    /// @brief 关闭一个子进程的输出流
+    /// @param file 子进程的输出流指针
+    /// @return 如果成功则返回0，否则返回-1
+    A_ALWAYS_INLINE
+    int (pclose)(FILE *file)
+    {
+        return ::_pclose(file);
+    }
+    
+    /// @brief 删除目录
+    /// @param path 目录路径
+    /// @return 如果成功则返回0，否则返回-1
+    AST_UTIL_API
+    int rmdir(const char* path);
+
     /// @brief 改变当前工作目录
     /// @param path 目录路径
     /// @return 如果成功则返回0，否则返回-1
@@ -114,12 +140,14 @@ namespace posix
     using ::close;
     using ::abort;
 #else
-    using ::stat;
     using ::fileno;
-    using ::rmdir;
     using ::isatty;
+    using ::stat;
     using ::getpid;
     using ::fstat;
+    using ::popen;
+    using ::pclose;
+    using ::rmdir;
     using ::chdir;
     using ::getcwd;
     using ::fdopen;
