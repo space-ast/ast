@@ -17,8 +17,11 @@ inputs:
   os:
     description: 操作系统名称
     required: true
+  plat:
+    description: 目标平台
+    required: true
   arch:
-    description: 架构名称
+    description: 目标架构
     required: true
   mode:
     description: 构建模式
@@ -34,9 +37,9 @@ runs:
         actions-cache-folder: '.xmake-cache'
         actions-cache-key: ${{ inputs.os }}
         package-cache: ${{ inputs.package-cache }}
-        package-cache-key: ${{ inputs.os }}-${{ inputs.arch }}-${{ inputs.mode }}
+        package-cache-key: ${{ inputs.os }}-${{ inputs.plat }}-${{ inputs.arch }}-${{ inputs.mode }}
         build-cache: ${{ inputs.build-cache }}
-        build-cache-key: ${{ inputs.os }}-${{ inputs.arch }}-${{ inputs.mode }}
+        build-cache-key: ${{ inputs.os }}-${{ inputs.plat }}-${{ inputs.arch }}-${{ inputs.mode }}
 
     # package-cache 只覆盖全局包目录；
     # set_sourcedir 的本地包装在 build/.packages，用单独的 cache 补上。
@@ -53,4 +56,4 @@ runs:
         path: |
           build/.packages/*/*/*/*
           !build/.packages/*/*/*/cache
-        key: xmake-local-packages-${{ inputs.os }}-${{ inputs.arch }}-${{ inputs.mode }}
+        key: xmake-local-packages-${{ inputs.os }}-${{ inputs.plat }}-${{ inputs.arch }}-${{ inputs.mode }}

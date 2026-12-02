@@ -157,9 +157,6 @@ _locale_t aUTF8Locale()
             _locale_t locale = _create_locale(LC_CTYPE, locale_str);
             if (locale) {
                 t_utf8_locale.reset(locale);
-                std::atexit([]() {
-                    t_utf8_locale.reset();
-                });
                 break;
             }
         }
@@ -175,9 +172,6 @@ _locale_t aAnsiLocale()
     if (A_UNLIKELY(!t_ansi_locale)) {
         // 这里使用凤凰单例模式，解决全局变量的析构顺序问题
         t_ansi_locale.reset(_create_locale(LC_CTYPE, ""));
-        std::atexit([]() {
-            t_ansi_locale.reset();
-        });
         if (!t_ansi_locale) {
             aError(_("创建 ANSI locale 失败"));
         }

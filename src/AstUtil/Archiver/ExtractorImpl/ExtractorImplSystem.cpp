@@ -134,15 +134,7 @@ errc_t ExtractorImplSystem::extract(StringView source, StringView target) const
             return eErrorNotImplemented;
         }
 
-        std::string cmd = "tar -x";
-        const char* flag = aTarCompressFlag(fmt);
-        if (flag) { cmd += flag; }
-        cmd += "f \"";
-        cmd += srcStr;
-        cmd += "\" -C \"";
-        cmd += tgtStr;
-        cmd += "\"";
-        return aRunCommand(cmd);
+        return aRunCommand(aTarExtractCommand(fmt, srcStr, tgtStr));
     }
 
     case EArchiveFormat::eZip:
@@ -164,14 +156,7 @@ errc_t ExtractorImplSystem::extract(StringView source, StringView target) const
         }
         // 最后尝试 tar（某些 tar 版本支持 zip）
         if (aIsCommandAvailable("tar"))
-        {
-            std::string cmd = "tar -xf \"";
-            cmd += srcStr;
-            cmd += "\" -C \"";
-            cmd += tgtStr;
-            cmd += "\"";
-            return aRunCommand(cmd);
-        }
+            return aRunCommand(aTarExtractCommand(EArchiveFormat::eZip, srcStr, tgtStr));
         aError(_("没有可用于 .zip 的工具"));
         return eErrorNotImplemented;
     }

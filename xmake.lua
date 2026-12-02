@@ -100,6 +100,7 @@ set_policy("build.progress_style", "multirow")              -- 编译进度条�
 set_policy("package.precompiled", false)                    -- 禁止从远程下载预编译的第三方库，而是在本地从源代码编译(osg使用预编译库流水线会报错)
 set_policy("build.rpath", false)                            -- 禁止xmake隐式添加runpath
 set_policy("install.rpath", false)                          -- 禁止xmake隐式添加runpath
+set_policy("package.include_external_headers", true)        -- 将第三方库的头文件作为外部头文件引用（如使用 -isystem），减少警告
 
 -- MSVC（VS2022 17.10 起）的 STL 会给 basic_string/vector 打 ASan 容器标注，并用
 --   #pragma detect_mismatch("annotate_string"/"annotate_vector", ...)
@@ -253,9 +254,9 @@ else
     -- 导致 libcurl 编译报 #error、cpp-httplib 的 CMake 找不到 OpenSSL 3，两个网络插件被静默跳过。
     -- 
     -- 因此不使用系统中的 openssl 库，直接从源码编译
-    -- 同时将 openssl3 和 libcurl 都编译为共享库：两个插件共享一份，不必各自静态嵌入；
+    -- 同时将 openssl3 编译为共享库：两个插件共享一份，不必各自静态嵌入；
     add_requireconfs("**.openssl3", {system = false, configs = {shared = true}})
-    add_requireconfs("libcurl", {configs = {shared = true}})
+    add_requireconfs("libcurl", {system = false, configs = {shared = false}})
 
     add_requires("cminpack", {optional = true, configs = {long_double = true}})     -- 可选的cminpack库，用于求解非线性方程组
     add_requires("cspice", {optional = true})                                       -- 可选的cspice库，用于天文计算

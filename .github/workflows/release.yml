@@ -10,19 +10,24 @@ permissions:
   # 上传 release 产物需要；显式声明，不依赖仓库默认权限设置
   contents: write
 
+concurrency:
+  group: release-publish
+  cancel-in-progress: false
+  queue: max
+
 jobs:
-  release-windows:
+  release-windows-mingw:
     strategy:
       fail-fast: false
+      # 避免并行上传的附件数量过多，导致带宽不足从而失败。
+      max-parallel: 2
       matrix:
         target:
-          - { runner: windows-2022,   arch: x64   }
-          - { runner: windows-2022,   arch: x86   }
-          - { runner: windows-11-arm, arch: arm64 }
+          - { plat: windows, arch: x64   , runner: windows-2022   }
+          - { plat: windows, arch: x86   , runner: windows-2022   }
+          - { plat: windows, arch: arm64 , runner: windows-11-arm }
+          - { plat: mingw  , arch: x86_64, runner: windows-2022   }
     runs-on: ${{ matrix.target.runner }}
-    concurrency:
-      group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-windows-${{ matrix.target.arch }}-build
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +46,7 @@ jobs:
       - uses: ./.github/actions/prepare-release-assets
         id: prepare
         with:
-          plat: windows
+          plat: ${{ matrix.target.plat }}
           arch: ${{ matrix.target.arch }}
           tag: ${{ github.event.release.tag_name }}
           retention-days: 7
@@ -61,17 +66,20 @@ jobs:
   release-linux:
     strategy:
       fail-fast: false
+      # 避免并行上传的附件数量过多，导致带宽不足从而失败。
+      max-parallel: 2
       matrix:
-        include:
-          - runner: ubuntu-22.04
+        target:
+          - arch: x86_64
+            runner: ubuntu-22.04
             image: manylinux_2_28_x86_64
-            arch: x86_64
-          - runner: ubuntu-22.04-arm
+          - arch: arm64
+            runner: ubuntu-22.04-arm
             image: manylinux_2_28_aarch64
-            arch: arm64
-    runs-on: ${{ matrix.runner }}
+
+    runs-on: ${{ matrix.target.runner }}
     container:
-      image: quay.io/pypa/${{ matrix.image }}
+      image: quay.io/pypa/${{ matrix.target.image }}
     defaults:
       run:
         shell: bash
@@ -79,9 +87,6 @@ jobs:
       # 容器里以 root 运行，xmake 默认拒绝工作，需要设置 XMAKE_ROOT=y 才能正常工作
       # （error: Running xmake as root is extremely dangerous and no longer supported.）
       XMAKE_ROOT: y
-    concurrency:
-      group: ${{ github.ref }}-${{ github.base_ref }}-${{ github.head_ref }}-linux-${{ matrix.arch }}-build
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -98,7 +103,7 @@ jobs:
         with:
           xmake-version: branch@dev
           actions-cache-folder: '.xmake-cache'
-          actions-cache-key: ${{ matrix.image }}
+          actions-cache-key: ${{ matrix.target.image }}
 
       # Python 要在 composite 之前就绪：Qt（aqt）和 AstPy 都依赖它
       - name: 准备 Python
@@ -109,7 +114,7 @@ jobs:
         id: prepare
         with:
           plat: linux
-          arch: ${{ matrix.arch }}
+          arch: ${{ matrix.target.arch }}
           tag: ${{ github.event.release.tag_name }}
           retention-days: 7
 

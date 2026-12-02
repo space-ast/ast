@@ -140,15 +140,23 @@ errc_t CompressorImplSystem::compress(StringView source, StringView target, Stri
             return eErrorNotImplemented;
         }
 
-        std::string cmd = "tar -c";
+        std::string cmd = "tar ";
+        // GNU tar 会把盘符路径当作远程归档，需要 --force-local
+        if (const char* localOption = aTarLocalOption(tgtStr))
+        {
+            cmd += localOption;
+            cmd += " ";
+        }
+        cmd += "-c";
         const char* flag = aTarCompressFlag(fmt);
         if (flag) { cmd += flag; }
         cmd += "f \"";
-        cmd += tgtStr;
+        // GNU tar 会把反斜杠当转义字符，需要正斜杠；其它实现保持原样
+        cmd += aTarPath(tgtStr);
         cmd += "\" -C \"";
-        cmd += curAbs;
+        cmd += aTarPath(curAbs);
         cmd += "\" \"";
-        cmd += relativePath;
+        cmd += aTarPath(relativePath);
         cmd += "\"";
         return aRunCommand(cmd);
     }

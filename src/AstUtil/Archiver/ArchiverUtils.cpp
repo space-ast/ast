@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include <string>
 
 #ifdef _WIN32
 #define A_POPEN  _popen
@@ -297,6 +298,75 @@ const char* aTarCompressFlag(EArchiveFormat fmt)
     case EArchiveFormat::eTarXz:  return "J";
     default:                      return nullptr;
     }
+}
+
+namespace
+{
+
+    // 系统 tar 是否为 GNU tar
+    // GNU tar 在 Windows 上有两个怪癖，命令行要按实现调整：
+    //   1) 含冒号的归档路径会被当成远程归档（host:path），需要 --force-local；
+    //   2) 路径里的反斜杠会被当成转义字符，需要写成正斜杠。
+    // bsdtar 等实现没有这两个问题。
+    bool tarIsGnu()
+    {
+        const char* cmd = "tar --force-local --version >" A_NULL_DEVICE " 2>&1";
+        static bool s_cached =  (::system(cmd) == 0) ; 
+        return s_cached;
+    }
+
+    // 把 Windows 路径分隔符 '\' 改成 '/'（仅替换分隔符，不做其它路径处理）
+    std::string toForwardSlashes(StringView path)
+    {
+        std::string result(path);
+#ifdef _WIN32
+        for (size_t i = 0; i < result.size(); ++i)
+        {
+            if (result[i] == '\\')
+                result[i] = '/';
+        }
+#endif
+        return result;
+    }
+}
+
+const char* aTarLocalOption(StringView archivePath)
+{
+    // GNU tar 会把含冒号的路径误判为远程归档
+    if (archivePath.find(':') != StringView::npos && tarIsGnu())
+        return "--force-local";
+    return nullptr;
+}
+
+std::string aTarPath(StringView path)
+{
+    // 非 GNU tar（如 Windows 自带的 bsdtar）：
+    // 保持调用方给的原始写法，不改变命令行;
+    // GNU tar 则必须用正斜杠
+    if (tarIsGnu())
+        return toForwardSlashes(path);
+    return std::string(path);
+}
+
+std::string aTarExtractCommand(EArchiveFormat fmt, StringView archive, StringView target)
+{
+    std::string cmd = "tar ";
+    // GNU tar 会把盘符路径当作远程归档，需要 --force-local
+    if (const char* localOption = aTarLocalOption(archive))
+    {
+        cmd += localOption;
+        cmd += " ";
+    }
+    cmd += "-x";
+    if (const char* flag = aTarCompressFlag(fmt))
+        cmd += flag;
+    cmd += "f \"";
+    // GNU tar 会把反斜杠当转义字符（-C 目录尤其致命），需要正斜杠；其它实现保持原样
+    cmd += aTarPath(archive);
+    cmd += "\" -C \"";
+    cmd += aTarPath(target);
+    cmd += "\"";
+    return cmd;
 }
 
 // ============================================================
