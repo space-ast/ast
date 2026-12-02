@@ -96,23 +96,43 @@ namespace posix
         return ::_fstat(fd, buf);
     }
 
-    /// @brief 打开一个子进程的输出流
-    /// @param command 命令字符串
-    /// @param mode 打开模式
-    /// @return 指向FILE结构体的指针，如果失败则返回nullptr
+    /// @brief 创建子进程并建立管道流
+    /// @param command 要执行的命令字符串
+    /// @param mode 打开模式："r" 读取子进程标准输出，"w" 写入子进程标准输入
+    /// @return 成功返回指向 FILE 的流指针，失败返回 nullptr
     A_ALWAYS_INLINE
     std::FILE* (popen)(const char* command, const char* mode)
     {
         return ::_popen(command, mode);
     }
 
-    /// @brief 关闭一个子进程的输出流
-    /// @param file 子进程的输出流指针
-    /// @return 如果成功则返回0，否则返回-1
+    /// @brief 关闭 popen 返回的流，并等待子进程结束
+    /// @param file popen 返回的流指针
+    /// @return 失败返回 -1；成功返回子进程终止状态
     A_ALWAYS_INLINE
     int (pclose)(FILE *file)
     {
         return ::_pclose(file);
+    }
+
+    /// @brief 复制文件描述符
+    /// @param fd 源文件描述符
+    /// @return 成功返回新的文件描述符，失败返回 -1
+    A_ALWAYS_INLINE
+    int dup(int fd)
+    {
+        return ::_dup(fd);
+    }
+
+    /// @brief 将文件描述符复制到指定目标描述符
+    ///        如果目标描述符 fd2 已打开，则先关闭它
+    /// @param fd  源文件描述符
+    /// @param fd2 目标文件描述符
+    /// @return 成功返回 fd2，失败返回 -1
+    A_ALWAYS_INLINE
+    int dup2(int fd, int fd2)
+    {
+        return ::_dup2(fd, fd2);
     }
     
     /// @brief 删除目录
@@ -147,6 +167,8 @@ namespace posix
     using ::fstat;
     using ::popen;
     using ::pclose;
+    using ::dup;
+    using ::dup2;
     using ::rmdir;
     using ::chdir;
     using ::getcwd;
