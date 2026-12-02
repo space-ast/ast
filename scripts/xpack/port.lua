@@ -53,7 +53,7 @@ for _, file in ipairs(files) do
 end
 
 -- 遍历添加测试工程
-local files = os.files("test/**/*.cpp")
+local files = os.files("tests/**/*.cpp")
 for _, file in ipairs(files) do
     -- 提取文件名，作为目标名称
     local basename = path.basename(file)
@@ -65,7 +65,7 @@ for _, file in ipairs(files) do
         -- 添加到测试组
         add_tests("test")
         -- 设置分组名称
-        set_group("test")
+        set_group("tests")
     target_end()
 end
 

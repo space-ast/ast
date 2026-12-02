@@ -5,8 +5,8 @@
 ///            1. 模型名字能从插件元数据里查到；
 ///            2. HPOP 取到的是插件的大气模型，而不是静默回退到内置 NRLMSISE2000；
 ///            3. 低轨上该大气模型产生可观测的阻力衰减。
-///            插件由 plugins/AstPluginAtmosphere 构建（需要 with_plugins=y），
-///            未构建插件时跳过；CI 上构建全部目标，插件必然存在。
+///            插件由 plugins/AstPluginAtmosphere 构建，构建插件时跳过；
+///            CI 上构建全部目标，插件必然存在。
 /// @author    axel
 /// @date      2026-10-15
 /// @copyright 版权所有 (C) 2026-present, SpaceAST项目.

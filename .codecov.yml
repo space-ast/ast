@@ -38,7 +38,8 @@ ignore:
   # 第三方 / 非统计对象
   - "3rdparty"    # 第三方库
   - "thirdparty"  # 第三方库
-  - "test"        # 测试代码
+  - "tests"       # 测试代码
+  - "benches"     # 性能测试代码
   - "projects"    # 上层项目/示例项目
   - "examples"    # 示例代码
   - "docs"        # 文档

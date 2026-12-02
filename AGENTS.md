@@ -7,17 +7,19 @@
 本项目使用 **xmake 2.9+**，而非 CMake。
 
 ```bash
-xmake                       # 构建（默认 release 模式）
-xmake f -m debug; xmake     # 构建 debug 模式
-xmake f -m coverage; xmake  # 构建覆盖率模式
-xmake test                  # 运行所有测试
-xmake run <target>          # 运行指定目标（自动先构建）
-xmake cpdata                # 将 data/ 目录拷贝到所有构建输出目录
-xmake genheader             # 重新生成转发头文件、聚合头文件和 SWIG 接口文件
-xmake pack -f zip           # 打包为 zip 压缩包
+xmake                             # 构建（默认 release 模式）
+xmake f -m debug; xmake           # 构建 debug 模式
+xmake f -m coverage; xmake        # 构建覆盖率模式
+xmake f --build_benches=y; xmake  # 构建性能测试（benchmark 包，默认关闭）
+xmake test                        # 运行所有测试
+xmake run bmHPOP                  # 运行某个性能测试（需先 --build_benches=y）
+xmake run <target>                # 运行指定目标（自动先构建）
+xmake cpdata                      # 将 data/ 目录拷贝到所有构建输出目录
+xmake genheader                   # 重新生成转发头文件、聚合头文件和 SWIG 接口文件
+xmake pack -f zip                 # 打包为 zip 压缩包
 ```
 
-配置选项：`--with_test=y`（启用测试，默认开启）、`--check_warnings=y`（警告视为错误，默认开启）。
+配置选项：`--build_tests=y`（启用测试，默认开启）、`--build_benches=y`（启用性能测试，默认关闭）、`--check_warnings=y`（警告视为错误，默认开启）。
 
 ### xmake.sh（脚本式构建，可选）
 
@@ -33,11 +35,11 @@ make install PREFIX=$PWD/artifacts     # 装到工程内 artifacts/（已在 .gi
 make install PREFIX=$HOME/.local/ast   # 也可装到用户级前缀，当 SDK 给其它工程用
 ```
 
-目前只覆盖 `src/` 下的库模块：依赖自定义 rule 的 Qt(moc/uic/rcc)、SWIG、COM IDL、WASM、Fortran 目标（AstGUI/AstChart/AstUi*/AstPy/AstCOM/AstWasm 等）以及 `test/`、`examples/`、`projects/` 尚未接入。
+目前只覆盖 `src/` 下的库模块：依赖自定义 rule 的 Qt(moc/uic/rcc)、SWIG、COM IDL、WASM、Fortran 目标（AstGUI/AstChart/AstUi*/AstPy/AstCOM/AstWasm 等）以及 `tests/`、`examples/`、`projects/` 尚未接入。
 
 ## 项目概述
 
-**ast** 是一个面向航天仿真领域的 C++11 算法库，涵盖轨道力学、姿态动力学、坐标变换、环境模型和数值方法。编译产物为一组模块粒度的共享库（Windows 下为 DLL，Linux 下为 SO）。
+本项目是一个面向航天仿真领域的 C++11 算法库，涵盖轨道力学、姿态动力学、坐标变换、环境模型和数值方法。编译产物为一组模块粒度的共享库（Windows 下为 DLL，Linux 下为 SO）。
 
 跨平台：Windows（MSVC）和 Linux（GCC/Clang）。实验性支持 WASM。Windows 下 debug 构建会在库名末尾追加 `D` 后缀。
 
@@ -104,25 +106,13 @@ make install PREFIX=$HOME/.local/ast   # 也可装到用户级前缀，当 SDK �
 
 ## 测试
 
-测试代码位于 `test/<Module>/`。每个 `test*.cpp`（匹配 `test/**/test*.cpp`）会自动成为一个独立的 xmake 二进制目标。脚本测试（`*.asc` 文件）通过 `ascript` 解释器运行。性能测试文件（`bm*.cpp`）使用 Google Benchmark。
+测试代码位于 `tests/<Module>/`。每个 `test*.cpp`（匹配 `tests/**/test*.cpp`）会自动成为一个独立的 xmake 二进制目标。脚本测试（`*.asc` 文件）通过 `ascript` 解释器运行。性能测试代码位于 `benches/`（`bm*.cpp`），使用 Google Benchmark，由 `--build_benches=y` 单独启用，配置见 `benches/xmake.lua`。
 
 ```bash
 xmake test                           # 运行所有测试
 xmake run testState                  # 运行单个单元测试
 xmake run testOrbitElement           # 按文件名基本名运行特定测试
 ```
-
-CI 上（覆盖率工作流），构建前会通过 `cp -r test/archive/* test/` 恢复归档的测试用例。
-
-## CI
-
-GitHub Actions 工作流：
-- `release.yml` — 发布正式 release 时构建打包（Windows x64/x86/arm64、Linux x86_64/arm64），上传正式发布产物。
-- `bump-version.yml` — PR 合并进主分支后递增 prerelease 版本号，更改版本号配置文件后推回主分支，发版合并、fork PR 合并不递增。
-- `prerelease.yml` — 在最新的主分支上构建并覆盖 `prerelease` 标签的预发布：master 上 `VERSION.txt` 变更或手动触发。
-- `create-release.yml` — `VERSION.txt` 声明正式版本时打标签、创建 release，并给 data 子模块打同名标签。
-- `coverage.yml` — 在 Ubuntu 上以覆盖率模式构建，运行测试，上传 lcov 数据到 Codecov。
-- `deploy-docs.yml` — 将文档部署到 GitHub Pages。
 
 ## 自定义 xmake 任务
 

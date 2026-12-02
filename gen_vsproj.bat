@@ -68,7 +68,7 @@ if %errorlevel% equ 0 (
 echo.
 echo [信息] 开始生成VS工程...
 echo 执行命令: 
-echo xmake f --with_test=y 
+echo xmake f --build_tests=y 
 echo xmake project -k vs -m "release,debug"
 echo.
 
@@ -83,7 +83,7 @@ if not exist "xmake.lua" (
 )
 
 :: 执行xmake命令生成VS工程
-xmake f --with_test=y 
+xmake f --build_tests=y 
 xmake project -k vs -m "release,debug"
 
 :: 检查生成结果

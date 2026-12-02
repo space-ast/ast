@@ -29,21 +29,21 @@ AUTHOR_PATTERN = re.compile(r'^(\s*///\s*@author\s+).*$', re.MULTILINE)
 SOURCE_EXTENSIONS = ['.cpp', '.h', '.hpp', '.c', ".cxx", ".inl", ".cpp0", ".0cpp", ".bak", ".cpp.bak"]
 
 # 需要转换编码的目录
-ENCODE_DIRS = ['examples', 'test']
+ENCODE_DIRS = ['examples', 'tests', "benches"]
 
 # 需要删除的文件
 FILES_TO_DELETE = [
     os.path.join(ROOT_DIR, 'README_zh.md'),
     os.path.join(ROOT_DIR, 'README.md'),
     os.path.join(ROOT_DIR, 'src/README.dox'),
-    os.path.join(ROOT_DIR, 'test/util/testIO.cpp'),
+    os.path.join(ROOT_DIR, 'tests/util/testIO.cpp'),
     os.path.join(ROOT_DIR, "xpack.lua"),
     os.path.join(ROOT_DIR, "doxyfile"),
     os.path.join(ROOT_DIR, ".gitmodules")
 ]
 
 # 压缩包名称
-ZIP_NAME = 'ast-nt.zip'
+ZIP_NAME = 'astront.zip'
 
 # 排除的目录
 EXCLUDE_DIRS = ['data', "test-data", "doc", 'docs', 'build', "thirdparty", "artifacts",

@@ -1,4 +1,4 @@
-set_group("test")
+set_group("tests")
 add_deps(
     "AstCore",
     "AstUtil",
@@ -26,8 +26,6 @@ add_packages("agg")
 add_packages("cspice")
 -- 添加gtest库依赖（可选）
 add_packages("gtest")
--- 添加benchmark库依赖（可选）
-add_packages("benchmark")
 -- 确保测试代码在运行时能找到libcurl库
 add_packages("libcurl", {links = {}})
 -- 插件相关测试需要对应的 AST_WITH_* 宏；插件运行时动态加载，这里只引入包、不链接
@@ -49,7 +47,7 @@ end
 set_warnings("more")
 
 -- 单元测试代码（如果没有gtest库，则使用内置测试框架 AstTest/TestFramework.hpp）
-local test_files1 = os.files("**/test*.cpp|archive/**|gui/**")
+local test_files1 = os.files("**/test*.cpp|gui/**")
 for _, file in ipairs(test_files1) do
     local basename = path.basename(file)
     target(basename)
@@ -83,19 +81,6 @@ if has_package("qt") then
     end
 end
 
--- 性能测试代码
-if has_package("benchmark") then
-    local bm_files = os.files("**/bm*.cpp|archive/**", "**/bm*.c")
-    for _, file in ipairs(bm_files) do
-        -- local targetname = file:gsub("[\\/]", "_"):gsub("%.[^.]*$", "")
-        local basename = path.basename(file)
-        target(basename)
-            add_files(file)
-            set_kind("binary")
-            add_tests("benchmark")
-            -- add_extrafiles("xmake.lua")
-    end
-end
 
 -- 脚本测试代码
 local asc_files = os.files("**/*.asc")
