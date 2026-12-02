@@ -22,6 +22,7 @@
 #include "AstCore/Point.hpp"
 #include "AstCore/Axes.hpp"
 #include "AstCore/CelestialBody.hpp"
+#include "AstCore/TimeInterval.hpp"
 #include "AstCore/Resolve.hpp"
 #include "AstMath/Transform.hpp"
 #include "AstMath/KinematicTransform.hpp"
@@ -141,6 +142,12 @@ errc_t Frame::getTransform(const TimePoint &tp, AccelerationTransform &transform
         if(rc != 0)
             return rc;
     }
+    return eNoError;
+}
+
+errc_t Frame::getInterval(TimeInterval &interval) const
+{
+    interval.setWhole();
     return eNoError;
 }
 

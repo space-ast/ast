@@ -21,6 +21,7 @@
 #include "Vector.hpp"
 #include "AstCore/Axes.hpp"
 #include "AstCore/Frame.hpp"
+#include "AstCore/TimeInterval.hpp"
 #include "AstMath/Rotation.hpp"
 #include "AstMath/KinematicRotation.hpp"
 #include "AstMath/AccelerationRotation.hpp"
@@ -76,6 +77,12 @@ errc_t Vector::getVector(const TimePoint &tp, Vector3d &vec, Vector3d &vel, Vect
     vec = vec0;
     vel = vel0;
     acc = accValue;
+    return eNoError;
+}
+
+errc_t Vector::getInterval(TimeInterval &interval) const
+{
+    interval.setWhole();
     return eNoError;
 }
 

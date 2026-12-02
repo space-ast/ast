@@ -56,6 +56,12 @@ public:
     /// @return 错误码
     virtual errc_t getAngle(const TimePoint& tp, double& value, double& angVel) const = 0;
 
+    /// @brief 获取当前角度的存在时间范围
+    /// @details 默认实现返回全时间段
+    /// @param interval 输出参数，角度的存在时间范围
+    /// @return 错误码
+    virtual errc_t getInterval(TimeInterval& interval) const;
+
     /// @brief 获取指定时间点的角度值
     /// @param tp 时间点
     /// @return 角度值（弧度），出错时返回 0.0

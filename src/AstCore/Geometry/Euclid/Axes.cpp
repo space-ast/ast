@@ -27,6 +27,7 @@
 #include "AstMath/AccelerationRotation.hpp"
 #include "AstMath/KinematicTransform.hpp"
 #include "AstMath/AccelerationTransform.hpp"
+#include "AstCore/TimeInterval.hpp"
 #include <cmath>
 #include <limits>
 #include <cassert>
@@ -55,6 +56,12 @@ GeometryType* aGeometryAncestor(const GeometryType* geometry, int depth)
         geometry = geometry->getParent();
     }
     return const_cast<GeometryType*>(geometry);
+}
+
+errc_t Axes::getInterval(TimeInterval &interval) const
+{
+    interval.setWhole();
+    return eNoError;
 }
 
 int Axes::getDepth() const
