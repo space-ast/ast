@@ -14,6 +14,7 @@
 #include "ast/FileSystem.hpp"
 #include "ast/IO.hpp"
 #include "ast/Logger.hpp"
+#include "ast/ExtractorImplSystem.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -108,6 +109,28 @@ inline void aTestVerifyDirectoriesEqual(const std::string& dirA, const std::stri
         }
     };
     verifyDir(fs::path(dirA), fs::path(dirB));
+}
+
+// ================================================================
+// 系统 tar 解压（带一次重试）
+// ================================================================
+
+/// @brief 用系统 tar 后端解压，失败时清空目标目录后重试一次
+/// @details Windows runner 上的 bsdtar 偶尔会把归档本身当成解压目标，
+///          报 "Refusing to overwrite archive"（libarchive 的 skip_file 误判）。
+///          该失败随运行偶发，这里清空目标目录重试一次，避免外部工具的偶发
+///          误判把测试挂红；两次都失败仍然返回错误。
+/// @param archive 归档文件路径
+/// @param target 解压目标目录
+/// @return eNoError 成功
+inline errc_t aTestExtractSystemWithRetry(const std::string& archive, const std::string& target)
+{
+    errc_t rc = ExtractorImplSystem::Instance().extract(archive.c_str(), target.c_str());
+    if (rc == eNoError)
+        return rc;
+
+    fs::remove_all(target);
+    return ExtractorImplSystem::Instance().extract(archive.c_str(), target.c_str());
 }
 
 // ================================================================

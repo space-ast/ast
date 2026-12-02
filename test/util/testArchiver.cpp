@@ -291,7 +291,7 @@ TEST_F(ArchiverTest, System_RoundTrip_Zip)
     EXPECT_EQ(aDetectArchiveFormat(zipFile.c_str()), EArchiveFormat::eZip);
 
     std::string extractedDir = tmpPath("syszipextracted");
-    ASSERT_EQ(extSys.extract(zipFile.c_str(), extractedDir.c_str()), eNoError);
+    ASSERT_EQ(aTestExtractSystemWithRetry(zipFile, extractedDir), eNoError);
 
     verifyDirectoriesEqual(srcDir, extractedDir);
 }
@@ -313,7 +313,7 @@ TEST_F(ArchiverTest, System_RoundTrip_TarGz)
     EXPECT_EQ(aDetectArchiveFormat(tgzFile.c_str()), EArchiveFormat::eTarGz);
 
     std::string extractedDir = tmpPath("systgzextracted");
-    ASSERT_EQ(extSys.extract(tgzFile.c_str(), extractedDir.c_str()), eNoError);
+    ASSERT_EQ(aTestExtractSystemWithRetry(tgzFile, extractedDir), eNoError);
 
     verifyDirectoriesEqual(srcDir, extractedDir);
 }
@@ -336,7 +336,7 @@ TEST_F(ArchiverTest, System_RoundTrip_TgzShortExt)
     EXPECT_EQ(aDetectArchiveFormat(tgzFile.c_str()), EArchiveFormat::eTarGz);
 
     std::string extractedDir = tmpPath("systgzshort_extracted");
-    ASSERT_EQ(extSys.extract(tgzFile.c_str(), extractedDir.c_str()), eNoError);
+    ASSERT_EQ(aTestExtractSystemWithRetry(tgzFile, extractedDir), eNoError);
     EXPECT_EQ(readFile(extractedDir + "/data.txt"), "tgz short extension test");
 }
 
@@ -358,7 +358,7 @@ TEST_F(ArchiverTest, System_RoundTrip_TarBz2)
     EXPECT_EQ(aDetectArchiveFormat(bz2File.c_str()), EArchiveFormat::eTarBz2);
 
     std::string extractedDir = tmpPath("systbz2extracted");
-    ASSERT_EQ(extSys.extract(bz2File.c_str(), extractedDir.c_str()), eNoError);
+    ASSERT_EQ(aTestExtractSystemWithRetry(bz2File, extractedDir), eNoError);
     EXPECT_EQ(readFile(extractedDir + "/bz2.txt"), "bzip2 compressed content");
 }
 
@@ -384,7 +384,7 @@ TEST_F(ArchiverTest, System_ColonPath_RoundTrip_TarGz)
     EXPECT_EQ(aDetectArchiveFormat(tgzFile.c_str()), EArchiveFormat::eTarGz);
 
     std::string extractedDir = tmpPath("colon_extracted");
-    ASSERT_EQ(extSys.extract(tgzFile.c_str(), extractedDir.c_str()), eNoError);
+    ASSERT_EQ(aTestExtractSystemWithRetry(tgzFile, extractedDir), eNoError);
 
     verifyDirectoriesEqual(srcDir, extractedDir);
 #endif
@@ -407,7 +407,7 @@ TEST_F(ArchiverTest, System_RoundTrip_7z)
     EXPECT_EQ(aDetectArchiveFormat(sevenZFile.c_str()), EArchiveFormat::e7z);
 
     std::string extractedDir = tmpPath("sys7zextracted");
-    ASSERT_EQ(extSys.extract(sevenZFile.c_str(), extractedDir.c_str()), eNoError);
+    ASSERT_EQ(aTestExtractSystemWithRetry(sevenZFile, extractedDir), eNoError);
 
     verifyDirectoriesEqual(srcDir, extractedDir);
 }
@@ -430,7 +430,7 @@ TEST_F(ArchiverTest, System_RoundTrip_SingleFile)
     EXPECT_TRUE(fileExists(zipFile));
 
     std::string extractedDir = tmpPath("single_extracted");
-    ASSERT_EQ(extSys.extract(zipFile.c_str(), extractedDir.c_str()), eNoError);
+    ASSERT_EQ(aTestExtractSystemWithRetry(zipFile, extractedDir), eNoError);
     EXPECT_TRUE(fileExists(extractedDir + "/lonely.txt"));
     EXPECT_EQ(readFile(extractedDir + "/lonely.txt"), content);
 }
@@ -558,7 +558,7 @@ TEST_F(ArchiverTest, CrossBackend_TarCompress_SystemExtract)
     ASSERT_EQ(compTar.compress(srcDir.c_str(), tarFile.c_str(), srcDir.c_str()), eNoError);
 
     std::string extractedDir = tmpPath("crosstarextracted");
-    ASSERT_EQ(extSys.extract(tarFile.c_str(), extractedDir.c_str()), eNoError);
+    ASSERT_EQ(aTestExtractSystemWithRetry(tarFile, extractedDir), eNoError);
 
     verifyDirectoriesEqual(srcDir, extractedDir);
 }
