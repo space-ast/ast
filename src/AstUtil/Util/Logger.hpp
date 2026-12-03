@@ -74,10 +74,11 @@ public:
     const char* category_{};   ///< 分类
 };
 
+typedef void (*MessageHandler)(ELogLevel level, const MessageLogContext &, const std::string&);
 
 AST_UTIL_CAPI void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char* format, va_list ap);
 AST_UTIL_CAPI void aLogMessage(ELogLevel level, const MessageLogContext& context, const char* format, ...);
-
+AST_UTIL_CAPI MessageHandler aInstallMessageHandler(MessageHandler handler);
 
 class LoggerStream
 {

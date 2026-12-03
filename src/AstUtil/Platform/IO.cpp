@@ -51,11 +51,39 @@ AST_NAMESPACE_BEGIN
  
 #ifdef _WIN32
 
+namespace {
 
-static _locale_t _ast_locale_ensure()
+_locale_t _ast_locale_ensure()
 {
     return aUTF8Locale();
 }
+
+bool isConsole(FILE * stream, HANDLE& handle)
+{
+    handle = (HANDLE)_get_osfhandle(_fileno(stream));
+    DWORD mode;
+    return (handle != INVALID_HANDLE_VALUE && GetConsoleMode(handle, &mode));
+}
+
+int writeConsole(HANDLE handle, StringView str)
+{
+    std::wstring wstr = aUtf8ToWide(str);
+    size_t wlen = wstr.size();
+
+    // WriteConsoleW 可能只写入部分字符，需循环写完剩余部分
+    size_t offset = 0;
+    while (offset < wlen) {
+        DWORD written = 0;
+        if (!WriteConsoleW(handle, wstr.data() + offset, static_cast<DWORD>(wlen - offset), &written, nullptr)
+            || written == 0) {
+            return -1;
+        }
+        offset += written;
+    }
+    return str.size();
+}
+
+} // namespace 
 
 std::FILE* posix::fopen(const char* filepath, const char* mode)
 {
@@ -98,6 +126,12 @@ int posix::vprintf(const char* format, va_list args)
     return posix::vfprintf(stdout, format, args);
 }
 
+int posix::vsnprintf(char * buffer, size_t size, const char * format, va_list args)
+{
+    auto locale = _ast_locale_ensure();
+    return _vsnprintf_l(buffer, size, format, locale, args);
+}
+
 int posix::printf(const char* format, ...)
 {
     va_list args;
@@ -112,9 +146,8 @@ int posix::vfprintf(FILE * stream, const char * format, va_list args)
 {
     auto locale = _ast_locale_ensure();
 
-    HANDLE h = (HANDLE)_get_osfhandle(_fileno(stream));
-    DWORD mode;
-    if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode)) 
+    HANDLE handle;
+    if (isConsole(stream, handle)) 
     {
         /*
             如果是控制台，则直接通过 WriteConsoleW 函数打印
@@ -129,22 +162,7 @@ int posix::vfprintf(FILE * stream, const char * format, va_list args)
         int len = _vsnprintf_l(nullptr, 0, format, locale, args);
         std::vector<char> buffer(len + 1);
         _vsnprintf_l(buffer.data(), buffer.size(), format, locale, args);
-        int wlen = MultiByteToWideChar(CP_UTF8, 0, buffer.data(), len, nullptr, 0);
-        if (wlen > 0) {
-            std::vector<wchar_t> wbuffer(wlen);
-            MultiByteToWideChar(CP_UTF8, 0, buffer.data(), len, wbuffer.data(), wlen);
-            // WriteConsoleW 可能只写入部分字符，需循环写完剩余部分
-            size_t offset = 0;
-            while (offset < static_cast<size_t>(wlen)) {
-                DWORD written = 0;
-                if (!WriteConsoleW(h, wbuffer.data() + offset, static_cast<DWORD>(wlen - offset), &written, nullptr)
-                    || written == 0) {
-                    return -1;
-                }
-                offset += written;
-            }
-            return len; // 返回写入的 UTF-8 字节数
-        }
+        return writeConsole(handle, StringView(buffer.data(), len));
     }
     return _vfprintf_l(stream, format, locale, args);
 }
@@ -178,6 +196,18 @@ int posix::fwprintf(FILE * stream, const wchar_t * format, ...)
     va_end(args);
     return result;
 }
+
+int fputs(const char *s, FILE *stream)
+{
+    HANDLE handle;
+    if (isConsole(stream, handle)) 
+    {
+        /* 参见 vfprintf 函数注释 */
+        return writeConsole(handle, StringView(s));
+    }
+    return std::fputs(s, stream);
+}
+
 
 wint_t posix::fgetwc(FILE *stream)
 {

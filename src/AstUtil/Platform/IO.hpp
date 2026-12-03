@@ -85,6 +85,15 @@ AST_UTIL_API
 int vfprintf(FILE* stream, const char* format, va_list args);
 
 /// @brief 格式化输出
+/// @param buffer 缓冲区指针
+/// @param size 缓冲区大小（字节）
+/// @param format 格式化字符串，utf-8编码
+/// @param args 可变参数列表
+/// @return 输出字符数
+AST_UTIL_API 
+int vsnprintf(char* buffer, size_t size, const char* format, va_list args);
+
+/// @brief 格式化输出
 /// @param format 格式化字符串，utf-8编码
 /// @param ... 可变参数
 /// @return 输出字符数
@@ -114,6 +123,15 @@ int wprintf(const wchar_t* format, ...);
 /// @return 输出字符数
 AST_UTIL_API
 int fwprintf(FILE* stream, const wchar_t* format, ...);
+
+
+/// @brief 写入字符串到文件流
+/// @param s 字符串指针
+/// @param stream 文件指针
+/// @return 输出字符数
+AST_UTIL_API
+int fputs(const char *s, FILE *stream);
+
 
 /// @brief 从控制台/文件流读取一个宽字符
 /// @param stream 文件指针

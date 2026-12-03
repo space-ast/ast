@@ -59,26 +59,39 @@ EColor aLevelColor(ELogLevel level) noexcept
 	}
 }
 
-} // namespace
-
-
-void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char* format, va_list ap)
+void aDefaultMessageHandler(ELogLevel level, const MessageLogContext& context, const std::string& message)
 {
 	const char* file = context.file_     ? context.file_     : aText("<未知源文件>");
 	const char* func = context.function_ ? context.function_ : aText("<未知函数>");
 
 	// 仅着色等级标签,来源与消息用默认色
 	cfprintf(aLevelColor(level), stderr, "\n[%s] ", aLevelTag(level));
-	if (format)
+	if (!message.empty())
 	{
-		int count = posix::vfprintf(stderr, format, ap);
+		int count = posix::fputs(message.c_str(), stderr);
 		// 消息内容超过70个字符时换行
 		if(count >= 70)
-			posix::fprintf(stderr, "\n");
+			posix::fputs("\n", stderr);
 		else
-			posix::fprintf(stderr, " ");
+			posix::fputs(" ", stderr);
 	}
 	posix::fprintf(stderr, "(%s:%d)[%s]\n", file, context.line_, func);
+}
+
+static MessageHandler messageHandler = aDefaultMessageHandler;
+
+} // namespace
+
+
+void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char* format, va_list ap)
+{
+    int len = posix::vsnprintf(nullptr, 0, format, ap);
+	std::string message(len, '\0');
+	posix::vsnprintf(message.data(), len, format, ap);
+	if(messageHandler)
+		messageHandler(level, context, message);
+	else
+		aDefaultMessageHandler(level, context, message);
 }
 
 void aLogMessage(ELogLevel level, const MessageLogContext& context, const char* format, ...)
@@ -89,6 +102,12 @@ void aLogMessage(ELogLevel level, const MessageLogContext& context, const char* 
 	va_end(ap);
 }
 
+MessageHandler aInstallMessageHandler(MessageHandler handler)
+{
+	MessageHandler old = messageHandler;
+	messageHandler = handler;
+	return old;
+}
 
 AST_NAMESPACE_END
  
