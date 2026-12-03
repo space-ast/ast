@@ -30,6 +30,7 @@
 #include "AstConfig.h"
 #include <ctime>
 #include <cstdio>
+#include <cassert>
 
 AST_NAMESPACE_BEGIN
 
@@ -72,18 +73,32 @@ private:
     fs::path extractDir_{};
 };
 
+/// @brief 获取稳定基线版本号
+std::string stableBaseVersion()
+{
+    auto& version = aVersion();
+    int major = version.major();
+    int minor = version.minor();
+    int patch = version.patch();
+
+    if(!version.prerelease().empty())
+    {
+        if (patch > 0)
+            --patch;
+        else if (minor > 0)
+            --minor;
+        else if (major > 0)
+            --major;
+        else
+            return "0.0.0";
+    }
+    return Version(major, minor, patch).toString();
+}
+
 }
 
 errc_t aDownloadData(StringView dataDir)
 {
-    // 数据仓库 master 分支压缩包地址，优先尝试 gitcode，失败时回退到 github
-    static const char* kDataUrls[] = {
-        "https://raw.gitcode.com/space-ast/ast-data/archive/refs/heads/v" AST_VERSION ".zip",
-        "https://github.com/space-ast/ast-data/archive/refs/tags/v" AST_VERSION ".zip",
-        "https://raw.gitcode.com/space-ast/ast-data/archive/refs/heads/master.zip",
-        "https://github.com/space-ast/ast-data/archive/refs/heads/master.zip",
-    };
-
     // 默认目标 data 目录：动态库所在文件夹下的 data/
     fs::path parentDir, targetDir;
     if(dataDir.empty())
@@ -129,9 +144,22 @@ errc_t aDownloadData(StringView dataDir)
     fs::path& tmpExDir = zipGuard.extractDir();
 
     // ---- 1. 下载压缩包 ----
+    
+    // 数据仓库 master 分支压缩包地址，优先尝试 gitcode，失败时回退到 github
+    static const char* dataUrlFormats[] = {
+        "https://raw.gitcode.com/space-ast/ast-data/archive/refs/heads/v%s.zip",
+        "https://github.com/space-ast/ast-data/archive/refs/tags/v%s.zip",
+        "https://raw.gitcode.com/space-ast/ast-data/archive/refs/heads/master.zip",
+        "https://github.com/space-ast/ast-data/archive/refs/heads/master.zip",
+    };
+
     errc_t err = eError;
-    for (const char* url : kDataUrls)
+    std::string stableVersion = stableBaseVersion();
+    for (const char* format : dataUrlFormats)
     {
+        char url[256];
+        assert(sizeof(url) >= strlen(format) + stableVersion.size());
+        snprintf(url, sizeof(url), format, stableVersion.c_str());
         aInfo(_("下载数据文件: %s"), url);
         err = aDownloadFile(url, tmpZip.string());
         if (err == eNoError)

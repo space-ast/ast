@@ -1,8 +1,7 @@
 ///
 /// @file      TestFramework.hpp
 /// @brief     轻量的、头文件式、兼容 GoogleTest 的测试框架。
-/// @details   提供单元测试所依赖的 GoogleTest 接口子集，让 test/ 目录下的
-///            测试可以编译运行，而不必依赖外部的 gtest 库：
+/// @details   提供单元测试所依赖的 GoogleTest 接口子集：
 ///              - TEST() / TEST_F() 测试与夹具注册
 ///              - EXPECT_* / ASSERT_* 断言宏（支持 "<<" 流式输出）
 ///              - GTEST_SKIP()、GTEST_MAIN()、RUN_ALL_TESTS()

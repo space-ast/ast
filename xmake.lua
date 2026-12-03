@@ -5,27 +5,32 @@ set_project("ast")
 set_version("0.6.0-63.g6f1414e", {build="%Y%m%d", soname = false})
 
 -- 工程配置选项：是否编译测试工程
-option("with_test")
+option("build_tests")
     set_default(true)
 option_end()
 
+-- 工程配置选项：是否编译性能测试工程
+option("build_benches")
+    set_default(false)
+option_end()
+
 -- 工程配置选项：是否编译示例工程
-option("with_examples")
+option("build_examples")
     set_default(true)
 option_end()
 
 -- 工程配置选项：是否编译项目工程
-option("with_projects")
+option("build_projects")
     set_default(true)
 option_end()
 
 -- 工程配置选项：是否编译第三方库
-option("with_thirdparty")
+option("build_thirdparty")
     set_default(false)
 option_end()
 
 -- 工程配置选项：是否编译插件工程
-option("with_plugins")
+option("build_plugins")
     set_default(true)
 option_end()
 
@@ -305,27 +310,32 @@ add_plugindirs("scripts/plugins")
 includes("src")
 
 -- 导入插件工程配置
-if has_config("with_plugins") then
+if has_config("build_plugins") then
     includes("plugins")
 end
 
 -- 导入项目工程配置
-if has_config("with_projects") then
+if has_config("build_projects") then
     includes("projects")
 end
 
 -- 导入示例工程配置
-if has_config("with_examples") then
+if has_config("build_examples") then
     includes("examples")
 end
 
 -- 导入测试配置
-if has_config("with_test") then
-    includes("test")
+if has_config("build_tests") then
+    includes("tests")
+end
+
+-- 导入性能测试配置
+if has_config("build_benches") then
+    includes("benches")
 end
 
 -- 导入第三方库工程配置
-if has_config("with_thirdparty") then
+if has_config("build_thirdparty") then
     includes("thirdparty")
 end
 

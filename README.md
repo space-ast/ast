@@ -103,6 +103,7 @@ xmake
 
 ```
 ast/
+├── benches/       # Benchmarks
 ├── data/          # Data
 ├── docs/          # Documentation
 ├── examples/      # Example code snippets
@@ -111,7 +112,7 @@ ast/
 ├── repo/          # Third-party library configuration files
 ├── scripts/       # Tool scripts
 ├── src/           # Source files
-├── test/          # Test projects
+├── tests/         # Test projects
 └── thirdparty/    # Third-party libraries
 ```
 

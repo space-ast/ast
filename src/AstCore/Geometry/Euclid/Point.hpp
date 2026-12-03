@@ -76,7 +76,7 @@ public:
     /// @return 错误码
     virtual errc_t getPosVelAcc(const TimePoint& tp, Vector3d& pos, Vector3d& vel, Vector3d& acc) const;
 
-    /// @brief 获取点的时段，表示点在空间中的存在时间范围
+    /// @brief 获取点的时段，表示点的存在时间范围
     /// @details 默认实现返回全时间段
     /// @param interval 输出参数，点的时段
     virtual errc_t getInterval(TimeInterval& interval) const;

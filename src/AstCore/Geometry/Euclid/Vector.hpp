@@ -68,6 +68,12 @@ public:
     /// @return 错误码
     virtual errc_t getVector(const TimePoint &tp, Vector3d &vec, Vector3d &vel, Vector3d &acc) const;
 
+    /// @brief 获取当前向量的存在时间范围
+    /// @details 默认实现返回全时间段
+    /// @param interval 输出参数，向量的存在时间范围
+    /// @return 错误码
+    virtual errc_t getInterval(TimeInterval & interval) const;
+
     /// @brief 获取向量在指定轴系下的值
     /// @param targetAxes 目标轴系指针
     /// @param tp 时间点

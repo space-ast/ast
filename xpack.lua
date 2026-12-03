@@ -17,7 +17,8 @@ xpack("ast")
     add_sourcefiles("(plugins/**)")
     add_sourcefiles("(include/**)")
     add_sourcefiles("(examples/**)")
-    add_sourcefiles("(test/**)|**bm*")
+    add_sourcefiles("(tests/**)")
+    add_sourcefiles("(benches/**)")
     add_sourcefiles("(repo/**)")
     add_sourcefiles("*.lua", "*.md", "LICENSE*")
     -- xmake.sh（脚本式构建，不依赖 xmake）相关文件，runself 源码包解包后靠它现场编译
@@ -27,7 +28,7 @@ xpack("ast")
 
     -- 二进制安装包的文件
     add_installfiles("(examples/**)|*.lua")
-    add_installfiles("(test/**)|**bm*|*.lua")
+    add_installfiles("(tests/**)|*.lua")
     add_installfiles("scripts/xpack/port.lua", {filename = "xmake.lua"})
     add_installfiles("*.md", "LICENSE*")
     on_load(function(package)

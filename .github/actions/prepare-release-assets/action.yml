@@ -36,7 +36,7 @@ runs:
       if: inputs.plat == 'windows'
       shell: bash
       run: |
-        xmake f -cy --with_test=n --with_examples=n --check_warnings=n -m debug -a ${{ inputs.arch }} -p ${{ inputs.plat }}
+        xmake f -cy --build_tests=n --build_examples=n --build_benches=n --check_warnings=n -m debug -a ${{ inputs.arch }} -p ${{ inputs.plat }}
 
     - name: 编译debug版本
       if: inputs.plat == 'windows'
@@ -47,7 +47,7 @@ runs:
     - name: 配置release版本
       shell: bash
       run: |
-        xmake f -cy --with_test=n --with_examples=n --check_warnings=n -m release -a ${{ inputs.arch }} -p ${{ inputs.plat }}
+        xmake f -cy --build_tests=n --build_examples=n --build_benches=n --check_warnings=n -m release -a ${{ inputs.arch }} -p ${{ inputs.plat }}
 
     - name: 编译release版本
       shell: bash

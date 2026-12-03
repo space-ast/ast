@@ -20,14 +20,14 @@
 
 #include "Posix.hpp"
 #include "AstUtil/Encode.hpp"
+#include "AstUtil/Path.hpp"
 
 AST_NAMESPACE_BEGIN
 
 #ifdef _WIN32
 int posix::rmdir(const char *path)
 {
-    std::wstring wide_path;
-    aUtf8ToWide(path, wide_path);  // 转换为宽字符
+    std::wstring wide_path = aMakeWin32Path(path);
     return _wrmdir(wide_path.c_str());
 }
 

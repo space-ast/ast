@@ -59,11 +59,8 @@ jobs:
 
 
       - name: 配置项目
-        # 1. 复制归档测试用例到测试目录
-        # 2. 配置项目
         run: |
-          cp -r test/archive/* test
-          xmake f -cy --with_test=y --with_examples=y --qt_sdkver=5.15.2 -m coverage
+          xmake f -cy --build_tests=y --build_examples=y --build_benches=y --qt_sdkver=5.15.2 -m coverage
           xmake show
 
       - name: 编译项目

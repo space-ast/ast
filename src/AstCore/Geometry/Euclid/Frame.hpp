@@ -125,6 +125,12 @@ public:
     /// @param transform 输出参数，加速度变换（包含加速度项）
     /// @return 错误码
     virtual errc_t getTransform(const TimePoint& tp, AccelerationTransform& transform) const;
+
+    /// @brief 获取当前坐标系的存在时间范围
+    /// @details 默认实现返回全时间段
+    /// @param interval 输出参数，坐标系的存在时间范围
+    /// @return 错误码
+    virtual errc_t getInterval(TimeInterval& interval) const;
     
     /// @brief 获取当前坐标系的轴系
     /// @details 轴系定义了坐标轴的旋转方向。纯虚方法，子类必须实现。

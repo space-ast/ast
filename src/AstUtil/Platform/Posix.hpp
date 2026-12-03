@@ -42,6 +42,12 @@
 
 AST_NAMESPACE_BEGIN
 
+/// @brief 空设备路径
+#ifdef _WIN32
+#define A_NULL_DEVICE "NUL"
+#else
+#define A_NULL_DEVICE "/dev/null"
+#endif
 
 /// @brief posix 函数
 /// @details  该命名空间包含了可移植操作系统接口(posix)所定义的函数，
@@ -62,11 +68,6 @@ namespace posix
         return ::_fileno(file);
     }
 
-    /// @brief 删除目录
-    /// @param path 目录路径
-    /// @return 如果成功则返回0，否则返回-1
-    AST_UTIL_API
-    int rmdir(const char* path);
 
     /// @brief 判断文件描述符是否为终端
     /// @param fd 文件描述符
@@ -95,6 +96,51 @@ namespace posix
         return ::_fstat(fd, buf);
     }
 
+    /// @brief 创建子进程并建立管道流
+    /// @param command 要执行的命令字符串
+    /// @param mode 打开模式："r" 读取子进程标准输出，"w" 写入子进程标准输入
+    /// @return 成功返回指向 FILE 的流指针，失败返回 nullptr
+    A_ALWAYS_INLINE
+    std::FILE* (popen)(const char* command, const char* mode)
+    {
+        return ::_popen(command, mode);
+    }
+
+    /// @brief 关闭 popen 返回的流，并等待子进程结束
+    /// @param file popen 返回的流指针
+    /// @return 失败返回 -1；成功返回子进程终止状态
+    A_ALWAYS_INLINE
+    int (pclose)(FILE *file)
+    {
+        return ::_pclose(file);
+    }
+
+    /// @brief 复制文件描述符
+    /// @param fd 源文件描述符
+    /// @return 成功返回新的文件描述符，失败返回 -1
+    A_ALWAYS_INLINE
+    int dup(int fd)
+    {
+        return ::_dup(fd);
+    }
+
+    /// @brief 将文件描述符复制到指定目标描述符
+    ///        如果目标描述符 fd2 已打开，则先关闭它
+    /// @param fd  源文件描述符
+    /// @param fd2 目标文件描述符
+    /// @return 成功返回 fd2，失败返回 -1
+    A_ALWAYS_INLINE
+    int dup2(int fd, int fd2)
+    {
+        return ::_dup2(fd, fd2);
+    }
+    
+    /// @brief 删除目录
+    /// @param path 目录路径
+    /// @return 如果成功则返回0，否则返回-1
+    AST_UTIL_API
+    int rmdir(const char* path);
+
     /// @brief 改变当前工作目录
     /// @param path 目录路径
     /// @return 如果成功则返回0，否则返回-1
@@ -108,41 +154,26 @@ namespace posix
     AST_UTIL_API
     char* getcwd(char* buf, size_t size);
 
-    using ::fdopen;
-    using ::read;
-    using ::write;
-    using ::close;
-    using ::abort;
 #else
-    using ::stat;
     using ::fileno;
-    using ::rmdir;
     using ::isatty;
+    using ::stat;
     using ::getpid;
     using ::fstat;
+    using ::popen;
+    using ::pclose;
+    using ::dup;
+    using ::dup2;
+    using ::rmdir;
     using ::chdir;
     using ::getcwd;
+#endif
     using ::fdopen;
     using ::read;
     using ::write;
     using ::close;
     using ::abort;
-
-#endif
-
-#if defined(__BORLANDC__) || defined(__SunOS_5_8) || defined(__SunOS_5_9)
-    /// @brief 获取环境变量的值
-    /// @param name 环境变量名
-    /// @return 环境变量的值，如果不存在则返回nullptr
-    A_ALWAYS_INLINE
-    const char* getenv(const char* name){
-        const char* const env = std::getenv(name);
-        return (env != nullptr && env[0] != '\0') ? env : nullptr;
-    }
-#else
-    using std::getenv;
-#endif
-
+    using ::getenv;
 
 }
 AST_NAMESPACE_END

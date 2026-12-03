@@ -792,9 +792,9 @@ add_deps("AstUtil", "AstCore", "AstMath", "AstSim", "AstTest", ...)
 
 ### 11.3 常用编译选项
 
-- `--with_test=true` 编译测试
-- `--with_examples=true` 编译示例
-- `--with_projects=true` 编译项目
+- `--build_tests=true` 编译测试
+- `--build_examples=true` 编译示例
+- `--build_projects=true` 编译项目
 - `--check_warnings=true` 警告作为错误
 - `--mode=debug` / `--mode=release` / `--mode=releasedbg`
 - Unity Build 已开启 (batchsize=20)

@@ -2,7 +2,8 @@
 exclude_paths:
   - "docs/**"
   - "examples/**"
-  - "test/**"
+  - "tests/**"
+  - "benches/**"
   - "thirdparty/**"
   - "src/AstCore/Propagator/SGP4/Vallado/**"
   - "src/AstWeather/Atmosphere/DTM_12/**"

@@ -607,7 +607,6 @@ int main()
 {
     printf("AGG library is not available.\n");
     printf("Please ensure the 'agg' package is installed and AST_WITH_AGG is defined.\n");
-    printf("Run: xmake f --with_test=y && xmake\n");
     return 0;
 }
 

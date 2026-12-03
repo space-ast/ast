@@ -5,21 +5,14 @@
 #include "AstUtil/Logger.hpp"
 #include "AstUtil/StringView.hpp"
 #include "AstUtil/StringUtil.hpp"
+#include "AstUtil/Posix.hpp"
 
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
 #include <string>
 
-#ifdef _WIN32
-#define A_POPEN  _popen
-#define A_PCLOSE _pclose
-#define A_NULL_DEVICE "NUL"
-#else
-#define A_POPEN  popen
-#define A_PCLOSE pclose
-#define A_NULL_DEVICE "/dev/null"
-#endif
+
 
 AST_NAMESPACE_BEGIN
 
@@ -261,7 +254,7 @@ errc_t aRunCommand(const std::string& cmd)
     aError(_("WASM 不支持运行外部命令"));
     return eError;
 #else
-    FILE* pipe = A_POPEN(cmd.c_str(), "r");
+    FILE* pipe = (posix::popen)(cmd.c_str(), "r");
     if (!pipe)
     {
         aError(_("popen 失败: %s"), cmd.c_str());
@@ -273,7 +266,7 @@ errc_t aRunCommand(const std::string& cmd)
     while (std::fgets(buffer, sizeof(buffer), pipe))
         output += buffer;
 
-    int exitCode = A_PCLOSE(pipe);
+    int exitCode = (posix::pclose)(pipe);
     if (exitCode != 0)
     {
         if (!output.empty())

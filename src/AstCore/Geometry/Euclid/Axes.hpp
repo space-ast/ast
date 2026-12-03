@@ -111,6 +111,12 @@ public:
     /// @param rotation 输出参数，加速度旋转变换（包含加速度）
     /// @return 错误码
     virtual errc_t getTransform(const TimePoint& tp, AccelerationRotation& rotation) const;
+
+    /// @brief 获取当前轴系的存在时间范围
+    /// @details 默认实现返回全时间段
+    /// @param interval 输出参数，轴系的存在时间范围
+    /// @return 错误码
+    virtual errc_t getInterval(TimeInterval& interval) const;
 public:
     /// @brief 获取当前轴系的深度
     /// @details 根轴系深度为 0，每增加一级父轴系深度加 1。

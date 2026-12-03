@@ -19,10 +19,17 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #include "Angle.hpp"
+#include "AstCore/TimeInterval.hpp"
 
 AST_NAMESPACE_BEGIN
 
-double Angle::getAngle(const TimePoint& tp) const
+errc_t Angle::getInterval(TimeInterval &interval) const
+{
+    interval.setWhole();
+    return eNoError;
+}
+
+double Angle::getAngle(const TimePoint &tp) const
 {
     double value = 0.0;
     getAngle(tp, value);

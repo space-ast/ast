@@ -49,7 +49,7 @@ jobs:
           package-cache: false
 
       - name: 配置 ${{ matrix.mode }} 版本
-        run: xmake f -cy --packages=none -m ${{ matrix.mode }} -a ${{ matrix.target.arch }} -p ${{ matrix.target.plat }}
+        run: xmake f -cy --packages=none --build_tests=y --build_examples=y -m ${{ matrix.mode }} -a ${{ matrix.target.arch }} -p ${{ matrix.target.plat }}
 
       - name: 编译
         run: xmake -ay
@@ -57,7 +57,6 @@ jobs:
       - name: 准备测试数据
         shell: bash
         run: |
-          cp -r test/archive/* test
           xmake cpdata
 
       - name: 测试

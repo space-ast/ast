@@ -205,8 +205,8 @@ Version::Version(int major, int minor, int patch, StringView prerelease, StringV
     : major_(major)
     , minor_(minor)
     , patch_(patch < 0 ? -1 : patch)  // 归一化为 -1，保证 toString() 可往返
-    , prerelease_(prerelease.data(), prerelease.size())
-    , build_(build.data(), build.size())
+    , prerelease_(prerelease)
+    , build_(build)
 {
     updateStringValid();
 }
