@@ -62,6 +62,7 @@ bool isConsole(FILE * stream, HANDLE& handle)
 {
     handle = (HANDLE)_get_osfhandle(_fileno(stream));
     DWORD mode;
+    // GetConsoleMode 成功说明流连接的是控制台
     return (handle != INVALID_HANDLE_VALUE && GetConsoleMode(handle, &mode));
 }
 
@@ -197,7 +198,7 @@ int posix::fwprintf(FILE * stream, const wchar_t * format, ...)
     return result;
 }
 
-int fputs(const char *s, FILE *stream)
+int posix::fputs(const char *s, FILE *stream)
 {
     HANDLE handle;
     if (isConsole(stream, handle)) 
@@ -211,10 +212,9 @@ int fputs(const char *s, FILE *stream)
 
 wint_t posix::fgetwc(FILE *stream)
 {
-    // GetConsoleMode 成功说明流连接的是控制台；文件、管道等走函数末尾的标准库实现
-    HANDLE h = (HANDLE)_get_osfhandle(_fileno(stream));
-    DWORD mode;
-    if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode))
+    // 文件、管道等走函数末尾的标准库实现
+    HANDLE h;
+    if (isConsole(stream, h))
     {
         // 标准库 std::fgetwc 能否正常从控制台流读取宽字符依赖于 locale 和 ConsoleCP 的全局状态正确配置
         // 即必须 setlocale(LC_ALL, "") 且将 ConsoleCP 设置为 ACP
@@ -342,10 +342,9 @@ wint_t posix::fgetwc(FILE *stream)
 
 char* posix::fgets(char* buf, int size, FILE* stream)
 {
-    // GetConsoleMode 成功说明流连接的是控制台；文件、管道等不做编码处理
-    HANDLE h = (HANDLE)_get_osfhandle(_fileno(stream));
-    DWORD mode;
-    if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode))
+    // 文件、管道等不做编码处理
+    HANDLE h;
+    if (isConsole(stream, h))
     {
         // 这里将控制台输入代码页设置为 UTF-8 后再读，不跟随系统的 ANSI 代码页
         UINT originalCP = ::GetConsoleCP();

@@ -87,7 +87,7 @@ void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char*
 {
     int len = posix::vsnprintf(nullptr, 0, format, ap);
 	std::string message(len, '\0');
-	posix::vsnprintf(message.data(), len, format, ap);
+	posix::vsnprintf(&message[0], len, format, ap);
 	if(messageHandler)
 		messageHandler(level, context, message);
 	else
