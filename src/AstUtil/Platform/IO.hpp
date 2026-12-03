@@ -157,10 +157,12 @@ using std::fopen;
 using std::freopen;
 using std::vprintf;
 using std::vfprintf;
+using std::vsnprintf;
 using std::printf;
 using std::fprintf;
 using std::wprintf;
 using std::fwprintf;
+using std::fputs;
 using std::fgetwc;
 using std::fgets;
 
