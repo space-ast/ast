@@ -1461,7 +1461,7 @@ errc_t aCrashResolveSymbols(const char* logPath, const char* outPath)
     for (size_t i = 0; i < lines.size(); ++i)
     {
         std::string annotated = _aCrashAnnotateLine(lines[i]);
-        fputs(annotated.c_str(), fout);
+        std::fputs(annotated.c_str(), fout);
     }
 
     fclose(fout);

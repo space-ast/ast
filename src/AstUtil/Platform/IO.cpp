@@ -81,7 +81,7 @@ int writeConsole(HANDLE handle, StringView str)
         }
         offset += written;
     }
-    return str.size();
+    return (int)str.size();
 }
 
 } // namespace 
