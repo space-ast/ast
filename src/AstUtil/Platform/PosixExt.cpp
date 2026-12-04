@@ -19,9 +19,51 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #include "PosixExt.hpp"
+#include "Posix.hpp"
+#include <cstdarg>
+#include <cstdio>
 
 AST_NAMESPACE_BEGIN
 
+#if defined(_WIN32)
+extern _locale_t _ast_locale_ensure();
+#endif
 
+int posix::vscprintf(const char *format, va_list args)
+{
+#if defined(_WIN32)
+    return _vscprintf_l(format, _ast_locale_ensure(), args);
+#else
+    return posix::vsnprintf(nullptr, 0, format, args);
+#endif
+}
+
+
+
+std::string posix::strformat(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    std::string str = posix::vstrformat(format, args);
+    va_end(args);
+    return str;
+}
+
+std::string posix::vstrformat(const char *format, va_list args)
+{
+    va_list args2;
+    va_copy(args2, args);
+    int len = posix::vscprintf(format, args2);
+    va_end(args2);
+    if (len <= 0)
+        return std::string();
+    size_t size = static_cast<size_t>(len) + 1;
+    std::string str(size, '\0');
+    int written = posix::vsnprintf(&str[0], size, format, args);
+    if (written < 0)
+        return std::string();
+    str.resize(written);
+    return str;
+}
 
 AST_NAMESPACE_END

@@ -100,7 +100,8 @@ public:
     {}
     ~LoggerStream()
     {
-        aLogMessage(level_, context_, stream_.str().c_str());
+        // 流式消息是普通文本，不能直接当作格式化字符串（可能包含 '%'），必须作为可变参数传递
+        aLogMessage(level_, context_, "%s", stream_.str().c_str());
     }
     inline LoggerStream& space()
     {
@@ -246,9 +247,9 @@ private:
 #define aFatal(...)    AST_PREPEND_NAMESPACE(MessageLogger)(A_SOURCE_FILE_PATH, __LINE__, __FUNCTION__).fatal(__VA_ARGS__)
 
 
-#define AST_CHECK_NULLPTR(variable) if(variable == nullptr){aError(_(#variable " 未设置(nullptr)")); return eErrorNullPtr;}
-#define AST_CHECK_ERRCODE(rc, msg) if(rc){aError(msg); return rc;}
-#define AST_CHECK_INVALID(condition) if(condition){aError(_("无效参数，条件为 " #condition)); return eErrorInvalidParam;}
+#define AST_CHECK_NULLPTR(variable) if(variable == nullptr){aError(_("%s 未设置(nullptr)"), #variable); return eErrorNullPtr;}
+#define AST_CHECK_ERRCODE(rc, msg) if(rc){aError("%s", msg); return rc;}
+#define AST_CHECK_INVALID(condition) if(condition){aError(_("无效参数，条件为 %s"), #condition); return eErrorInvalidParam;}
 
 
 /*! @} */

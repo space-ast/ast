@@ -2,7 +2,7 @@
 /// @file      PosixExt.hpp
 /// @brief     扩展Posix接口
 /// @details   本文件包含了一些扩展Posix接口的函数，
-///            用于解决一些Posix接口的不足
+///            用于优化一些Posix接口的使用体验
 ///            以便使用更加现代化的C++接口
 /// @author    axel
 /// @date      2026-02-19
@@ -26,6 +26,7 @@
 #include "Posix.hpp"
 #include <string>
 #include <limits>
+#include <cstdarg>
 
 AST_NAMESPACE_BEGIN
 
@@ -74,6 +75,26 @@ constexpr size_t kMaxPath = 255; // default max path length
         return S_ISDIR(st.st_mode);
     }
 #endif
+    /// @brief 格式化输出为字符串
+    /// @param format 格式化字符串，utf-8编码
+    /// @return 格式化后的字符串
+    AST_UTIL_API
+    std::string strformat(const char* format, ...);
+
+    /// @brief 格式化输出为字符串
+    /// @param format 格式化字符串，utf-8编码
+    /// @param args 可变参数列表
+    /// @return 格式化后的字符串
+    AST_UTIL_API
+    std::string vstrformat(const char* format, va_list args);
+
+    /// @brief 计算格式化后的字符串长度，不包括终止符
+    /// @param format 格式化字符串，utf-8编码
+    /// @param args 可变参数列表
+    /// @return 格式化后的字符串长度
+    AST_UTIL_API
+    int vscprintf(const char *format, va_list args);
+
 }
 
 /*! @} */

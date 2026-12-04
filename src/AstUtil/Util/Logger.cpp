@@ -20,6 +20,7 @@
 #include "Logger.hpp"
 #include "AstUtil/IO.hpp"
 #include "AstUtil/Posix.hpp"
+#include "AstUtil/PosixExt.hpp"       // for posix::vstrformat
 #include "AstUtil/ColoredPrint.hpp"   // for cprintf / EColor
 #include <stdarg.h>
 
@@ -68,9 +69,9 @@ void aDefaultMessageHandler(ELogLevel level, const MessageLogContext& context, c
 	cfprintf(aLevelColor(level), stderr, "\n[%s] ", aLevelTag(level));
 	if (!message.empty())
 	{
-		int count = posix::fputs(message.c_str(), stderr);
+		posix::fputs(message.c_str(), stderr);
 		// 消息内容超过70个字符时换行
-		if(count >= 70)
+		if(message.size() >= 70)
 			posix::fputs("\n", stderr);
 		else
 			posix::fputs(" ", stderr);
@@ -85,9 +86,7 @@ static MessageHandler messageHandler = aDefaultMessageHandler;
 
 void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char* format, va_list ap)
 {
-    int len = posix::vsnprintf(nullptr, 0, format, ap);
-	std::string message(len, '\0');
-	posix::vsnprintf(&message[0], len, format, ap);
+	std::string message = posix::vstrformat(format, ap);
 	if(messageHandler)
 		messageHandler(level, context, message);
 	else

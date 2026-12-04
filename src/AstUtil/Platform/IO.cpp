@@ -27,6 +27,8 @@
 #include "AstUtil/RunTime.hpp"
 #include "AstUtil/StringUtil.hpp"
 #include "AstUtil/ScopeExit.hpp"
+#include "AstUtil/PosixExt.hpp" // for posix::vstrformat
+
 #include <cerrno>               // for EINVAL, ENOENT, EIO
 #include <clocale>              // for _create_locale, _free_locale
 #include <cstdarg>              // for va_list, va_start, va_end
@@ -51,12 +53,12 @@ AST_NAMESPACE_BEGIN
  
 #ifdef _WIN32
 
-namespace {
-
 _locale_t _ast_locale_ensure()
 {
     return aUTF8Locale();
 }
+
+namespace {
 
 bool isConsole(FILE * stream, HANDLE& handle)
 {
@@ -68,6 +70,8 @@ bool isConsole(FILE * stream, HANDLE& handle)
 
 int writeConsole(HANDLE handle, StringView str)
 {
+    if(str.size() == 0)
+        return 0;
     std::wstring wstr = aUtf8ToWide(str);
     size_t wlen = wstr.size();
 
@@ -145,8 +149,6 @@ int posix::printf(const char* format, ...)
 
 int posix::vfprintf(FILE * stream, const char * format, va_list args)
 {
-    auto locale = _ast_locale_ensure();
-
     HANDLE handle;
     if (isConsole(stream, handle)) 
     {
@@ -160,11 +162,10 @@ int posix::vfprintf(FILE * stream, const char * format, va_list args)
             具体可以参见 ucrt 源码的 lowio/write.cpp 的 _write_nolock 函数
             老版本的这个函数没有 __crt_cached_ptd_host& ptd 参数
         */
-        int len = _vsnprintf_l(nullptr, 0, format, locale, args);
-        std::vector<char> buffer(len + 1);
-        _vsnprintf_l(buffer.data(), buffer.size(), format, locale, args);
-        return writeConsole(handle, StringView(buffer.data(), len));
+        std::string str = posix::vstrformat(format, args);
+        return writeConsole(handle, StringView(str));
     }
+    auto locale = _ast_locale_ensure();
     return _vfprintf_l(stream, format, locale, args);
 }
 
