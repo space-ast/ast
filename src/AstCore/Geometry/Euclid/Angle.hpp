@@ -66,6 +66,10 @@ public:
     /// @param tp 时间点
     /// @return 角度值（弧度），出错时返回 0.0
     double getAngle(const TimePoint& tp) const;
+public:
+#ifdef _AST_ANGLE_PLUGIN
+#   include _AST_ANGLE_PLUGIN
+#endif
 };
 
 using PAngle = Angle*;                ///< 角度指针(pointer to angle)
