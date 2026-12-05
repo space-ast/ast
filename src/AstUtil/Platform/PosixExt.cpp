@@ -85,7 +85,10 @@ errc_t posix::vstrformat(std::string& result, const char *format, va_list args)
 
     std::string str(static_cast<size_t>(len) + 1, '\0');
     int written = posix::vsnprintf(&str[0], str.size(), format, args);
-    if (written < 0)
+
+    // posix::vsnprintf 按C99语义返回所需长度，输出被截断时该值不小于缓冲区大小，
+    // 截断意味着缓冲区内容不完整，不能当作成功结果交给调用方
+    if (written < 0 || static_cast<size_t>(written) >= str.size())
         return eError;
 
     str.resize(static_cast<size_t>(written));
