@@ -27,6 +27,7 @@
 #include <cstdlib>                      // for std::getenv
 #include <cstdio>                       // for FILE
 #include <cstring>
+#include <cstdarg>
 
 #ifdef _WIN32
 #include <sys/types.h>

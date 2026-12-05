@@ -127,6 +127,10 @@ public:
     /// @return 错误码
     errc_t getVectorIn(Frame *targetFrame, const TimePoint &tp, Vector3d &vec, Vector3d &vel, Vector3d &acc) const;
     errc_t getVectorIn(Frame& targetFrame, const TimePoint &tp, Vector3d &vec, Vector3d &vel, Vector3d &acc) const;
+public:
+#ifdef _AST_VECTOR_PLUGIN
+#   include _AST_VECTOR_PLUGIN
+#endif
 };
 
 

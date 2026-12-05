@@ -74,10 +74,19 @@ public:
     const char* category_{};   ///< 分类
 };
 
+typedef void (*MessageHandler)(ELogLevel level, const MessageLogContext &, const std::string&);
 
 AST_UTIL_CAPI void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char* format, va_list ap);
 AST_UTIL_CAPI void aLogMessage(ELogLevel level, const MessageLogContext& context, const char* format, ...);
 
+/// @brief 安装日志消息处理器
+/// @details 
+/// 处理器负责最终的消息输出，可用于把日志重定向到文件、界面或自定义目标。
+/// 传入 nullptr 表示恢复默认处理器（即恢复默认的控制台输出），并不会关闭日志；
+/// 如需静默日志，请安装一个不做任何处理的处理器。
+/// @param handler 新的消息处理器；传入 nullptr 恢复默认处理器
+/// @return 之前安装的处理器；首次安装时返回默认处理器
+AST_UTIL_CAPI MessageHandler aInstallMessageHandler(MessageHandler handler);
 
 class LoggerStream
 {
@@ -99,7 +108,8 @@ public:
     {}
     ~LoggerStream()
     {
-        aLogMessage(level_, context_, stream_.str().c_str());
+        // 流式消息是普通文本，不能直接当作格式化字符串（可能包含 '%'），必须作为可变参数传递
+        aLogMessage(level_, context_, "%s", stream_.str().c_str());
     }
     inline LoggerStream& space()
     {
@@ -245,9 +255,9 @@ private:
 #define aFatal(...)    AST_PREPEND_NAMESPACE(MessageLogger)(A_SOURCE_FILE_PATH, __LINE__, __FUNCTION__).fatal(__VA_ARGS__)
 
 
-#define AST_CHECK_NULLPTR(variable) if(variable == nullptr){aError(_(#variable " 未设置(nullptr)")); return eErrorNullPtr;}
-#define AST_CHECK_ERRCODE(rc, msg) if(rc){aError(msg); return rc;}
-#define AST_CHECK_INVALID(condition) if(condition){aError(_("无效参数，条件为 " #condition)); return eErrorInvalidParam;}
+#define AST_CHECK_NULLPTR(variable) if(variable == nullptr){aError(_("%s 未设置(nullptr)"), #variable); return eErrorNullPtr;}
+#define AST_CHECK_ERRCODE(rc, msg) if(rc){aError("%s", msg); return rc;}
+#define AST_CHECK_INVALID(condition) if(condition){aError(_("无效参数，条件为 %s"), #condition); return eErrorInvalidParam;}
 
 
 /*! @} */

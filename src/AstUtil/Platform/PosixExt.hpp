@@ -2,7 +2,7 @@
 /// @file      PosixExt.hpp
 /// @brief     扩展Posix接口
 /// @details   本文件包含了一些扩展Posix接口的函数，
-///            用于解决一些Posix接口的不足
+///            用于优化一些Posix接口的使用体验
 ///            以便使用更加现代化的C++接口
 /// @author    axel
 /// @date      2026-02-19
@@ -26,6 +26,7 @@
 #include "Posix.hpp"
 #include <string>
 #include <limits>
+#include <cstdarg>
 
 AST_NAMESPACE_BEGIN
 
@@ -74,6 +75,53 @@ constexpr size_t kMaxPath = 255; // default max path length
         return S_ISDIR(st.st_mode);
     }
 #endif
+    /// @brief 格式化输出为字符串
+    /// @note 格式化失败与输出为空都会返回空串，无法区分；需要区分二者时请使用带result参数的重载
+    /// @param format 格式化字符串，utf-8编码
+    /// @return 格式化后的字符串
+    AST_UTIL_API
+    std::string strformat(const char* format, ...);
+
+    /// @brief 格式化输出为字符串
+    /// @note 格式化失败与输出为空都会返回空串，无法区分；需要区分二者时请使用带result参数的重载
+    /// @param format 格式化字符串，utf-8编码
+    /// @param args 可变参数列表
+    /// @return 格式化后的字符串
+    AST_UTIL_API
+    std::string vstrformat(const char* format, va_list args);
+
+    /// @brief 格式化输出为字符串
+    /// @param[out] result 格式化结果；成功时写入（可能为空串），失败时不被修改
+    /// @param format 格式化字符串，utf-8编码
+    /// @param args 可变参数列表
+    /// @return 错误码
+    AST_UTIL_API
+    errc_t vstrformat(std::string& result, const char* format, va_list args);
+
+    /// @brief 格式化输出为字符串
+    /// @param[out] result 格式化结果；成功时写入（可能为空串），失败时不被修改
+    /// @param format 格式化字符串，utf-8编码
+    /// @param ... 可变参数
+    /// @return 错误码
+    AST_UTIL_API
+    errc_t strformat(std::string& result, const char* format, ...);
+
+    /// @brief 计算格式化后的字符串长度，不包括终止符
+    /// @param format 格式化字符串，utf-8编码
+    /// @param args 可变参数列表
+    /// @return 格式化后的字符串长度
+    AST_UTIL_API
+    int vscprintf(const char *format, va_list args);
+
+    /// @brief 写入指定长度的字符串到文件流
+    /// @details 与fputs(const char*, FILE*)不同，本函数按str.size()写出全部字节，
+    ///          不因内容中的'\0'提前结束；控制台流仍按UTF-8解码后输出
+    /// @param str 待写入的字符串
+    /// @param stream 文件指针
+    /// @return 写入的字节数，失败时返回-1
+    AST_UTIL_API
+    int fputs(StringView str, FILE* stream);
+
 }
 
 /*! @} */
