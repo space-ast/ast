@@ -86,11 +86,15 @@ static MessageHandler messageHandler = aDefaultMessageHandler;
 
 void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char* format, va_list ap)
 {
-	std::string message = posix::vstrformat(format, ap);
-	if(messageHandler)
-		messageHandler(level, context, message);
-	else
-		aDefaultMessageHandler(level, context, message);
+    // format 为空时没有消息内容，直接使用空消息，不进入格式化流程
+    std::string message;
+    if (format)
+        posix::vstrformat(message, format, ap);
+
+    if(messageHandler)
+        messageHandler(level, context, message);
+    else
+        aDefaultMessageHandler(level, context, message);
 }
 
 void aLogMessage(ELogLevel level, const MessageLogContext& context, const char* format, ...)

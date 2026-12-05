@@ -21,12 +21,23 @@
 #include "ast/AstTestMacro.h" 
 #include "ast/Logger.hpp"
 
+AST_USING_NAMESPACE
 
 
 TEST(Logger, Warning)
 {
     aWarning() << "message";
     aWarning("number: %d", 1);
+}
+
+TEST(Logger, NullFormat)
+{
+    // format为空时应使用空消息，不进入格式化流程
+    MessageLogContext context("testLogger.cpp", __LINE__, "NullFormat");
+    aLogMessage(ELogLevel::eInfo, context, nullptr);
+
+    // 非空format仍按正常流程格式化
+    aLogMessage(ELogLevel::eInfo, context, "%s %d", "hello", 7);
 }
 
 GTEST_MAIN()
