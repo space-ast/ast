@@ -1,5 +1,6 @@
 #include "ast/AstTestMacro.h"
 #include "ast/IO.hpp"
+#include "ast/PosixExt.hpp"
 #include "ast/RunTime.hpp"
 #include <clocale>
 #include <cstdarg>
@@ -178,6 +179,33 @@ TEST(IO, vsnprintfRetryWithNeededSize)
     int result = posix::snprintf(&buffer[0], buffer.size(), "%s %d", "hello", 42);
     EXPECT_EQ(result, needed);
     EXPECT_EQ(buffer.c_str(), std::string("hello 42"));
+}
+
+TEST(IO, strformatReportsError)
+{
+    std::string result;
+
+    // 正常格式化：返回eNoError并写入结果
+    EXPECT_EQ(posix::strformat(result, "%s %d", "abc", 42), eNoError);
+    EXPECT_EQ(result, "abc 42");
+
+    // 输出为空串：同样成功，借此与格式化失败区分开
+    EXPECT_EQ(posix::strformat(result, "%s", ""), eNoError);
+    EXPECT_TRUE(result.empty());
+
+    // 输入参数为空
+    result = "keep";
+    EXPECT_NE(posix::strformat(result, nullptr), eNoError);
+    EXPECT_EQ(result, "keep");
+}
+
+TEST(IO, strformatKeepsCompatibleOverload)
+{
+    // 保留的返回std::string的重载：正常内容不受影响
+    EXPECT_EQ(posix::strformat("%s %d", "abc", 42), std::string("abc 42"));
+    // 空输出与格式化失败在该重载上都表现为空串
+    EXPECT_TRUE(posix::strformat("%s", "").empty());
+    EXPECT_TRUE(posix::strformat(nullptr).empty());
 }
 
 GTEST_MAIN();

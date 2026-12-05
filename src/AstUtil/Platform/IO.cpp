@@ -195,7 +195,12 @@ int posix::vfprintf(FILE * stream, const char * format, va_list args)
             具体可以参见 ucrt 源码的 lowio/write.cpp 的 _write_nolock 函数
             老版本的这个函数没有 __crt_cached_ptd_host& ptd 参数
         */
-        std::string str = posix::vstrformat(format, args);
+
+        // vstrformat 以错误码区分“格式化失败”和“结果为空”，
+        // 失败时返回负值，与 C99 及非控制台分支的 _vfprintf_l 保持一致
+        std::string str;
+        if (posix::vstrformat(str, format, args) != eNoError)
+            return -1;
         return writeConsole(handle, StringView(str));
     }
     auto locale = _ast_locale_ensure();

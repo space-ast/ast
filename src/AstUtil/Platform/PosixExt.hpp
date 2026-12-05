@@ -76,17 +76,35 @@ constexpr size_t kMaxPath = 255; // default max path length
     }
 #endif
     /// @brief 格式化输出为字符串
+    /// @note 格式化失败与输出为空都会返回空串，无法区分；需要区分二者时请使用带result参数的重载
     /// @param format 格式化字符串，utf-8编码
     /// @return 格式化后的字符串
     AST_UTIL_API
     std::string strformat(const char* format, ...);
 
     /// @brief 格式化输出为字符串
+    /// @note 格式化失败与输出为空都会返回空串，无法区分；需要区分二者时请使用带result参数的重载
     /// @param format 格式化字符串，utf-8编码
     /// @param args 可变参数列表
     /// @return 格式化后的字符串
     AST_UTIL_API
     std::string vstrformat(const char* format, va_list args);
+
+    /// @brief 格式化输出为字符串
+    /// @param[out] result 格式化结果；成功时写入（可能为空串），失败时不被修改
+    /// @param format 格式化字符串，utf-8编码
+    /// @param args 可变参数列表
+    /// @return 错误码
+    AST_UTIL_API
+    errc_t vstrformat(std::string& result, const char* format, va_list args);
+
+    /// @brief 格式化输出为字符串
+    /// @param[out] result 格式化结果；成功时写入（可能为空串），失败时不被修改
+    /// @param format 格式化字符串，utf-8编码
+    /// @param ... 可变参数
+    /// @return 错误码
+    AST_UTIL_API
+    errc_t strformat(std::string& result, const char* format, ...);
 
     /// @brief 计算格式化后的字符串长度，不包括终止符
     /// @param format 格式化字符串，utf-8编码

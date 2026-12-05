@@ -51,19 +51,46 @@ std::string posix::strformat(const char *format, ...)
 
 std::string posix::vstrformat(const char *format, va_list args)
 {
+    std::string str;
+    posix::vstrformat(str, format, args);
+    return str;
+}
+
+errc_t posix::strformat(std::string& result, const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    errc_t rc = posix::vstrformat(result, format, args);
+    va_end(args);
+    return rc;
+}
+
+errc_t posix::vstrformat(std::string& result, const char *format, va_list args)
+{
+    if (format == nullptr)
+        return eErrorNullInput;
+
+    // args 会被下面的 vsnprintf 消耗，故先复制一份用于计算所需长度
     va_list args2;
     va_copy(args2, args);
     int len = posix::vscprintf(format, args2);
     va_end(args2);
+
+    // 负数表示格式化失败，0 表示结果为空字符串
     if (len <= 0)
-        return std::string();
-    size_t size = static_cast<size_t>(len) + 1;
-    std::string str(size, '\0');
-    int written = posix::vsnprintf(&str[0], size, format, args);
+    {
+        if(len == 0) { result.clear(); return eNoError; }
+        return eError;
+    }
+
+    std::string str(static_cast<size_t>(len) + 1, '\0');
+    int written = posix::vsnprintf(&str[0], str.size(), format, args);
     if (written < 0)
-        return std::string();
-    str.resize(written);
-    return str;
+        return eError;
+
+    str.resize(static_cast<size_t>(written));
+    result.swap(str);
+    return eNoError;
 }
 
 AST_NAMESPACE_END
