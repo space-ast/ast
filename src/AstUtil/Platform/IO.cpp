@@ -58,8 +58,6 @@ _locale_t _ast_locale_ensure()
     return aUTF8Locale();
 }
 
-namespace {
-
 bool isConsole(FILE * stream, HANDLE& handle)
 {
     handle = (HANDLE)_get_osfhandle(_fileno(stream));
@@ -88,7 +86,6 @@ int writeConsole(HANDLE handle, StringView str)
     return (int)str.size();
 }
 
-} // namespace 
 
 std::FILE* posix::fopen(const char* filepath, const char* mode)
 {

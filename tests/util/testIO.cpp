@@ -208,5 +208,28 @@ TEST(IO, strformatKeepsCompatibleOverload)
     EXPECT_TRUE(posix::strformat(nullptr).empty());
 }
 
+TEST(IO, fputsWritesEmbeddedNul)
+{
+    // 带长度写入：内容中的'\0'不应截断输出
+    const std::string path = "temp_test_fputs_nul.bin";
+    const std::string text("a\0b", 3);
+
+    FILE* file = std::fopen(path.c_str(), "wb");
+    ASSERT_TRUE(file != nullptr);
+    int written = posix::fputs(StringView(text), file);
+    std::fclose(file);
+    EXPECT_EQ(written, 3);
+
+    FILE* input = std::fopen(path.c_str(), "rb");
+    ASSERT_TRUE(input != nullptr);
+    char buffer[8] = {};
+    size_t read = std::fread(buffer, 1, sizeof(buffer), input);
+    std::fclose(input);
+    std::remove(path.c_str());
+
+    EXPECT_EQ(read, 3u);
+    EXPECT_EQ(std::string(buffer, read), text);
+}
+
 GTEST_MAIN();
 

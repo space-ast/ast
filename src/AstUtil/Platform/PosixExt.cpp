@@ -22,11 +22,17 @@
 #include "Posix.hpp"
 #include <cstdarg>
 #include <cstdio>
+#if defined(_WIN32)
+#include <windows.h>                    // for HANDLE
+#endif
 
 AST_NAMESPACE_BEGIN
 
 #if defined(_WIN32)
+// 定义在IO.cpp，用于控制台输出
 extern _locale_t _ast_locale_ensure();
+extern bool isConsole(FILE* stream, HANDLE& handle);
+extern int writeConsole(HANDLE handle, StringView str);
 #endif
 
 int posix::vscprintf(const char *format, va_list args)
@@ -94,6 +100,21 @@ errc_t posix::vstrformat(std::string& result, const char *format, va_list args)
     str.resize(static_cast<size_t>(written));
     result.swap(str);
     return eNoError;
+}
+
+int posix::fputs(StringView str, FILE* stream)
+{
+#if defined(_WIN32)
+    HANDLE handle;
+    if (isConsole(stream, handle))
+    {
+        // 参见IO.cpp中vfprintf函数的注释
+        return writeConsole(handle, str);
+    }
+#endif
+    // 非控制台流按原样写出全部字节，不因内容中的'\0'提前结束
+    size_t written = std::fwrite(str.data(), 1, str.size(), stream);
+    return written == str.size() ? static_cast<int>(written) : -1;
 }
 
 AST_NAMESPACE_END

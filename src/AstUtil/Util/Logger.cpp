@@ -70,7 +70,8 @@ void aDefaultMessageHandler(ELogLevel level, const MessageLogContext& context, c
 	cfprintf(aLevelColor(level), stderr, "\n[%s] ", aLevelTag(level));
 	if (!message.empty())
 	{
-		posix::fputs(message.c_str(), stderr);
+		// 按长度写出全部字节，消息中含有'\0'时不会被截断
+		posix::fputs(StringView(message), stderr);
 		// 消息内容超过70个字符时换行
 		if(message.size() >= 70)
 			posix::fputs("\n", stderr);

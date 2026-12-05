@@ -113,6 +113,15 @@ constexpr size_t kMaxPath = 255; // default max path length
     AST_UTIL_API
     int vscprintf(const char *format, va_list args);
 
+    /// @brief 写入指定长度的字符串到文件流
+    /// @details 与fputs(const char*, FILE*)不同，本函数按str.size()写出全部字节，
+    ///          不因内容中的'\0'提前结束；控制台流仍按UTF-8解码后输出
+    /// @param str 待写入的字符串
+    /// @param stream 文件指针
+    /// @return 写入的字节数，失败时返回-1
+    AST_UTIL_API
+    int fputs(StringView str, FILE* stream);
+
 }
 
 /*! @} */
