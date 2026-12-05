@@ -23,6 +23,7 @@
 #include "AstUtil/PosixExt.hpp"       // for posix::vstrformat
 #include "AstUtil/ColoredPrint.hpp"   // for cprintf / EColor
 #include <stdarg.h>
+#include <atomic>                       // for std::atomic
 
  
 AST_NAMESPACE_BEGIN
@@ -79,7 +80,7 @@ void aDefaultMessageHandler(ELogLevel level, const MessageLogContext& context, c
 	posix::fprintf(stderr, "(%s:%d)[%s]\n", file, context.line_, func);
 }
 
-static MessageHandler messageHandler = aDefaultMessageHandler;
+static std::atomic<MessageHandler> messageHandler{ aDefaultMessageHandler };
 
 } // namespace
 
@@ -91,9 +92,12 @@ void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char*
     if (format)
         posix::vstrformat(message, format, ap);
 
+    // 每次分发只加载一次处理器：
+	// 既避免与并发安装产生数据竞争，也避免检查与调用拿到不同的处理器
+    MessageHandler handler = messageHandler.load(std::memory_order_acquire);
     // 处理器为空表示已恢复默认处理器（aInstallMessageHandler(nullptr)），而非关闭日志
-    if(messageHandler)
-        messageHandler(level, context, message);
+    if(handler)
+        handler(level, context, message);
     else
         aDefaultMessageHandler(level, context, message);
 }
@@ -108,9 +112,7 @@ void aLogMessage(ELogLevel level, const MessageLogContext& context, const char* 
 
 MessageHandler aInstallMessageHandler(MessageHandler handler)
 {
-	MessageHandler old = messageHandler;
-	messageHandler = handler;
-	return old;
+	return messageHandler.exchange(handler, std::memory_order_acq_rel);
 }
 
 AST_NAMESPACE_END
