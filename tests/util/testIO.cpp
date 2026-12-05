@@ -130,10 +130,6 @@ TEST(IO, vsnprintfNullBuffer)
         int result = posix::snprintf(buffer, 0, "%s", "abcdef");
         EXPECT_EQ(result, 6);
     }
-    {
-        int result = posix::snprintf(nullptr, 100, "%s", "abcdef");
-        EXPECT_EQ(result, 6);
-    }
 }
 
 TEST(IO, vsnprintfExactFit)

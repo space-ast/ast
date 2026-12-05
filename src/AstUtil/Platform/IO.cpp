@@ -132,8 +132,9 @@ int posix::vsnprintf(char * buffer, size_t size, const char * format, va_list ar
 {
     auto locale = _ast_locale_ensure();
 
-    // 与 C99 的 std::vsnprintf 一致：缓冲区为空时只查询所需长度
-    if (buffer == nullptr || size == 0)
+    // 与C99一致：仅当size为0时不写入任何内容、buffer可以为空，只返回所需长度；
+    // size不为0时buffer必须有效（与标准库前置条件相同）
+    if (size == 0)
         return _vscprintf_l(format, locale, args);
 
     va_list args2;

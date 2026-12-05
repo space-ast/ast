@@ -85,7 +85,7 @@ AST_UTIL_API
 int vfprintf(FILE* stream, const char* format, va_list args);
 
 /// @brief 格式化输出
-/// @param buffer 缓冲区指针
+/// @param buffer 缓冲区指针，size不为0时不能为空
 /// @param size 缓冲区大小（字节）
 /// @param format 格式化字符串，utf-8编码
 /// @param args 可变参数列表
@@ -94,7 +94,7 @@ AST_UTIL_API
 int vsnprintf(char* buffer, size_t size, const char* format, va_list args);
 
 /// @brief 格式化输出
-/// @param buffer 缓冲区指针
+/// @param buffer 缓冲区指针，size不为0时不能为空
 /// @param size 缓冲区大小（字节）
 /// @param format 格式化字符串，utf-8编码
 /// @param ... 可变参数
