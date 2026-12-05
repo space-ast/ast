@@ -91,6 +91,7 @@ void aLogMessageV(ELogLevel level, const MessageLogContext& context, const char*
     if (format)
         posix::vstrformat(message, format, ap);
 
+    // 处理器为空表示已恢复默认处理器（aInstallMessageHandler(nullptr)），而非关闭日志
     if(messageHandler)
         messageHandler(level, context, message);
     else

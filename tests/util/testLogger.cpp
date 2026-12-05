@@ -40,4 +40,37 @@ TEST(Logger, NullFormat)
     aLogMessage(ELogLevel::eInfo, context, "%s %d", "hello", 7);
 }
 
+namespace {
+
+int gHandlerCallCount = 0;
+
+void countingHandler(ELogLevel, const MessageLogContext&, const std::string&)
+{
+    ++gHandlerCallCount;
+}
+
+} // namespace
+
+TEST(Logger, InstallNullHandlerRestoresDefault)
+{
+    MessageLogContext context("testLogger.cpp", __LINE__, "InstallNullHandler");
+    const int base = gHandlerCallCount;
+
+    // 安装自定义处理器后，日志交由它处理
+    MessageHandler previous = aInstallMessageHandler(countingHandler);
+    EXPECT_TRUE(previous != nullptr);   // 安装前是默认处理器
+    aLogMessage(ELogLevel::eInfo, context, "%s", "first");
+    EXPECT_EQ(gHandlerCallCount, base + 1);
+
+    // 安装nullptr：返回当前处理器，并使日志回退到默认处理器，而不是关闭日志
+    MessageHandler removed = aInstallMessageHandler(nullptr);
+    EXPECT_EQ(removed, countingHandler);
+    aLogMessage(ELogLevel::eInfo, context, "%s", "second");
+    EXPECT_EQ(gHandlerCallCount, base + 1);   // 自定义处理器不再收到消息
+
+    // 恢复默认处理器
+    MessageHandler restored = aInstallMessageHandler(previous);
+    EXPECT_EQ(restored, nullptr);
+}
+
 GTEST_MAIN()
