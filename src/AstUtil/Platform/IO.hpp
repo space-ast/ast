@@ -89,9 +89,18 @@ int vfprintf(FILE* stream, const char* format, va_list args);
 /// @param size 缓冲区大小（字节）
 /// @param format 格式化字符串，utf-8编码
 /// @param args 可变参数列表
-/// @return 输出字符数
+/// @return 格式化后的字符数（不含终止符），语义同C99的std::vsnprintf
 AST_UTIL_API 
 int vsnprintf(char* buffer, size_t size, const char* format, va_list args);
+
+/// @brief 格式化输出
+/// @param buffer 缓冲区指针
+/// @param size 缓冲区大小（字节）
+/// @param format 格式化字符串，utf-8编码
+/// @param ... 可变参数
+/// @return 格式化后的字符数（不含终止符），语义同C99的std::snprintf
+AST_UTIL_API
+int snprintf(char* buffer, size_t size, const char* format, ...);
 
 /// @brief 格式化输出
 /// @param format 格式化字符串，utf-8编码
@@ -158,6 +167,7 @@ using std::freopen;
 using std::vprintf;
 using std::vfprintf;
 using std::vsnprintf;
+using std::snprintf;
 using std::printf;
 using std::fprintf;
 using std::wprintf;

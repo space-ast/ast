@@ -134,7 +134,40 @@ int posix::vprintf(const char* format, va_list args)
 int posix::vsnprintf(char * buffer, size_t size, const char * format, va_list args)
 {
     auto locale = _ast_locale_ensure();
-    return _vsnprintf_l(buffer, size, format, locale, args);
+
+    // 与 C99 的 std::vsnprintf 一致：缓冲区为空时只查询所需长度
+    if (buffer == nullptr || size == 0)
+        return _vscprintf_l(format, locale, args);
+
+    va_list args2;
+    va_copy(args2, args);
+    int written = _vsnprintf_l(buffer, size, format, locale, args2);
+    va_end(args2);
+
+    // _vsnprintf_l 是遗留接口，与 C99 有两处差异：
+    // 1. 缓冲区不足时返回 -1，而不是所需长度；
+    // 2. 缓冲区大小恰好等于输出长度（没有终止符的空间）时，它写满整个缓冲区
+    //    却返回该长度表示成功，缓冲区未以 \0 终止。
+    // 因此成功条件是 0 <= written < size
+    // 仅判断 written >= 0 会漏掉第 2 种情况，返回一个未以 \0 终止的缓冲区。
+    if (written >= 0 && static_cast<size_t>(written) < size)
+    {
+        return written;
+    }
+
+    // 缓冲区不足：以 \0 终止，并返回格式化完整字符串所需的长度
+    int needed = _vscprintf_l(format, locale, args);
+    buffer[size - 1] = '\0';
+    return needed;
+}
+
+int posix::snprintf(char* buffer, size_t size, const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    int result = posix::vsnprintf(buffer, size, format, args);
+    va_end(args);
+    return result;
 }
 
 int posix::printf(const char* format, ...)

@@ -1,7 +1,10 @@
-﻿#include "ast/AstTestMacro.h"
+#include "ast/AstTestMacro.h"
 #include "ast/IO.hpp"
 #include "ast/RunTime.hpp"
 #include <clocale>
+#include <cstdarg>
+#include <cstring>
+#include <string>
 
 #ifdef _WIN32
 #include <Windows.h>
@@ -81,6 +84,101 @@ TEST(IO, getFilePath)
     }
 }
 
+
+TEST(IO, vsnprintfSufficientBuffer)
+{
+    // 缓冲区足够时，返回实际写入的字符数，格式化结果与标准库一致
+    char buffer[64];
+    std::memset(buffer, 'X', sizeof(buffer));
+    int result = posix::snprintf(buffer, sizeof(buffer), "%s %d", "hello", 42);
+    EXPECT_EQ(result, 8);
+    EXPECT_STREQ(buffer, "hello 42");
+}
+
+TEST(IO, vsnprintfTruncated)
+{
+    // 缓冲区不足时，返回格式化完整字符串所需的长度（C99语义），
+    // 而非MSVC遗留接口 _vsnprintf_l 的 -1；同时写入前 size-1 个字符并终止
+    char buffer[6];
+    std::memset(buffer, 'X', sizeof(buffer));
+    int result = posix::snprintf(buffer, sizeof(buffer), "%s %d", "hello", 42);
+    EXPECT_EQ(result, 8);
+    EXPECT_EQ(std::strlen(buffer), 5u);
+    EXPECT_STREQ(buffer, "hello");
+}
+
+TEST(IO, vsnprintfSingleByteBuffer)
+{
+    // 缓冲区只能容纳终止符时，仍返回所需长度并写入 '\0'
+    char buffer[1];
+    buffer[0] = 'X';
+    int result = posix::snprintf(buffer, 1, "%s", "abcdef");
+    EXPECT_EQ(result, 6);
+    EXPECT_EQ(buffer[0], '\0');
+}
+
+TEST(IO, vsnprintfNullBuffer)
+{
+    // 缓冲区为空时只查询所需长度，不做任何写入
+    {
+        int result = posix::snprintf(nullptr, 0, "%s", "abcdef");
+        EXPECT_EQ(result, 6);
+    }
+    {
+        char buffer[64];
+        int result = posix::snprintf(buffer, 0, "%s", "abcdef");
+        EXPECT_EQ(result, 6);
+    }
+    {
+        int result = posix::snprintf(nullptr, 100, "%s", "abcdef");
+        EXPECT_EQ(result, 6);
+    }
+}
+
+TEST(IO, vsnprintfExactFit)
+{
+    // 缓冲区刚好容纳内容与终止符：原样写入并终止
+    char buffer[7];
+    std::memset(buffer, 'X', sizeof(buffer));
+    int result = posix::snprintf(buffer, sizeof(buffer), "%s", "abcdef");
+    EXPECT_EQ(result, 6);
+    EXPECT_STREQ(buffer, "abcdef");
+}
+
+TEST(IO, vsnprintfMissingOnlyTerminator)
+{
+    // 缓冲区大小恰好等于输出长度、没有终止符的空间，同样属于截断：
+    // 必须返回所需长度（6）并终止缓冲区，不能报告成功而留下未终止的缓冲区
+    char buffer[6];
+    std::memset(buffer, 'X', sizeof(buffer));
+    int result = posix::snprintf(buffer, sizeof(buffer), "%s", "abcdef");
+    EXPECT_EQ(result, 6);
+    EXPECT_EQ(std::strlen(buffer), 5u);
+    EXPECT_STREQ(buffer, "abcde");
+}
+
+TEST(IO, vsnprintfUtf8)
+{
+    // 按UTF-8编码输出多字节字符，返回值是字节数
+    const char* text = u8"中文utf8";
+    char buffer[64];
+    int result = posix::snprintf(buffer, sizeof(buffer), "%s", text);
+    EXPECT_EQ(result, static_cast<int>(std::strlen(text)));
+    EXPECT_STREQ(buffer, text);
+}
+
+TEST(IO, vsnprintfRetryWithNeededSize)
+{
+    // 典型的C99用法：按上次返回的所需长度重新分配缓冲区即可得到完整结果
+    char truncated[6];
+    int needed = posix::snprintf(truncated, sizeof(truncated), "%s %d", "hello", 42);
+    EXPECT_EQ(needed, 8);
+
+    std::string buffer(static_cast<size_t>(needed) + 1, '\0');
+    int result = posix::snprintf(&buffer[0], buffer.size(), "%s %d", "hello", 42);
+    EXPECT_EQ(result, needed);
+    EXPECT_EQ(buffer.c_str(), std::string("hello 42"));
+}
 
 GTEST_MAIN();
 
