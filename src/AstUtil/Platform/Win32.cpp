@@ -133,7 +133,7 @@ std::wstring aRegistryRawWide(const std::vector<BYTE>& data)
     size_t count = data.size() / sizeof(wchar_t);
     if (count == 0)
         return std::wstring();
-    while(wide[count - 1] == L'\0' && count > 0)
+    while(count > 0 && wide[count - 1] == L'\0')
         --count;
 
     // 数据不保证以 NUL 结尾，也不保证 wchar_t 对齐，先整体拷贝
