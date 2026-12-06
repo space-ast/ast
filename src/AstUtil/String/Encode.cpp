@@ -238,6 +238,18 @@ std::string aWideToUtf8(const wchar_t* wide)
     return str;
 }
 
+std::string aWideToUtf8(WStringView wide)
+{
+    int len = WideCharToMultiByte(CP_UTF8, 0, wide.data(), (int)wide.size(), nullptr, 0, nullptr, nullptr);
+    if (len > 0)
+    {
+        std::string str(len, '\0');
+        char* buffer = &str[0];
+        WideCharToMultiByte(CP_UTF8, 0, wide.data(), (int)wide.size(), buffer, len, nullptr, nullptr);
+        return str;
+    }
+    return {};
+}
 
 #else
 

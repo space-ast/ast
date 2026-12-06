@@ -73,6 +73,7 @@ AST_UTIL_API std::wstring aUtf8ToWide(StringView utf8);
 /// @return 错误码
 AST_UTIL_API errc_t aWideToUtf8(const wchar_t* wide, std::string& utf8);
 AST_UTIL_API std::string aWideToUtf8(const wchar_t* wide);
+AST_UTIL_API std::string aWideToUtf8(WStringView wide);
 
 
 
