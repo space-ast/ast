@@ -54,17 +54,12 @@ namespace {
 /// 测试键：HKCU\Software\SpaceAST\Tests\Win32Registry
 /// 放在 HKCU 下是因为当前用户对自己配置单元有写权限，测试不需要管理员身份
 const wchar_t* const kTestSubKeyW = L"Software\\SpaceAST\\Tests\\Win32Registry";
-const wchar_t* const kTestParentW = L"Software\\SpaceAST\\Tests";
-const wchar_t* const kTestOwnerW  = L"Software\\SpaceAST";
 const char* const    kTestKeyPath = "HKCU\\Software\\SpaceAST\\Tests\\Win32Registry";
 
-/// 删除测试用整棵子树
-/// @note 父键只有在已经变空时 RegDeleteKeyW 才会成功，所以不会误删别人的键
+/// 删除测试子树
 void removeTestTree()
 {
     ::RegDeleteTreeW(HKEY_CURRENT_USER, kTestSubKeyW);
-    ::RegDeleteKeyW(HKEY_CURRENT_USER, kTestParentW);
-    ::RegDeleteKeyW(HKEY_CURRENT_USER, kTestOwnerW);
 }
 
 /// 打开测试键，不存在则创建；失败返回 nullptr
