@@ -31,7 +31,7 @@ AST_NAMESPACE_BEGIN
     @{
 */
 
-#if defined(_WIN32) || defined(AST_PARSED_BY_DOXYGEN)
+#if defined(_WIN32) && !defined(SWIG)
 
 /// @brief 读取注册表值
 /// @details 键路径格式为 "<根键>\\<子键>"，例如
