@@ -60,7 +60,7 @@ public:
 };
 
 /// @brief 大气模型提供者接口的唯一 ID（插件元数据里的 "iid" 必须是此值）
-#define AST_IID_IAtmosphereProvider "space.ast.AstCore.IAtmosphereProvider"
+#define AST_IID_IAtmosphereProvider "space.ast.AstCore.IAtmosphereProvider:2"
 
 AST_DECLARE_INTERFACE(IAtmosphereProvider, AST_IID_IAtmosphereProvider)
 
