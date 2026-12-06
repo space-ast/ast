@@ -42,6 +42,11 @@
 #endif
 #include <Windows.h>
 
+// 测试直接调用注册表 API，需要 advapi32；在源文件里声明，避免改构建脚本
+#if defined(_MSC_VER)
+#    pragma comment(lib, "advapi32.lib")
+#endif
+
 AST_USING_NAMESPACE
 
 namespace {

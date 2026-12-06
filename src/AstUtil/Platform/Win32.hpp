@@ -63,7 +63,7 @@ AST_NAMESPACE_BEGIN
 /// @return 错误码
 /// @note 读取的视图与调用进程的位数一致：32 位进程在 64 位系统上读取 HKLM\\Software 等位置时会被 WOW64 重定向到 Wow6432Node。
 /// @warning 仅在 Windows 平台上实现
-A_NODISCARD AST_UTIL_API errc_t aGetRegistryValue(StringView key, StringView valueName, Any& value);
+AST_UTIL_API errc_t aGetRegistryValue(StringView key, StringView valueName, Any& value);
 
 /// @brief 读取注册表值，失败时返回空 Any
 /// @details 参数含义与带出参的重载相同，只是把"是否成功"压缩成了一个空 Any。
@@ -72,7 +72,7 @@ A_NODISCARD AST_UTIL_API errc_t aGetRegistryValue(StringView key, StringView val
 /// @return 读到的值；失败时返回空 Any
 /// @warning 无法区分"值不存在"与"读取失败"，需要区分时请用带出参的重载
 /// @warning 仅在 Windows 平台上实现
-A_NODISCARD AST_UTIL_API Any aGetRegistryValue(StringView key, StringView valueName);
+AST_UTIL_API Any aGetRegistryValue(StringView key, StringView valueName);
 
 #endif
 
