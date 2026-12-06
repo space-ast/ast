@@ -238,6 +238,18 @@ std::string aWideToUtf8(const wchar_t* wide)
     return str;
 }
 
+std::string aWideToUtf8(WStringView wide)
+{
+    int len = WideCharToMultiByte(CP_UTF8, 0, wide.data(), (int)wide.size(), nullptr, 0, nullptr, nullptr);
+    if (len > 0)
+    {
+        std::string str(len, '\0');
+        char* buffer = &str[0];
+        WideCharToMultiByte(CP_UTF8, 0, wide.data(), (int)wide.size(), buffer, len, nullptr, nullptr);
+        return str;
+    }
+    return {};
+}
 
 #else
 
@@ -251,6 +263,12 @@ errc_t aWideToUtf8(const wchar_t* wide, std::string& utf8)
 {
     aError(_("wasm 不支持 wideToUtf8"));
     return -1;
+}
+
+std::string aWideToUtf8(WStringView wide)
+{
+    aError(_("wasm 不支持 wideToUtf8"));
+    return {};
 }
 
 #else
@@ -289,6 +307,17 @@ errc_t aWideToUtf8(const wchar_t* wide, std::string& utf8)
     } catch (...) {
         utf8.clear();
         return eErrorInvalidParam;
+    }
+}
+
+std::string aWideToUtf8(WStringView wide)
+{
+    try {
+        // 用视图的显式长度转换，保留内嵌 NUL
+        std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+        return converter.to_bytes(wide.data(), wide.data() + wide.size());
+    } catch (...) {
+        return {};
     }
 }
 #endif

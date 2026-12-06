@@ -44,11 +44,23 @@ public:
     /// @brief 创建模型实例
     /// @param spaceWeatherProvider 空间天气数据源
     /// @return 模型实例；不支持或初始化失败时返回 nullptr。所有权归调用方
-    virtual Atmosphere* create(ScopedPtr<SpaceWeatherProvider>& spaceWeatherProvider) const = 0;
+    /// @deprecated 请使用 create(StringView, ScopedPtr<SpaceWeatherProvider>&)
+    virtual Atmosphere* create(ScopedPtr<SpaceWeatherProvider>& spaceWeatherProvider) const {return nullptr;};  
+
+    /// @brief 按注册名创建模型实例
+    /// @param name 该插件在元数据里声明的索引键（同一个插件库可注册多个）
+    /// @param spaceWeatherProvider 空间天气数据源
+    /// @return 模型实例；不支持或初始化失败时返回 nullptr。所有权归调用方
+    /// @note 默认实现忽略 name，直接走 create(spaceWeatherProvider)
+    virtual Atmosphere* create(StringView name, ScopedPtr<SpaceWeatherProvider>& spaceWeatherProvider) const
+    {
+        A_UNUSED(name);
+        return create(spaceWeatherProvider);
+    }
 };
 
 /// @brief 大气模型提供者接口的唯一 ID（插件元数据里的 "iid" 必须是此值）
-#define AST_IID_IAtmosphereProvider "space.ast.AstCore.IAtmosphereProvider"
+#define AST_IID_IAtmosphereProvider "space.ast.AstCore.IAtmosphereProvider:2"
 
 AST_DECLARE_INTERFACE(IAtmosphereProvider, AST_IID_IAtmosphereProvider)
 

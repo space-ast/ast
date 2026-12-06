@@ -33,7 +33,7 @@ Atmosphere* aCreateAtmosphereFromPlugin(StringView name, ScopedPtr<SpaceWeatherP
     IAtmosphereProvider* provider = aPluginRegistry().find<IAtmosphereProvider>(name);
     if (!provider)
         return nullptr;
-    return provider->create(spaceWeatherProvider);
+    return provider->create(name, spaceWeatherProvider);
 }
 
 void aGetPluginAtmosphereModelNames(std::vector<std::string>& names)

@@ -190,6 +190,7 @@
 #include "AstUtil/Vector.hpp"
 #include "AstUtil/Version.hpp"
 #include "AstUtil/WeakPtr.hpp"
+#include "AstUtil/Win32.hpp"
 #include "AstUtil/WorkingDirectory.hpp"
 #include "AstUtil/XML.hpp"
 #include "AstUtil/XMLDocument.hpp"

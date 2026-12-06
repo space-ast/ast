@@ -7,6 +7,7 @@ def filter_func_for_swig(header):
         "AstCOM", "AstUiCore", "AstGfx", "AstAnalyzer", "AstTest", "AstWasm",
         "\\ScStateCalculation\\",
         r"Platform\Posix.hpp",
+        r"Platform\Win32.hpp",      # 用到了 Any，SWIG 下不可见
         r"Array\MathOperator.hpp", 
         r"Util\Literals.hpp", r"Util\TypeTraits.hpp"
     ]

@@ -58,6 +58,30 @@ TEST(EncodeTest, CRTToWide)
 #endif
 }
 
+// WStringView 重载按视图长度转换，不依赖结尾 NUL
+TEST(EncodeTest, WideViewToUtf8)
+{
+    const std::wstring text = L"\u4E2D\u6587";
+    EXPECT_EQ(std::string(u8"\u4E2D\u6587"), aWideToUtf8(WStringView(text)));
+}
+
+// 视图里嵌入的 NUL 及其后的字节同样要保留，不能退化成 C 字符串
+TEST(EncodeTest, WideViewToUtf8KeepsEmbeddedNul)
+{
+    const std::wstring text(L"A\0B", 3);
+    const std::string utf8 = aWideToUtf8(WStringView(text));
+    ASSERT_EQ(std::size_t(3), utf8.size());
+    EXPECT_EQ(std::string("A\0B", 3), utf8);
+}
+
+// 空视图返回空串，而不是读到视图之外的内存
+TEST(EncodeTest, WideViewToUtf8Empty)
+{
+    const std::wstring empty;
+    EXPECT_TRUE(aWideToUtf8(WStringView(empty)).empty());
+}
+
+
 
 GTEST_MAIN()
 

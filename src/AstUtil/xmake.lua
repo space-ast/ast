@@ -1,4 +1,4 @@
-﻿target("AstUtil")
+target("AstUtil")
     set_kind("shared")
     add_files("**.cpp")
     add_files("**.cxx")
@@ -19,6 +19,6 @@
         add_syslinks("dl", "pthread")
     end
     if is_plat("windows", "mingw") then
-        add_syslinks("ole32", "oleaut32", "uuid", "shell32", "user32", "shlwapi")
+        add_syslinks("advapi32", "ole32", "oleaut32", "uuid", "shell32", "user32", "shlwapi")
     end
 

@@ -537,8 +537,10 @@ typedef MatrixMN<double, 6, 6> Matrix6d;
 template<typename _Char>
 class StringViewBasic;
 
-typedef StringViewBasic<char>  StringView;
+typedef StringViewBasic<char>    StringView;
+typedef StringViewBasic<wchar_t> WStringView;
 // typedef std::string_view     StringView;
+// typedef std::wstring_view    WStringView;
 
 class Color;                 ///< 颜色
 
