@@ -327,9 +327,8 @@ TEST_F(Win32RegistryTest, ExpandSzKeepsBytesAfterNul)
     ASSERT_NE(nullptr, text);
     const std::string expected =
         std::string("expanded/left") + '\0' + std::string("expanded/right");
-    // @todo 保证中间的 \0 保留下来
-    // ASSERT_EQ(expected.size(), text->size());
-    // EXPECT_EQ(expected, *text);
+    ASSERT_EQ(expected.size(), text->size());
+    EXPECT_EQ(expected, *text);
 }
 
 // ================================================================

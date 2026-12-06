@@ -142,19 +142,40 @@ std::wstring aRegistryRawWide(const std::vector<BYTE>& data)
     return text;
 }
 
-/// 展开字符串里的 %VAR% 环境变量；失败时原样返回
-std::wstring aExpandEnvironment(const std::wstring& text)
+/// 展开单个 NUL 分隔段里的 %VAR% 环境变量；失败时原样返回
+/// @param segment 指向以 NUL 结尾的段，可直接用原缓冲区里的段首（段尾的 NUL 或 string 结尾的 NUL）
+std::wstring aExpandEnvironmentSegment(const wchar_t* segment)
 {
-    const DWORD length = ExpandEnvironmentStringsW(text.c_str(), nullptr, 0);
-    if (length == 0)
-        return text;
+    const DWORD required = ExpandEnvironmentStringsW(segment, nullptr, 0);
+    if (required == 0)
+        return segment;
 
-    std::wstring expanded(length, L'\0');
-    const DWORD written = ExpandEnvironmentStringsW(text.c_str(), &expanded[0], length);
-    if (written == 0 || written > length)
-        return text;
+    std::wstring expanded(required, L'\0');
+    const DWORD written = ExpandEnvironmentStringsW(segment, &expanded[0], required);
+    if (written == 0 || written > required)
+        return segment;
 
     expanded.resize(written - 1);       // 去掉结尾 NUL
+    return expanded;
+}
+
+/// 展开 %VAR% 环境变量；数据里以 NUL 分隔的每一段分别展开，NUL 分隔符保留
+std::wstring aExpandEnvironment(const std::wstring& text)
+{
+    std::wstring expanded;
+    expanded.reserve(text.size());
+
+    size_t start = 0;
+    for (;;)
+    {
+        expanded += aExpandEnvironmentSegment(text.c_str() + start);
+        const size_t end = text.find(L'\0', start);
+        if (end == std::wstring::npos)
+            break;
+
+        expanded.push_back(L'\0');      // 恢复段间分隔符
+        start = end + 1;
+    }
     return expanded;
 }
 
