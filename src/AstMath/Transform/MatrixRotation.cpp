@@ -18,10 +18,10 @@
 /// 除非法律要求或书面同意，作者与贡献者不承担任何责任。
 /// 使用本软件所产生的风险，需由您自行承担。
 
-#include "Rotation.hpp"
+#include "MatrixRotation.hpp"
 
 AST_NAMESPACE_BEGIN
 
-static_assert(sizeof(Rotation) == sizeof(Matrix3d), "Rotation class must be 3x3 matrix");
+static_assert(sizeof(MatrixRotation) == sizeof(Matrix3d), "Rotation class must be 3x3 Matrix");
 
 AST_NAMESPACE_END
