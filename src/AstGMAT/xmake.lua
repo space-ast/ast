@@ -1,0 +1,7 @@
+target("AstGMAT")
+    set_kind("shared")
+    add_files("**.cpp")
+    add_headerfiles("**.hpp", {prefixdir="AstGMAT"})
+    add_headerfiles("**.h", {prefixdir="AstGMAT"})
+    add_deps("AstCore", "AstUtil", "AstMath", "AstSim")
+    add_defines("AST_BUILD_LIB_GMAT")
