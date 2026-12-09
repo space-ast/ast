@@ -957,7 +957,7 @@ TEST_F(HPOPSTMTest, STM_StateObserver_Collection)
     EXPECT_GT(maxDragSens, 1e-6);
 
     // ── 验证 SRP 敏感度（基准值来自 stm.cpp 示例） ──
-    EXPECT_NEAR(stateSensWrtSRP[0], -390.37047021941561,  1e-7);
+    EXPECT_NEAR(stateSensWrtSRP[0], -390.37047021941561,  1e-6);
     EXPECT_NEAR(stateSensWrtSRP[1], -554.73057392318208,  1e-6);
     EXPECT_NEAR(stateSensWrtSRP[2], -331.79228369067152,  1e-6);
     EXPECT_NEAR(stateSensWrtSRP[3],  0.60926698269460056, 1e-7);

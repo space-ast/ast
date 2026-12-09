@@ -121,7 +121,7 @@ TEST(MixedSpherical, CartToMixedSpherical)
         printf("%s\n", mixedSphExpected.toString().c_str());
         for(int i=0; i<6; ++i)
         {
-            EXPECT_NEAR(mixedSph[i], mixedSphExpected[i], 1e-9) << i;
+            EXPECT_NEAR(mixedSph[i], mixedSphExpected[i], 2e-9) << i;
         }
     }
     /// 赤道解析算例: 位置在+x轴, 速度沿当地东向

@@ -122,6 +122,9 @@ public:
 	/// @return 四元数的逆
 	Quaternion inverse() const{return conjugate() / squaredNorm();}
 
+	/// @brief 四元数的负
+	/// @return 四元数的负
+	Quaternion operator-() const{return {-qs(), -qx(), -qy(), -qz()};}
 
 	/// @brief 四元数乘积
 	/// @param q2 四元数2

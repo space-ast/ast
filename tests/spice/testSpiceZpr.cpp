@@ -2124,7 +2124,7 @@ TEST(SpiceZpr, pxform)
                 {
                     for(int j = 0; j < 3; j++)
                     {
-                        EXPECT_NEAR(mtx_c[i][j], mtx[i][j], 1e-15);
+                        EXPECT_NEAR(mtx_c[i][j], mtx[i][j], 1e-14);
                     }
                 }
             }

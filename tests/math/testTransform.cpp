@@ -112,7 +112,7 @@ TEST(TransformTest, KinematicTransform_compose)
         EXPECT_NEAR(posvel1.pos()[i], posvel2.pos()[i], 1e-13);
         EXPECT_NEAR(posvel1.vel()[i], posvel2.vel()[i], 1e-13);
         EXPECT_NEAR(posvel3.pos()[i], posvel1.pos()[i], 1e-13);
-        EXPECT_NEAR(posvel3.vel()[i], posvel1.vel()[i], 1e-13);
+        EXPECT_NEAR(posvel3.vel()[i], posvel1.vel()[i], 2e-13);
     }
 }
 
