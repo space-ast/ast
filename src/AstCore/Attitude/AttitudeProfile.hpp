@@ -33,7 +33,6 @@ AST_NAMESPACE_BEGIN
     @{
 */
 
-class Rotation;
 class KinematicRotation;
 
 using AttitudeProfile = Axes;

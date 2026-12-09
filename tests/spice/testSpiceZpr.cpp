@@ -21,6 +21,7 @@
 #include "ast/Constants.hpp"
 #include "ast/SpiceZpr.h"
 #include "ast/Test.h"
+#include "ast/ParamAdapter.hpp"
 #include "ast/FrameTransform.hpp"
 #include "ast/TimePoint.hpp"
 #include "ast/RunTime.hpp"
@@ -2047,7 +2048,7 @@ TEST(SpiceZpr, pxform)
             mtx_c[1][0], mtx_c[1][1], mtx_c[1][2],
             mtx_c[2][0], mtx_c[2][1], mtx_c[2][2]);
         Matrix3d mtx2;
-        aJ2000ToB1950Transform_SPICE(Rotation::CastFrom(mtx2));
+        aJ2000ToB1950Transform_SPICE(adapter<Rotation>(mtx2));
         printf("mtx2: \n%.16g, %.16g, %.16g\n%.16g, %.16g, %.16g\n%.16g, %.16g, %.16g\n", 
             mtx2(0,0), mtx2(0,1), mtx2(0,2),
             mtx2(1,0), mtx2(1,1), mtx2(1,2),

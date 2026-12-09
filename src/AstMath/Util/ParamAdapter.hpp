@@ -22,6 +22,7 @@
 
 #include "AstGlobal.h"
 #include "AstMath/Matrix.hpp"
+#include "AstMath/Rotation.hpp"
 
 AST_NAMESPACE_BEGIN
 
@@ -31,6 +32,69 @@ AST_NAMESPACE_BEGIN
 */
 
 #ifndef SWIG
+
+// ----------------
+// --- 输出适配器
+// ----------------
+
+/// @brief 输出参数适配器
+/// @details 用于将函数的输出参数适配为其他类型的参数。
+///          适配器内部持有待适配参数的引用，支持两种使用模式：
+///          - 回写模式：适配器析构时，将收到的结果写回待适配参数；
+///          - 绑定模式：直接将待适配参数作为函数的输出参数传入。
+///          注意：适配器对象的生命周期内，待适配参数必须保持有效；
+///          不要在长生命周期变量中保存适配器，否则回写时机将与预期不符。
+/// @tparam R 函数签名中输出参数所期望的类型（通常为对 T 的引用）
+/// @tparam T 调用方实际提供的存储类型，需与 R 兼容（可隐式转换或被引用）
+template<typename R, typename T>
+class ParamAdapter;
+
+/// @brief 为输出参数创建适配器
+/// @details 将参数类型 T 包装成函数所期望的输出参数类型 R
+///          典型用法：    func(adapter<R>(buf));  
+///          返回的是临时对象，通常在其所在完整表达式结束时析构并完成回写，
+///          因此建议直接作为实参传入，而非保存到具名变量。
+/// @tparam R 函数输出参数所期望的类型（通常需显式指定，无法从实参推导）
+/// @tparam T 调用方提供的存储类型，可自动推导
+/// @param t 外部存储位置；适配器在生命周期内持有其引用
+/// @return 适配器临时对象，应直接作为函数实参使用
+template<typename R, typename T>
+inline ParamAdapter<R, T> adapter(T& t)
+{
+    return ParamAdapter<R, T>(t);
+}
+
+/// @brief 将 MatrixRotation 适配为 Matrix3d
+template<>
+class ParamAdapter<Matrix3d, MatrixRotation>
+{
+public:
+    ParamAdapter(MatrixRotation& rotation)
+        : rotation_(rotation)
+    {}
+    operator Matrix3d&(){return rotation_.matrix();}
+private:
+    MatrixRotation& rotation_;
+};
+
+/// @brief 将 Matrix3d 适配为 MatrixRotation
+template<>
+class ParamAdapter<MatrixRotation, Matrix3d>
+{
+public:
+    ParamAdapter(Matrix3d& matrix)
+        : matrix_(matrix)
+    {}
+    operator MatrixRotation&(){return reinterpret_cast<MatrixRotation&>(matrix_);}
+private:
+    Matrix3d& matrix_;
+};
+
+
+
+// -------------------------
+// --- 参数输入输出适配器
+// -------------------------
 
 /// @brief 输入适配器：把外部数据转换为函数的期望参数类型
 template <typename T>

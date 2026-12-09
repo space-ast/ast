@@ -81,7 +81,7 @@ errc_t BlockGravityPartial::run(const SimTime& simTime)
     *velocityDerivativePtr_ += accInPropagationAxes;
 
     // 将梯度张量变换到预报坐标系：H_prop = Rᵀ · H_grav · R
-    Matrix3d& R = rotation.getMatrix();
+    Matrix3d R = rotation.getMatrix();
     Matrix3d R_T = R.transpose();
     Matrix3d gradientInPropAxes = R_T * gradientInGravityAxes * R;
 

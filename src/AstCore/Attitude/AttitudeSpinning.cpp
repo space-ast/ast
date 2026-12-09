@@ -56,7 +56,7 @@ static errc_t aSpinBaseRotation(const Vector3d& a, const Vector3d& b, Rotation& 
 
     const Matrix3d frameA = aSpinAxisOrientation(a);   // 标准 A 的转置
     const Matrix3d frameB = aSpinAxisOrientation(b);   // 标准 B 的转置
-    rotation = Rotation::FromMatrix(frameB.transpose() * frameA);
+    rotation = Rotation(frameB.transpose() * frameA);
     return eNoError;
 }
 
@@ -82,7 +82,7 @@ errc_t AttitudeSpinning::getTransform(const TimePoint& tp, Rotation& rotation) c
 
     // 体轴系绕参考系下的自旋轴右手转过自旋角：姿态为 M(t) = M0 * C(theta, a)
     const Rotation spin(spinAngle(tp), spinAxisInFrame_.normalized());
-    rotation = Rotation::FromMatrix(base.getMatrix() * spin.getMatrix());
+    rotation = Rotation(base.getMatrix() * spin.getMatrix());
     return eNoError;
 }
 

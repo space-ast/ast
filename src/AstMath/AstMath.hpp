@@ -42,6 +42,7 @@
 #include "AstMath/OrdinaryDifferentialEquation.hpp"
 #include "AstMath/ParamAdapter.hpp"
 #include "AstMath/Quaternion.hpp"
+#include "AstMath/QuaternionRotation.hpp"
 #include "AstMath/RK4.hpp"
 #include "AstMath/RK8.hpp"
 #include "AstMath/RKCK.hpp"

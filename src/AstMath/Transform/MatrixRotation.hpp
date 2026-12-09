@@ -28,6 +28,7 @@
 #include "AstMath/AttitudeConvert.hpp"
 
 
+
 AST_NAMESPACE_BEGIN
 
 
@@ -54,12 +55,6 @@ public:
     /// @details 单位旋转是指不进行任何旋转的旋转
     /// @return 单位旋转
     static MatrixRotation Identity();
-
-    /// @brief 参数适配器
-    /// @tparam T 适配参数类型
-    template <typename T>
-    class Adapter;
-
 
     /// @brief 坐标系旋转类默认构造函数
     MatrixRotation() = default;
@@ -88,8 +83,8 @@ public:
 
     /// @brief 获取旋转矩阵
     /// @return 旋转矩阵
-    Matrix3d getMatrix() const;
-    Matrix3d matrix() const;
+    const Matrix3d& getMatrix() const;
+    const Matrix3d& matrix() const;
 
     /// @brief 设置旋转矩阵
     /// @param mat 旋转矩阵
@@ -186,10 +181,15 @@ public:
     /// @param vector 向量
     /// @return 变换后的向量
     Vector3d transformVectorInv(const Vector3d& vector) const;
+protected:
+    template<typename R, typename T>
+    friend class ParamAdapter;
 
+    Matrix3d& matrix(){return matrix_;}
 protected:
     Matrix3d matrix_{};
 };
+
 
 A_ALWAYS_INLINE MatrixRotation MatrixRotation::Identity()
 {
@@ -217,12 +217,12 @@ A_ALWAYS_INLINE MatrixRotation::MatrixRotation(const AngleAxis &aa)
 {
 }
 
-A_ALWAYS_INLINE Matrix3d MatrixRotation::getMatrix() const
+A_ALWAYS_INLINE const Matrix3d& MatrixRotation::getMatrix() const
 {
     return matrix_;
 }
 
-A_ALWAYS_INLINE Matrix3d MatrixRotation::matrix() const
+A_ALWAYS_INLINE const Matrix3d& MatrixRotation::matrix() const
 {
     return matrix_;
 }
@@ -332,5 +332,6 @@ A_ALWAYS_INLINE Vector3d MatrixRotation::transformVectorInv(const Vector3d &vect
     this->transformVectorInv(vector, retval);
     return retval;
 }
+
 
 AST_NAMESPACE_END

@@ -111,7 +111,7 @@ errc_t makeTriadRate(const Vector3d& v1, const Vector3d& vdot1,
 /// @param rotation 输出的旋转
 void fillRotation(const Vector3d axesAxis[3], const Vector3d refAxis[3], Rotation& rotation)
 {
-    Matrix3d& matrix = rotation.getMatrix();
+    Matrix3d matrix;
     for (int i = 0; i < 3; ++i)
     {
         for (int j = 0; j < 3; ++j)
@@ -121,6 +121,7 @@ void fillRotation(const Vector3d axesAxis[3], const Vector3d refAxis[3], Rotatio
                          + axesAxis[2][i] * refAxis[2][j];
         }
     }
+    rotation.setMatrix(matrix);
 }
 
 /// @brief 由参考系三轴及其时间变化率求本体系相对参考系的角速度

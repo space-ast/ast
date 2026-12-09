@@ -22,6 +22,7 @@
 #include "Frame.hpp"
 #include "AstUtil/Logger.hpp"
 #include "AstMath/Rotation.hpp"
+#include "AstMath/ParamAdapter.hpp"
 #include "AstMath/AttitudeUtil.hpp"
 #include "AstMath/KinematicRotation.hpp"
 #include "AstMath/AccelerationRotation.hpp"
@@ -333,12 +334,12 @@ errc_t aAxesTransform(Axes *source, Axes *target, const TimePoint &tp, Accelerat
 
 errc_t aAxesTransform(Axes &source, Axes &target, const TimePoint &tp, Matrix3d &matrix)
 {
-    return aAxesTransform(source, target, tp, Rotation::CastFrom(matrix));
+    return aAxesTransform(source, target, tp, adapter<Rotation>(matrix));
 }
 
 errc_t aAxesTransform(Axes *source, Axes *target, const TimePoint &tp, Matrix3d &matrix)
 {
-    return aAxesTransform(source, target, tp, Rotation::CastFrom(matrix));
+    return aAxesTransform(source, target, tp, adapter<Rotation>(matrix));
 }
 
 errc_t aAxesRotationRateByDifference(Axes &axes, Axes &referenceAxes, const TimePoint &tp, Vector3d &angvel, double h)

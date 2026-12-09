@@ -143,7 +143,7 @@ A_ALWAYS_INLINE KinematicRotation::KinematicRotation(const Rotation &rot, const 
 A_ALWAYS_INLINE KinematicRotation &KinematicRotation::compose(const KinematicRotation &next)
 {
     angvel_ = this->angvel_ + this->matrix().transpose() * next.angvel_;
-    matrix() = next.matrix() * this->matrix();
+    rotation_ = rotation_.composed(next.rotation());
     return *this;
 }
 

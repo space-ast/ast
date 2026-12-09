@@ -29,7 +29,6 @@ AST_NAMESPACE_BEGIN
     @{
 */
 
-class Rotation;
 
 
 /// @brief      J2000 到 B1950 的坐标旋转变换（Vallado 版本）
