@@ -50,6 +50,10 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-22.04
     timeout-minutes: 90
+    env:
+      # secrets 上下文不能直接用在 step 的 if 里（会被判成空），先转到 env 再判断。
+      # 没有配置 token 时跳过基线对比，构建和跑测仍然执行。
+      BENCH_DATA_TOKEN: ${{ secrets.BENCH_DATA_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,6 +95,7 @@ jobs:
           retention-days: 14
 
       - name: 对比基线并更新历史
+        if: ${{ env.BENCH_DATA_TOKEN != '' }}
         uses: benchmark-action/github-action-benchmark@v1
         with:
           tool: googlecpp
@@ -99,13 +104,16 @@ jobs:
           gh-repository: ${{ env.BENCH_DATA_REPO }}
           gh-pages-branch: ${{ env.BENCH_DATA_BRANCH }}
           benchmark-data-dir-path: dev/bench
-          github-token: ${{ secrets.BENCH_DATA_TOKEN }}
-          # PR 只做比较；push 和 master 上的手动触发才更新基线。
-          # 在功能分支上手动触发会污染基线，所以这里显式限定 master。
-          auto-push: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') }}
+          github-token: ${{ env.BENCH_DATA_TOKEN }}
+          # 只有 master 上的运行才更新基线；PR 和功能分支只做比较。
+          auto-push: ${{ github.ref == 'refs/heads/master' }}
           # 托管 runner 的噪声有 5%~10%，阈值先放宽；观察一段时间再收紧
           alert-threshold: '110%'
           fail-threshold: '130%'
           comment-on-alert: true
           summary-always: true
           max-items-in-chart: 100
+
+      - name: 跳过基线对比
+        if: ${{ env.BENCH_DATA_TOKEN == '' }}
+        run: echo "::warning::未配置 BENCH_DATA_TOKEN，跳过基线对比（本次只验证了构建和跑测）"
