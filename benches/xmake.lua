@@ -44,7 +44,9 @@ set_warnings("more")
 
 -- 每个 bm*.cpp 是一个独立的二进制目标，同时注册到 benchmark 测试组
 if has_package("benchmark") then
-    local bm_files = os.files("**/*.cpp")
+    -- 注意 pattern：xmake 的 "**/" 至少要匹配一层子目录，**/*.cpp 匹配不到
+    -- benches 目录下的文件本身，这里必须用 **.cpp
+    local bm_files = os.files("**.cpp")
     for _, file in ipairs(bm_files) do
         local basename = path.basename(file)
         target(basename)

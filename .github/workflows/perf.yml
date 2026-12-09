@@ -1,0 +1,151 @@
+name: 性能基准
+
+# 用 benches/ 里的 Google Benchmark 结果与 master 的基线对比，检测性能回退。
+#
+# 历史数据存在独立仓库（BENCH_DATA_REPO）的 main 分支，而不是本仓库的 gh-pages：
+# deploy-docs.yml 里的 github-pages-deploy-action 默认 clean，每次部署文档都会
+# 整个覆盖 gh-pages，benchmark 历史存那里会被清掉。
+#
+# 首次接入需要：
+#   1. 建数据仓库（名字对应下面的 BENCH_DATA_REPO，默认 ast-bench-data），
+#      确保有 main 分支和至少一个提交
+#   2. 建 PAT：对数据仓库有 contents 读写，对本仓库有 pull request 读写（发评论），
+#      存成本仓库的 secret BENCH_DATA_TOKEN
+#   3. 把 benches/dashboard/index.html 复制到数据仓库的 dev/bench/ 下
+#      详见 benches/dashboard/README.md
+#
+# fork 来的 PR 拿不到 secret，跳过性能任务；同仓库分支的 PR 正常跑。
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'benches/**'
+      - 'xmake.lua'
+      - 'rules.lua'
+      - 'scripts/ci/run-benches.sh'
+      - 'scripts/ci/merge-bench-json.py'
+      - '.github/workflows/perf.yml'
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # PR 评论用内置 GITHUB_TOKEN 发，需要这个权限
+  pull-requests: write
+
+# 同一分支连推多次时，取消上一次还没跑完的性能任务
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BENCH_DATA_REPO: github.com/space-ast/ast-bench-data
+  BENCH_DATA_BRANCH: main
+
+jobs:
+  bench:
+    # fork 的 PR 里没有 secret，跑了也会在对比那一步失败
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      # secrets 上下文不能直接用在 step 的 if 里（会被判成空），先转到 env 再判断。
+      # 没有 token 时跳过基线更新，构建和跑测仍然执行。
+      #
+      # 这个 PAT 只用来往数据仓库推基线，只需要：
+      #   - 对 ast-bench-data 有 Contents 读写
+      #   - 不需要本仓库的任何权限（PR 评论用内置 GITHUB_TOKEN 发）
+      # 注意：RELEASE_TOKEN 是 fine-grained 且只授权了 ast 仓库，push 数据仓库会被
+      # 403（clone 能成功只是因为数据仓库是 public）。
+      BENCH_DATA_TOKEN: ${{ secrets.BENCH_DATA_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: ./.github/actions/setup-xmake
+        with:
+          os: 'ubuntu-22.04'
+          plat: 'linux'
+          arch: 'x86_64'
+          mode: 'release'
+
+      - name: 配置项目
+        # 依赖包要从网络拉源码编译，卡住时必须尽快失败
+        timeout-minutes: 60
+        run: |
+          xmake f -cy --build_benches=y -m release
+          xmake show
+
+      - name: 编译性能测试
+        # 只编 benches 组和它们的依赖，不碰 tests/examples/projects
+        run: xmake -y -g benches
+
+      - name: 准备数据
+        run: xmake cpdata
+
+      - name: 运行基准
+        timeout-minutes: 40
+        run: bash scripts/ci/run-benches.sh bench-out
+
+      - name: 合并结果
+        run: python3 scripts/ci/merge-bench-json.py bench-out
+
+      - name: 上传原始结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-raw-${{ github.sha }}
+          path: bench-out/
+          retention-days: 14
+
+      - name: PR 对比并评论
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          tool: googlecpp
+          output-file-path: bench-out/merged.json
+          name: ast
+          gh-repository: ${{ env.BENCH_DATA_REPO }}
+          gh-pages-branch: ${{ env.BENCH_DATA_BRANCH }}
+          benchmark-data-dir-path: dev/bench
+          # 用内置 GITHUB_TOKEN：它只在本仓库内有效，发 PR 评论足够了。
+          # 数据仓库是 public，读历史不需要额外权限（已经实测可以 clone）。
+          github-token: ${{ github.token }}
+          auto-push: false
+          # 托管 runner 跨实例有 ~10% 的系统性差异（实测同代码中位 1.098、最大 1.358），阈值先放宽
+          alert-threshold: '125%'
+          fail-threshold: '150%'
+          fail-on-alert: true
+          comment-always: true
+          summary-always: true
+          max-items-in-chart: 100
+
+      - name: 更新 master 基线
+        if: ${{ github.event_name != 'pull_request' && env.BENCH_DATA_TOKEN != '' }}
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          tool: googlecpp
+          output-file-path: bench-out/merged.json
+          name: ast
+          gh-repository: ${{ env.BENCH_DATA_REPO }}
+          gh-pages-branch: ${{ env.BENCH_DATA_BRANCH }}
+          benchmark-data-dir-path: dev/bench
+          # 只用来推基线：这个 PAT 只需要数据仓库的 Contents 读写，
+          # 不需要本仓库的任何权限，也就碰不到 master 的代码。
+          github-token: ${{ env.BENCH_DATA_TOKEN }}
+          auto-push: ${{ github.ref == 'refs/heads/master' }}
+          alert-threshold: '125%'
+          fail-threshold: '150%'
+          # 评论走上面的 PR 步骤；这条路径不发评论
+          fail-on-alert: true
+          comment-on-alert: false
+          summary-always: true
+          max-items-in-chart: 100
+
+      - name: 跳过基线更新
+        if: ${{ github.event_name != 'pull_request' && env.BENCH_DATA_TOKEN == '' }}
+        run: echo "::warning::未配置 BENCH_DATA_TOKEN，跳过基线更新（本次只验证了构建和跑测）"
