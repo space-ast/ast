@@ -48,7 +48,6 @@ public:
 
 
     /// @brief 坐标系旋转类默认构造函数
-    /// @details 默认构造为单位旋转
     QuaternionRotation() = default;
 
     /// @brief 复制构造函数
