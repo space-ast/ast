@@ -250,7 +250,7 @@ errc_t _aLoadSensorPointing(BKVParser& parser, Sensor& sensor)
             if(aEqualsIgnoreCase(item.value(), "Fixed"))
             {
                 SharedPtr<AxesFixed> axesFixed = new AxesFixed();
-                Quaternion quat{};
+                Quaternion quat{kNaN, kNaN, kNaN, kNaN};
                 BKVItemView fixedItem;
                 BKVParser::EToken fixedToken;
                 do{
@@ -272,6 +272,14 @@ errc_t _aLoadSensorPointing(BKVParser& parser, Sensor& sensor)
                     }else if(fixedToken == BKVParser::eBlockEnd){
                         if(aEqualsIgnoreCase(fixedItem.value(), "Fixed"))
                         {
+                            if(!(quat.squaredNorm() > 0.0))
+                            {
+                                aWarning(_("传感器 '%s' 的固定指向四元数无效（分量不全或长度为 0)，默认使用单位旋转"), sensor.getName().c_str());
+                                quat = Quaternion::Identity();
+                            }else
+                            {
+                                quat.normalize();
+                            }
                             axesFixed->setRotation(Rotation(quat));
                             sensor.setOrientation(axesFixed);
                             axesFixed->addDelayedLink([&sensor, axesFixed]{
