@@ -111,51 +111,61 @@ public:
 public:
 	/// @brief 计算四元数的平方范数
 	/// @return 四元数的平方范数
+	A_ALWAYS_INLINE
 	double squaredNorm() const{return _ASTMATH squaredNorm(*this);}
 
 
 	/// @brief 计算四元数的共轭
 	/// @return 四元数的共轭
+	A_ALWAYS_INLINE
 	Quaternion conjugate() const{return {qs(), -qx(), -qy(), -qz()};}
 
 	/// @brief 计算四元数的逆
 	/// @return 四元数的逆
+	A_ALWAYS_INLINE
 	Quaternion inverse() const{return conjugate() / squaredNorm();}
 
 	/// @brief 四元数的负
 	/// @return 四元数的负
+	A_ALWAYS_INLINE
 	Quaternion operator-() const{return {-qs(), -qx(), -qy(), -qz()};}
 
 	/// @brief 四元数乘积
 	/// @param q2 四元数2
 	/// @return 四元数乘积
+	A_ALWAYS_INLINE
 	Quaternion operator*(const Quaternion& q2) const{return aQuatProduct(*this, q2);}
 
 	/// @brief 四元数乘积赋值
 	/// @param q2 四元数2
 	/// @return 四元数乘积赋值
+	A_ALWAYS_INLINE
 	Quaternion& operator*=(const Quaternion& q2){return *this = aQuatProduct(*this, q2);}
 	
 
 	/// @brief 四元数标量乘积
 	/// @param val 标量
 	/// @return 四元数标量乘积
+	A_ALWAYS_INLINE
 	Quaternion operator*(double val) const{ Quaternion v{*this}; v *= val; return v;}
 
 	/// @brief 四元数标量乘积赋值
 	/// @param val 标量
 	/// @return 四元数标量乘积赋值
+	A_ALWAYS_INLINE
 	Quaternion& operator*=(double val){qs() *= val; qx() *= val; qy() *= val; qz() *= val; return *this;}
 
 
 	/// @brief 四元数标量除法
 	/// @param val 标量
 	/// @return 四元数标量除法
+	A_ALWAYS_INLINE
 	Quaternion operator/(double val) const{ Quaternion v{*this}; v /= val; return v;}
 
 	/// @brief 四元数标量除法赋值
 	/// @param val 标量
 	/// @return 四元数标量除法赋值
+	A_ALWAYS_INLINE
 	Quaternion& operator/=(double val){qs() /= val; qx() /= val; qy() /= val; qz() /= val; return *this;}
 public:
 	/// @brief 四元数转旋转矩阵
@@ -185,7 +195,9 @@ public:
 /// @param q1 四元数1
 /// @param q2 四元数2
 /// @return 四元数乘积
-inline Quaternion aQuatProduct(const Quaternion& q1, const Quaternion& q2)
+/// @note 四元数乘法处在姿态计算的热路径上，用 A_ALWAYS_INLINE 强制内联，
+///       避免每次乘积都付出一次函数调用和结果回拷的开销
+A_ALWAYS_INLINE Quaternion aQuatProduct(const Quaternion& q1, const Quaternion& q2)
 {
 	return {
 		q1.qs() * q2.qs() - q1.qx() * q2.qx() - q1.qy() * q2.qy() - q1.qz() * q2.qz(),

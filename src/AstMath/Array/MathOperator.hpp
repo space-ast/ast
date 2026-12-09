@@ -66,14 +66,14 @@ class TransposeMatrix;
 namespace math{
 
 
-inline std::pair<double, double> twoSum(double a, double b) {
+A_ALWAYS_INLINE std::pair<double, double> twoSum(double a, double b) {
     double s = a + b;
     double t = s - a;
     double e = (a - (s - t)) + (b - t);
     return {s, e};
 }
 
-inline double eps(double t)
+A_ALWAYS_INLINE double eps(double t)
 {
     if (t == 0)
         //return pow(2.0, -1074.0);
@@ -91,7 +91,7 @@ using std::size;  // use std::size in stdlib
 #else
 
 template <typename Container>
-auto size(const Container& vec) noexcept
+A_ALWAYS_INLINE auto size(const Container& vec) noexcept
     -> decltype(vec.size())
 {
     return vec.size();
@@ -108,7 +108,7 @@ constexpr size_t size(const _Scalar (&)[N]) noexcept
 /// sign
 
 template<typename _Scalar>
-int sign(_Scalar val)
+A_ALWAYS_INLINE int sign(_Scalar val)
 {
     if(val > 0)
         return 1;
@@ -118,7 +118,7 @@ int sign(_Scalar val)
 }
 
 template<typename T>
-inline 
+A_ALWAYS_INLINE 
 typename std::enable_if<std::is_arithmetic<T>::value, T>::type
 rem(T x, T y)
 {
@@ -127,7 +127,7 @@ rem(T x, T y)
 
 
 template<typename T>
-inline typename std::enable_if<std::is_floating_point<T>::value, T>::type
+A_ALWAYS_INLINE typename std::enable_if<std::is_floating_point<T>::value, T>::type
 mod(T x, T y)
 {
     if (y == 0) return x;
@@ -136,7 +136,7 @@ mod(T x, T y)
 
 
 template<typename T>
-inline
+A_ALWAYS_INLINE
 typename std::enable_if<std::is_arithmetic<T>::value, T>::type
 fix(T x)
 {
@@ -146,12 +146,12 @@ fix(T x)
 
 /// cot acot
 
-inline double cot(double a)
+A_ALWAYS_INLINE double cot(double a)
 {
     return cos(a) / sin(a);
 };
 
-inline double acot(double a)
+A_ALWAYS_INLINE double acot(double a)
 {
     return atan(1 / a);
 }
@@ -159,7 +159,7 @@ inline double acot(double a)
 /// dot
 
 template<typename Container1, typename Container2>
-inline double dot(const Container1& vec1, const Container2& vec2)
+A_ALWAYS_INLINE double dot(const Container1& vec1, const Container2& vec2)
 {
     assert (size(vec1) == size(vec2));
     double retval = 0;
@@ -173,7 +173,7 @@ inline double dot(const Container1& vec1, const Container2& vec2)
 
 
 template<size_t N1, size_t N2>
-inline double dot(const double(&vec1)[N1], const double(&vec2)[N2])
+A_ALWAYS_INLINE double dot(const double(&vec1)[N1], const double(&vec2)[N2])
 {
     static_assert(N1 == N2, "dot product requires two vectors of the same size");
     double retval = 0;
@@ -185,7 +185,7 @@ inline double dot(const double(&vec1)[N1], const double(&vec2)[N2])
 }
 
 
-inline double dot(const double* vec1, const double* vec2, size_t N)
+A_ALWAYS_INLINE double dot(const double* vec1, const double* vec2, size_t N)
 {
     double retval = 0;
     for (size_t i = 0; i < N; i++)
@@ -195,7 +195,7 @@ inline double dot(const double* vec1, const double* vec2, size_t N)
     return retval;
 }
 
-inline double dot3(const double* vec1, const double* vec2)
+A_ALWAYS_INLINE double dot3(const double* vec1, const double* vec2)
 {
     return dot(vec1, vec2, 3);
 }
@@ -204,7 +204,7 @@ inline double dot3(const double* vec1, const double* vec2)
 /// cross
 
 template<typename Vector3D1, typename Vector3D2>
-inline auto cross(const Vector3D1& vec1, const Vector3D2& vec2)
+A_ALWAYS_INLINE auto cross(const Vector3D1& vec1, const Vector3D2& vec2)
     -> typename std::enable_if<!std::is_pointer<Vector3D1>::value && !std::is_pointer<Vector3D2>::value, Vector3D1>::type
 {
     assert (size(vec1) >= 3 && size(vec2) >= 3);
@@ -216,7 +216,7 @@ inline auto cross(const Vector3D1& vec1, const Vector3D2& vec2)
     };
 }
 
-inline void cross(double* res, const double* vec1, const double* vec2)
+A_ALWAYS_INLINE void cross(double* res, const double* vec1, const double* vec2)
 {
     res[0] = vec1[1] * vec2[2] - vec1[2] * vec2[1];
     res[1] = vec1[2] * vec2[0] - vec1[0] * vec2[2];
@@ -227,7 +227,7 @@ inline void cross(double* res, const double* vec1, const double* vec2)
 
 
 template<size_t N1, size_t N2>
-inline std::array<double, 3> cross(const double (&vec1)[N1], const double (&vec2)[N2])
+A_ALWAYS_INLINE std::array<double, 3> cross(const double (&vec1)[N1], const double (&vec2)[N2])
 {
     static_assert(N1 >= 3, "cross product requires vectors of at least size 3");
     static_assert(N2 >= 3, "cross product requires vectors of at least size 3");
@@ -240,7 +240,7 @@ inline std::array<double, 3> cross(const double (&vec1)[N1], const double (&vec2
 }
 
 
-inline std::array<double, 3> cross3(const double* vec1, const double* vec2)
+A_ALWAYS_INLINE std::array<double, 3> cross3(const double* vec1, const double* vec2)
 {
     return std::array<double, 3>{
         vec1[1] * vec2[2] - vec1[2] * vec2[1],
@@ -251,7 +251,7 @@ inline std::array<double, 3> cross3(const double* vec1, const double* vec2)
 
 /// squaredNorm
 
-inline double squaredNorm(const double* vec, size_t N)
+A_ALWAYS_INLINE double squaredNorm(const double* vec, size_t N)
 {
     double sumsq = 0;
     for (size_t i = 0; i < N; i++)
@@ -263,7 +263,7 @@ inline double squaredNorm(const double* vec, size_t N)
 
 
 template<typename Vector>
-inline auto squaredNorm(const Vector& vec)
+A_ALWAYS_INLINE auto squaredNorm(const Vector& vec)
     -> typename std::enable_if<!std::is_pointer<Vector>::value, double>::type
 {
     double sumsq = 0.0;
@@ -274,7 +274,7 @@ inline auto squaredNorm(const Vector& vec)
 }
 
 template <size_t N>
-inline double squaredNorm(const double (&vec)[N])
+A_ALWAYS_INLINE double squaredNorm(const double (&vec)[N])
 {
     double sumsq = 0;
     for (size_t i = 0; i < N; i++)
@@ -287,14 +287,14 @@ inline double squaredNorm(const double (&vec)[N])
 
 /// norm
 
-inline double norm(const double* vec, size_t N)
+A_ALWAYS_INLINE double norm(const double* vec, size_t N)
 {
     return sqrt(squaredNorm(vec, N));
 }
 
 
 template<typename Vector>
-inline auto norm(const Vector& vec)
+A_ALWAYS_INLINE auto norm(const Vector& vec)
     -> typename std::enable_if<!std::is_pointer<Vector>::value, double>::type
 {
     return sqrt(squaredNorm(vec));
@@ -303,7 +303,7 @@ inline auto norm(const Vector& vec)
 
 
 template <size_t N>
-inline double norm(const double (&vec)[N])
+A_ALWAYS_INLINE double norm(const double (&vec)[N])
 {
     return sqrt(squaredNorm(vec));
 }
@@ -312,7 +312,7 @@ inline double norm(const double (&vec)[N])
 /// normalize
 
 
-inline double normalize(double* vec, size_t N)
+A_ALWAYS_INLINE double normalize(double* vec, size_t N)
 {
     double mag = norm(vec, N);
     if (A_LIKELY(mag != 0)){
@@ -326,7 +326,7 @@ inline double normalize(double* vec, size_t N)
 
 
 template<typename Vector>
-inline auto normalize(Vector& vec)
+A_ALWAYS_INLINE auto normalize(Vector& vec)
 -> typename std::enable_if<!std::is_pointer<Vector>::value, double>::type
 {
     double mag = norm(vec);
@@ -341,7 +341,7 @@ inline auto normalize(Vector& vec)
 
 
 template <size_t N>
-inline double normalize(double (&vec)[N])
+A_ALWAYS_INLINE double normalize(double (&vec)[N])
 {
     double mag = norm(vec);
     if (A_LIKELY(mag != 0)){
@@ -358,7 +358,7 @@ inline double normalize(double (&vec)[N])
 
 
 template<typename Vector>
-inline auto normalized(const Vector& vec)
+A_ALWAYS_INLINE auto normalized(const Vector& vec)
 -> typename std::enable_if<!std::is_pointer<Vector>::value, Vector>::type
 {
     Vector retval{ vec };
@@ -369,7 +369,7 @@ inline auto normalized(const Vector& vec)
 
 
 template <size_t N>
-inline std::array<double, N> normalized(double (&vec)[N])
+A_ALWAYS_INLINE std::array<double, N> normalized(double (&vec)[N])
 {
     std::array<double, N> retval;
     double mag = norm(vec);
@@ -388,7 +388,7 @@ inline std::array<double, N> normalized(double (&vec)[N])
 }
 
 template <size_t N>
-inline std::array<double, N> normalized(const double* vec)
+A_ALWAYS_INLINE std::array<double, N> normalized(const double* vec)
 {
     std::array<double, N> retval;
     double mag = norm(vec, N);
@@ -458,7 +458,7 @@ struct is_vector_like<::Eigen::Matrix<Scalar, Rows, Cols, Options, MaxRows, MaxC
 
 #define _AST_DEF_OP_SV(OP)                                                   \
 template<typename Scalar, typename Vector>                                   \
-inline auto operator OP(Scalar scalar, const Vector& vec)                    \
+A_ALWAYS_INLINE auto operator OP(Scalar scalar, const Vector& vec)                    \
 -> typename std::enable_if<std::is_arithmetic<Scalar>::value && is_vector_like<Vector>::value, Vector>::type  \
 {                                                                            \
     Vector retval{ vec };                                                    \
@@ -473,7 +473,7 @@ inline auto operator OP(Scalar scalar, const Vector& vec)                    \
 
 #define _AST_DEF_OP_VS(OP)                                                   \
 template<typename Vector, typename Scalar>                                   \
-inline auto operator OP(const Vector& vec, Scalar scalar)                    \
+A_ALWAYS_INLINE auto operator OP(const Vector& vec, Scalar scalar)                    \
 -> typename std::enable_if<std::is_arithmetic<Scalar>::value && is_vector_like<Vector>::value, Vector>::type  \
 {                                                                            \
     Vector retval{ vec };                                                    \
@@ -488,7 +488,7 @@ inline auto operator OP(const Vector& vec, Scalar scalar)                    \
 
 #define _AST_DEF_OP_VV(OP)                                          \
 template<typename Vector1, typename Vector2>                        \
-inline auto operator OP(const Vector1& vec1, const Vector2& vec2)\
+A_ALWAYS_INLINE auto operator OP(const Vector1& vec1, const Vector2& vec2)\
 -> typename std::enable_if<is_vector_like<Vector1>::value && is_vector_like<Vector2>::value, Vector1>::type  \
 {                                                                   \
     assert(size(vec1) == size(vec2));                               \
@@ -529,7 +529,7 @@ _AST_DEF_OP_VS(/)
 #if 0
 /// @fixme: 这个模板无法起作用，受限于c++语言机制，无法为原生数组类型直接定义运算符重载
 template<size_t N1, size_t N2>
-inline std::array<double, N1> operator+(const double (&vec1)[N1], const double (&vec2)[N2])
+A_ALWAYS_INLINE std::array<double, N1> operator+(const double (&vec1)[N1], const double (&vec2)[N2])
 {
     static_assert(N1 == N2, "plus operator requires vectors of the same dimension");
     std::array<double, N1> retval{};
@@ -546,7 +546,7 @@ inline std::array<double, N1> operator+(const double (&vec1)[N1], const double (
 
 
 template<typename _Scalar, size_t I, size_t J, size_t K>
-std::array<std::array<_Scalar, K>, I> mtimes(
+A_ALWAYS_INLINE std::array<std::array<_Scalar, K>, I> mtimes(
     const _Scalar(&left)[I][J],
     const _Scalar(&right)[J][K]
 )
@@ -576,8 +576,10 @@ using namespace math;
 
 
 /// @brief 矩阵乘法
+/// @note 固定尺寸的小矩阵运算处在姿态、坐标变换等热路径上，
+///       用 A_ALWAYS_INLINE 强制内联，避免每次乘法都付出一次函数调用和结果回拷的开销
 template<typename _Scalar, size_t I, size_t J, size_t K>
-MatrixMN<_Scalar, I, K> operator* (
+A_ALWAYS_INLINE MatrixMN<_Scalar, I, K> operator* (
     const MatrixMN<_Scalar, I, J>& left,
     const MatrixMN<_Scalar, J, K>& right
 )
@@ -599,7 +601,7 @@ MatrixMN<_Scalar, I, K> operator* (
 
 /// @brief 矩阵乘向量
 template<typename _Scalar, size_t I, size_t J>
-VectorN<_Scalar, I> operator*(
+A_ALWAYS_INLINE VectorN<_Scalar, I> operator*(
     const MatrixMN<_Scalar, I, J>& left,
     const VectorN<_Scalar, J>& right
 )
@@ -617,7 +619,7 @@ VectorN<_Scalar, I> operator*(
 
 /// @brief 向量乘矩阵
 template<typename _Scalar, size_t I, size_t J>
-VectorN<_Scalar, J> operator*(
+A_ALWAYS_INLINE VectorN<_Scalar, J> operator*(
     const VectorN<_Scalar, I>& left,
     const MatrixMN<_Scalar, I, J>& right
 )

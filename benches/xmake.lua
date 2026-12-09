@@ -44,7 +44,7 @@ set_warnings("more")
 
 -- 每个 bm*.cpp 是一个独立的二进制目标，同时注册到 benchmark 测试组
 if has_package("benchmark") then
-    local bm_files = os.files("**/*.cpp")
+    local bm_files = os.files("**.cpp")
     for _, file in ipairs(bm_files) do
         local basename = path.basename(file)
         target(basename)
