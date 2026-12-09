@@ -19,26 +19,25 @@
 
 需要维护的三件事：
 
-1. **token**：`perf.yml` 用 secret `BENCH_DATA_TOKEN`，它必须能读写 `ast-bench-data`，
-   并且能在本仓库发 PR 评论。`RELEASE_TOKEN` **不行**：它是 fine-grained 且只授权了
-   `ast`，push 数据仓库会报 `Permission to space-ast/ast-bench-data.git denied`
-   （clone 能成功只是因为数据仓库是 public）。
+1. **token**：评论和推基线用的是两个身份，所以 PAT 可以只给数据仓库的写权限。
 
-   fine-grained token 的仓库权限对选中的仓库统一生效，两种做法：
+   - **PR 对比和评论**：用内置 `GITHUB_TOKEN`（`perf.yml` 里声明了
+     `pull-requests: write`），不需要任何 PAT。数据仓库是 public，读历史可以直接
+     clone——这条已经实测过。
+   - **master 更新基线**：用 secret `BENCH_DATA_TOKEN`，只需要 `ast-bench-data` 的
+     Contents 读写，**不需要** `ast` 仓库的任何权限，碰不到 master 的代码。
 
-   - 新建 token，选中 `space-ast/ast` + `space-ast/ast-bench-data`，
-     权限勾 Contents: Read and write、Pull requests: Read and write；或
-   - 给 `RELEASE_TOKEN` 加上 `ast-bench-data` 仓库（Settings → Developer settings
-     → Fine-grained tokens），再把同一个值存成 `BENCH_DATA_TOKEN`。
-
-   设置 secret：
+   建 PAT：Settings → Developer settings → Fine-grained tokens → Generate new token，
+   Repository access 只选 `space-ast/ast-bench-data`，Permissions 勾
+   Contents: Read and write。然后：
 
    ```bash
    gh secret set BENCH_DATA_TOKEN -R space-ast/ast
    ```
 
-   如果只想让 token 能写数据仓库、不需要 PR 评论，可以只选 `ast-bench-data` 并给
-   Contents 读写，同时把 `perf.yml` 里的 `comment-on-alert` 关掉（否则评论会 403）。
+   `RELEASE_TOKEN` 不能直接复用：它是 fine-grained 且只授权了 `ast`，push 数据仓库
+   会报 `Permission to space-ast/ast-bench-data.git denied`（clone 能成功只是因为
+   仓库是 public）。
 
 2. **页面**：`index.html` 只在不存在时才会被 action 生成的默认页替代，所以这份不会被覆盖；
    改了 `benches/dashboard/index.html` 之后要手动同步到数据仓库：

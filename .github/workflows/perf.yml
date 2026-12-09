@@ -34,6 +34,8 @@ on:
 
 permissions:
   contents: read
+  # PR 评论用内置 GITHUB_TOKEN 发，需要这个权限
+  pull-requests: write
 
 # 同一分支连推多次时，取消上一次还没跑完的性能任务
 concurrency:
@@ -52,13 +54,13 @@ jobs:
     timeout-minutes: 90
     env:
       # secrets 上下文不能直接用在 step 的 if 里（会被判成空），先转到 env 再判断。
-      # 没有 token 时跳过基线对比，构建和跑测仍然执行。
+      # 没有 token 时跳过基线更新，构建和跑测仍然执行。
       #
-      # 这个 token 必须能：
-      #   - 读写 ast-bench-data（clone 历史 + push 基线）
-      #   - 在本仓库发 PR 评论（Pull requests 读写）
+      # 这个 PAT 只用来往数据仓库推基线，只需要：
+      #   - 对 ast-bench-data 有 Contents 读写
+      #   - 不需要本仓库的任何权限（PR 评论用内置 GITHUB_TOKEN 发）
       # 注意：RELEASE_TOKEN 是 fine-grained 且只授权了 ast 仓库，push 数据仓库会被
-      # 403（clone 能成功只是因为数据仓库是 public），所以这里用单独的 secret。
+      # 403（clone 能成功只是因为数据仓库是 public）。
       BENCH_DATA_TOKEN: ${{ secrets.BENCH_DATA_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -100,8 +102,8 @@ jobs:
           path: bench-out/
           retention-days: 14
 
-      - name: 对比基线并更新历史
-        if: ${{ env.BENCH_DATA_TOKEN != '' }}
+      - name: PR 对比并评论
+        if: ${{ github.event_name == 'pull_request' }}
         uses: benchmark-action/github-action-benchmark@v1
         with:
           tool: googlecpp
@@ -110,9 +112,10 @@ jobs:
           gh-repository: ${{ env.BENCH_DATA_REPO }}
           gh-pages-branch: ${{ env.BENCH_DATA_BRANCH }}
           benchmark-data-dir-path: dev/bench
-          github-token: ${{ env.BENCH_DATA_TOKEN }}
-          # 只有 master 上的运行才更新基线；PR 和功能分支只做比较。
-          auto-push: ${{ github.ref == 'refs/heads/master' }}
+          # 用内置 GITHUB_TOKEN：它只在本仓库内有效，发 PR 评论足够了。
+          # 数据仓库是 public，读历史不需要额外权限（已经实测可以 clone）。
+          github-token: ${{ github.token }}
+          auto-push: false
           # 托管 runner 的噪声有 5%~10%，阈值先放宽；观察一段时间再收紧
           alert-threshold: '110%'
           fail-threshold: '130%'
@@ -120,6 +123,27 @@ jobs:
           summary-always: true
           max-items-in-chart: 100
 
-      - name: 跳过基线对比
-        if: ${{ env.BENCH_DATA_TOKEN == '' }}
-        run: echo "::warning::未配置 BENCH_DATA_TOKEN，跳过基线对比（本次只验证了构建和跑测）"
+      - name: 更新 master 基线
+        if: ${{ github.event_name != 'pull_request' && env.BENCH_DATA_TOKEN != '' }}
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          tool: googlecpp
+          output-file-path: bench-out/merged.json
+          name: ast
+          gh-repository: ${{ env.BENCH_DATA_REPO }}
+          gh-pages-branch: ${{ env.BENCH_DATA_BRANCH }}
+          benchmark-data-dir-path: dev/bench
+          # 只用来推基线：这个 PAT 只需要数据仓库的 Contents 读写，
+          # 不需要本仓库的任何权限，也就碰不到 master 的代码。
+          github-token: ${{ env.BENCH_DATA_TOKEN }}
+          auto-push: ${{ github.ref == 'refs/heads/master' }}
+          alert-threshold: '110%'
+          fail-threshold: '130%'
+          # 评论走上面的 PR 步骤；这条路径不发评论
+          comment-on-alert: false
+          summary-always: true
+          max-items-in-chart: 100
+
+      - name: 跳过基线更新
+        if: ${{ github.event_name != 'pull_request' && env.BENCH_DATA_TOKEN == '' }}
+        run: echo "::warning::未配置 BENCH_DATA_TOKEN，跳过基线更新（本次只验证了构建和跑测）"
