@@ -72,7 +72,7 @@ public:
     ParamAdapter(MatrixRotation& rotation)
         : rotation_(rotation)
     {}
-    operator Matrix3d&(){return rotation_.matrix();}
+    operator Matrix3d&(){return rotation_.mutableMatrix();}
 private:
     MatrixRotation& rotation_;
 };

@@ -185,7 +185,7 @@ protected:
     template<typename R, typename T>
     friend class ParamAdapter;
 
-    Matrix3d& matrix(){return matrix_;}
+    Matrix3d& mutableMatrix(){return matrix_;}
 protected:
     Matrix3d matrix_{};
 };
