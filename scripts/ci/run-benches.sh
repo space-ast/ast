@@ -26,19 +26,28 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 cd "$root"
 
 out="${1:-bench-out}"
-mkdir -p "$out"
+mkdir -p "$out/logs"
 out="$(cd "$out" && pwd)"
 
 for src in benches/bm*.cpp; do
     name="$(basename "$src" .cpp)"
     echo "==> $name"
+    # 每个程序的输出单独落盘：数据文件里有 JSON 就够了，控制台输出（SPICE 的错误
+    # traceback 尤其啰嗦）留在 artifact 里，避免把 Actions 日志刷到 20MB 以上。
+    log="$out/logs/$name.log"
     # benchmark 的参数要放在目标名之后，xmake 会原样转发给被测程序；
     # 不能写成 `xmake run "$name" -- ...`，那样 -- 会被当成第一个参数传给 benchmark。
-    xmake run "$name" \
+    if ! xmake run "$name" \
         --benchmark_out="$out/$name.json" \
         --benchmark_out_format=json \
         --benchmark_time_unit=ns \
         --benchmark_min_time=0.3s \
         --benchmark_repetitions=3 \
-        --benchmark_report_aggregates_only=true
+        --benchmark_report_aggregates_only=true > "$log" 2>&1; then
+        echo "!!! $name 运行失败，最后 50 行："
+        tail -n 50 "$log"
+        exit 1
+    fi
+    # 压缩后单个日志只有几百 KB，artifact 不会因为 SPICE 的报错而变大
+    gzip -f "$log"
 done
