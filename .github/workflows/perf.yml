@@ -116,10 +116,11 @@ jobs:
           # 数据仓库是 public，读历史不需要额外权限（已经实测可以 clone）。
           github-token: ${{ github.token }}
           auto-push: false
-          # 托管 runner 的噪声有 5%~10%，阈值先放宽；观察一段时间再收紧
-          alert-threshold: '110%'
-          fail-threshold: '130%'
-          comment-on-alert: true
+          # 托管 runner 跨实例有 ~10% 的系统性差异（实测同代码中位 1.098、最大 1.358），阈值先放宽
+          alert-threshold: '125%'
+          fail-threshold: '150%'
+          fail-on-alert: true
+          comment-always: true
           summary-always: true
           max-items-in-chart: 100
 
@@ -137,9 +138,10 @@ jobs:
           # 不需要本仓库的任何权限，也就碰不到 master 的代码。
           github-token: ${{ env.BENCH_DATA_TOKEN }}
           auto-push: ${{ github.ref == 'refs/heads/master' }}
-          alert-threshold: '110%'
-          fail-threshold: '130%'
+          alert-threshold: '125%'
+          fail-threshold: '150%'
           # 评论走上面的 PR 步骤；这条路径不发评论
+          fail-on-alert: true
           comment-on-alert: false
           summary-always: true
           max-items-in-chart: 100
