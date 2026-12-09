@@ -9,7 +9,8 @@
 # 相对路径会落到那里去。
 #
 # 参数含义：
-#   --benchmark_min_time=0.3    每次重复至少跑 0.3 秒，样本太少的用例结果不稳
+#   --benchmark_min_time=0.3s   每次重复至少跑 0.3 秒，样本太少的用例结果不稳。
+#                               benchmark 1.9 起必须带单位后缀，写 0.3 会一直告警
 #   --benchmark_repetitions=3   同一用例重复 3 次，后面只取中位数
 #   --benchmark_report_aggregates_only=true
 #                               只输出 _median/_mean/_stddev/_cv，避免同一用例在
@@ -37,7 +38,7 @@ for src in benches/bm*.cpp; do
         --benchmark_out="$out/$name.json" \
         --benchmark_out_format=json \
         --benchmark_time_unit=ns \
-        --benchmark_min_time=0.3 \
+        --benchmark_min_time=0.3s \
         --benchmark_repetitions=3 \
         --benchmark_report_aggregates_only=true
 done
