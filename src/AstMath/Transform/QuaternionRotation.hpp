@@ -75,10 +75,8 @@ public:
 
     /// @brief 获取旋转矩阵
     /// @return 旋转矩阵
-    /// @note 返回 `const` 值，`rot.matrix() = mat;` 这类写临时量的语句会编译失败；
-    ///       需要写回请使用 setMatrix()。
-    const Matrix3d getMatrix() const;
-    const Matrix3d matrix() const;
+    Matrix3d getMatrix() const;
+    Matrix3d matrix() const;
 
     /// @brief 设置旋转矩阵
     /// @param mat 旋转矩阵
@@ -86,7 +84,7 @@ public:
 
     /// @brief 获取四元数
     /// @return 四元数
-    const Quaternion getQuaternion() const;
+    Quaternion getQuaternion() const;
 
     /// @brief 设置四元数
     /// @param quat 四元数
@@ -206,14 +204,14 @@ A_ALWAYS_INLINE QuaternionRotation::QuaternionRotation(const AngleAxis &aa)
     aAngleAxisToQuat(aa, quat_);
 }
 
-A_ALWAYS_INLINE const Matrix3d QuaternionRotation::getMatrix() const
+A_ALWAYS_INLINE Matrix3d QuaternionRotation::getMatrix() const
 {
     Matrix3d mtx;
     aQuatToMatrix(quat_, mtx);
     return mtx;
 }
 
-A_ALWAYS_INLINE const Matrix3d QuaternionRotation::matrix() const
+A_ALWAYS_INLINE Matrix3d QuaternionRotation::matrix() const
 {
     return getMatrix();
 }
@@ -223,7 +221,7 @@ A_ALWAYS_INLINE void QuaternionRotation::setMatrix(const Matrix3d &mat)
     aMatrixToQuat(mat, quat_);
 }
 
-A_ALWAYS_INLINE const Quaternion QuaternionRotation::getQuaternion() const
+A_ALWAYS_INLINE Quaternion QuaternionRotation::getQuaternion() const
 {
     return quat_;
 }
