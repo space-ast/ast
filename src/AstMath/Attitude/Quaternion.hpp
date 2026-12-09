@@ -24,7 +24,10 @@
 #include "AstMath/MathOperator.hpp"
 #include "AstMath/Matrix.hpp"
 #include "AstMath/AttitudeConvertProto.hpp"
+#include "AstMath/Vectorize.hpp"	// for AVX2 and FMA
 #include <string>
+#include <cstddef>      			// for offsetof
+
 
 AST_NAMESPACE_BEGIN
 
@@ -197,14 +200,53 @@ public:
 /// @return 四元数乘积
 /// @note 四元数乘法处在姿态计算的热路径上，用 A_ALWAYS_INLINE 强制内联，
 ///       避免每次乘积都付出一次函数调用和结果回拷的开销
+/// @note 启用 AVX2 + FMA 时按 4 通道批量计算，否则回退标量实现
 A_ALWAYS_INLINE Quaternion aQuatProduct(const Quaternion& q1, const Quaternion& q2)
 {
+#if defined(AST_VECTORIZE_AVX2) && defined(AST_VECTORIZE_FMA)
+	// 下面按 4 通道整块读写四元数，要求它按 w,x,y,z 连续存放
+	static_assert(offsetof(Quaternion, qs_) == 0 &&
+	              offsetof(Quaternion, qx_) == sizeof(double) &&
+	              offsetof(Quaternion, qy_) == 2 * sizeof(double) &&
+	              offsetof(Quaternion, qz_) == 3 * sizeof(double) &&
+	              sizeof(Quaternion) == 4 * sizeof(double),
+	              "aQuatProduct 的 AVX2 实现要求四元数按 w,x,y,z 连续存放");
+
+	// 四元数恰好是 4 个连续的 double，可以整块装进一个 __m256d。
+	// 把 q1 拆成 4 个带符号的重排（"列"），分别乘 q2 的 4 个分量再累加：
+	//   col0 = ( w1,  x1,  y1,  z1)
+	//   col1 = (-x1,  w1,  z1, -y1)
+	//   col2 = (-y1, -z1,  w1,  x1)
+	//   col3 = (-z1,  y1, -x1,  w1)
+	// 结果 r = col0*w2 + col1*x2 + col2*y2 + col3*z2
+	const __m256d a = _mm256_loadu_pd(q1.data());
+	const __m256d b = _mm256_loadu_pd(q2.data());
+
+	// _mm256_permute4x64_pd 的立即数：每 2 位表示目标通道取哪个源通道
+	const __m256d sign1 = _mm256_setr_pd(-0.0,  0.0,  0.0, -0.0);
+	const __m256d sign2 = _mm256_setr_pd(-0.0, -0.0,  0.0,  0.0);
+	const __m256d sign3 = _mm256_setr_pd(-0.0,  0.0, -0.0,  0.0);
+
+	const __m256d col1 = _mm256_xor_pd(_mm256_permute4x64_pd(a, 0xB1), sign1);	// x1 w1 z1 y1
+	const __m256d col2 = _mm256_xor_pd(_mm256_permute4x64_pd(a, 0x4E), sign2);	// y1 z1 w1 x1
+	const __m256d col3 = _mm256_xor_pd(_mm256_permute4x64_pd(a, 0x1B), sign3);	// z1 y1 x1 w1
+
+	__m256d r = _mm256_mul_pd(a, _mm256_permute4x64_pd(b, 0x00));		// col0 * w2
+	r = _mm256_fmadd_pd(col1, _mm256_permute4x64_pd(b, 0x55), r);		// + col1 * x2
+	r = _mm256_fmadd_pd(col2, _mm256_permute4x64_pd(b, 0xAA), r);		// + col2 * y2
+	r = _mm256_fmadd_pd(col3, _mm256_permute4x64_pd(b, 0xFF), r);		// + col3 * z2
+
+	Quaternion retval;
+	_mm256_storeu_pd(retval.data(), r);
+	return retval;
+#else
 	return {
 		q1.qs() * q2.qs() - q1.qx() * q2.qx() - q1.qy() * q2.qy() - q1.qz() * q2.qz(),
 		q1.qs() * q2.qx() + q1.qx() * q2.qs() + q1.qy() * q2.qz() - q1.qz() * q2.qy(),
 		q1.qs() * q2.qy() - q1.qx() * q2.qz() + q1.qy() * q2.qs() + q1.qz() * q2.qx(),
 		q1.qs() * q2.qz() + q1.qx() * q2.qy() - q1.qy() * q2.qx() + q1.qz() * q2.qs(),
 	};
+#endif
 }
 
 

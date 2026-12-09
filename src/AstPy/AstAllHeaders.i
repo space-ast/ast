@@ -99,6 +99,7 @@
 %include "../AstMath/ODE/OrdinaryDifferentialEquation.hpp"
 %include "../AstMath/Optim/Bounds.hpp"
 %include "../AstMath/Util/Bracket.hpp"
+%include "../AstMath/Util/Vectorize.hpp"
 %include "../AstScript/Basic/ExprVisitor.hpp"
 %include "../AstScript/Debugger/Breakpoint.hpp"
 %include "../AstScript/Debugger/Debugger.hpp"

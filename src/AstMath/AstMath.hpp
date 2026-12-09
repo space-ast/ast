@@ -65,5 +65,6 @@
 #include "AstMath/Util.hpp"
 #include "AstMath/Vector.hpp"
 #include "AstMath/VectorFunc.hpp"
+#include "AstMath/Vectorize.hpp"
 #include "AstMath/Zeros.hpp"
 #include "AstMath/zeros.h"

@@ -20,7 +20,7 @@
 #pragma once
  
 #include "AstGlobal.h"
-#include <cmath>       // for sqrt
+#include <cmath>        // for sqrt
 #include <assert.h>     // for assert
 #include <type_traits>  // for std::is_pointer
 #include <array>        // for std::array

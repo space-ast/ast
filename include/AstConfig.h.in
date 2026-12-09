@@ -36,6 +36,7 @@
 // #define AST_USE_STD_STRING_VIEW               ///< [影响ABI]是否使用 std::string_view ，否则使用内置的string_view
 // #define AST_USE_STD_FILESYSTEM                ///< 是否使用 std::filesystem，如果存在的话，否则使用内置的filesystem
 // #define AST_USE_STD_FILESYSTEM_EXPERIMENTAL   ///< 是否选择使用 std::experimental::filesystem 的c++实验特性，如果可用的话
-// #define AST_USE_QUATERNION_ROTATION           ///< [影响ABI] Rotation 是否以四元数为内部实现，否则使用旋转矩阵
+// #define AST_USE_QUATERNION_ROTATION           ///< [影响ABI] Rotation 是否以四元数为内部实现，否则使用旋转矩阵作为内部实现
+// #define AST_USE_VECTORIZE                     ///< 是否启用向量化指令，例如 SSE2、AVX、AVX2 等（需同时用 /arch:AVX2 或 -mavx2 -mfma 编译），否则用标量实现
 
 // #define AST_USE_CRT_SAFE                      ///< [已废弃]是否使用CRT安全函数，例如_wfopen_s、_wfreopen_s等（已废弃，这些函数无法共享文件，即同时打开相同文件，在一些情况下有问题）

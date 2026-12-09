@@ -34,6 +34,10 @@ option("build_plugins")
     set_default(true)
 option_end()
 
+-- 工程配置选项：是否启用向量化指令
+option("vectorize")
+    set_default(false)
+option_end()
 
 -- 工程配置选项：是否检查警告（将警告作为编译错误处理）
 option("check_warnings")
@@ -97,6 +101,11 @@ add_rules("ast.target_package_defines")                     -- 按目标的 add_
 -- 设置警告等级，并且将警告作为编译错误处理
 if has_config("check_warnings") then
     set_warnings("more", "error")
+end
+
+-- 添加向量化扩展指令集支持
+if has_config("vectorize") then
+    add_vectorexts("avx", "avx2", "fma")
 end
 
 -- 设置编译策略
