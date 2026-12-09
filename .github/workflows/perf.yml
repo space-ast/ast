@@ -53,9 +53,13 @@ jobs:
     env:
       # secrets 上下文不能直接用在 step 的 if 里（会被判成空），先转到 env 再判断。
       # 没有 token 时跳过基线对比，构建和跑测仍然执行。
-      # 复用 release 用的 PAT：它必须能读写 ast-bench-data，并能在本仓库发 PR 评论；
-      # 以后换成独立 token 只改这一行。
-      BENCH_DATA_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+      #
+      # 这个 token 必须能：
+      #   - 读写 ast-bench-data（clone 历史 + push 基线）
+      #   - 在本仓库发 PR 评论（Pull requests 读写）
+      # 注意：RELEASE_TOKEN 是 fine-grained 且只授权了 ast 仓库，push 数据仓库会被
+      # 403（clone 能成功只是因为数据仓库是 public），所以这里用单独的 secret。
+      BENCH_DATA_TOKEN: ${{ secrets.BENCH_DATA_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
