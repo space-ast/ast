@@ -1,10 +1,11 @@
 ///
 /// @file      Vectorize.hpp
-/// @brief     向量化指令集探测
-/// @details   提供两套宏：
-///            - A_VECTORIZE_*：只反映编译器实际启用的指令集，与工程配置无关；
-///            - AST_VECTORIZE_*：在 AST_ENABLE_VECTORIZE 打开时，把 A_VECTORIZE_* 映射出来。
-///            需要使用向量化代码的模块应自行 include 本头文件。
+/// @brief     向量化指令集
+/// @details   提供以下宏定义：
+///            - A_VECTORIZE_*：  反映编译器实际启用的指令集，与工程配置无关；
+///            - AST_VECTORIZE_*：在启用 AST_USE_VECTORIZE 时定义，映射到 A_VECTORIZE_*
+///            需要使用向量化指令集的模块应自行 include 本头文件，
+///            本头文件会自动包含所启用的向量化指令集对应的内部函数声明
 /// @author    axel
 /// @date      2026-12-09
 /// @copyright 版权所有 (C) 2026-present, SpaceAST项目.
@@ -81,12 +82,15 @@ AST_NAMESPACE_BEGIN
 #   undef AST_VECTORIZE_FMA
 #endif
 
-#if defined(AST_VECTORIZE_AVX)
-#   include <immintrin.h>
-#endif
-
 /// @}
 
 /*! @} */
 
 AST_NAMESPACE_END
+
+/// 根据 AST_VECTORIZE_* 宏定义，自动包含对应的头文件
+
+#if defined(AST_VECTORIZE_AVX)
+#   include <immintrin.h>
+#endif
+
