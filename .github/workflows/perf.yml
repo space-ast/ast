@@ -52,8 +52,10 @@ jobs:
     timeout-minutes: 90
     env:
       # secrets 上下文不能直接用在 step 的 if 里（会被判成空），先转到 env 再判断。
-      # 没有配置 token 时跳过基线对比，构建和跑测仍然执行。
-      BENCH_DATA_TOKEN: ${{ secrets.BENCH_DATA_TOKEN }}
+      # 没有 token 时跳过基线对比，构建和跑测仍然执行。
+      # 复用 release 用的 PAT：它必须能读写 ast-bench-data，并能在本仓库发 PR 评论；
+      # 以后换成独立 token 只改这一行。
+      BENCH_DATA_TOKEN: ${{ secrets.RELEASE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
