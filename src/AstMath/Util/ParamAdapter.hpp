@@ -91,6 +91,41 @@ private:
 };
 
 
+template<>
+class ParamAdapter<Matrix3d, QuaternionRotation>
+{
+public:
+    ParamAdapter(QuaternionRotation& rotation)
+        : rotation_(rotation)
+    {}
+    ~ParamAdapter()
+    {
+        rotation_.setMatrix(matrix_);
+    }
+    operator Matrix3d&(){return matrix_;}
+private:
+    Matrix3d matrix_{};
+    QuaternionRotation& rotation_;
+};
+
+
+template<>
+class ParamAdapter<QuaternionRotation, Matrix3d>
+{
+public:
+    ParamAdapter(Matrix3d& matrix)
+        : matrix_(matrix)
+    {}
+    ~ParamAdapter()
+    {
+        matrix_ = rotation_.matrix();
+    }
+    operator QuaternionRotation&(){return rotation_;}
+private:
+    QuaternionRotation rotation_{};
+    Matrix3d& matrix_;
+};
+
 
 // -------------------------
 // --- 参数输入输出适配器

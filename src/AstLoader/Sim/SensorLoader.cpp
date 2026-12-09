@@ -250,7 +250,7 @@ errc_t _aLoadSensorPointing(BKVParser& parser, Sensor& sensor)
             if(aEqualsIgnoreCase(item.value(), "Fixed"))
             {
                 SharedPtr<AxesFixed> axesFixed = new AxesFixed();
-                Quaternion quat;
+                Quaternion quat{};
                 BKVItemView fixedItem;
                 BKVParser::EToken fixedToken;
                 do{

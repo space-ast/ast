@@ -25,6 +25,7 @@
 #include "AstMath/MathOperator.hpp"
 #include "AstMath/MathUtil.hpp"
 #include "AstMath/Matrix.hpp"
+#include "AstMath/MatrixRotation.hpp"
 #include "AstMath/NLE.hpp"
 #include "AstMath/ODE.hpp"
 #include "AstMath/ODEEventDetector.hpp"

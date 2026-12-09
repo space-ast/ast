@@ -177,7 +177,7 @@ public:
     Vector3d transformVectorInv(const Vector3d& vector) const;
 
 protected:
-    Quaternion quat_{1, 0, 0, 0};
+    Quaternion quat_{};
 };
 
 
