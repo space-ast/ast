@@ -1,0 +1,111 @@
+name: 性能基准
+
+# 用 benches/ 里的 Google Benchmark 结果与 master 的基线对比，检测性能回退。
+#
+# 历史数据存在独立仓库（BENCH_DATA_REPO）的 main 分支，而不是本仓库的 gh-pages：
+# deploy-docs.yml 里的 github-pages-deploy-action 默认 clean，每次部署文档都会
+# 整个覆盖 gh-pages，benchmark 历史存那里会被清掉。
+#
+# 首次接入需要：
+#   1. 建数据仓库（名字对应下面的 BENCH_DATA_REPO，默认 ast-bench-data），
+#      确保有 main 分支和至少一个提交
+#   2. 建 PAT：对数据仓库有 contents 读写，对本仓库有 pull request 读写（发评论），
+#      存成本仓库的 secret BENCH_DATA_TOKEN
+#   3. 把 benches/dashboard/index.html 复制到数据仓库的 dev/bench/ 下
+#      详见 benches/dashboard/README.md
+#
+# fork 来的 PR 拿不到 secret，跳过性能任务；同仓库分支的 PR 正常跑。
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'benches/**'
+      - 'xmake.lua'
+      - 'rules.lua'
+      - 'scripts/ci/run-benches.sh'
+      - 'scripts/ci/merge-bench-json.py'
+      - '.github/workflows/perf.yml'
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同一分支连推多次时，取消上一次还没跑完的性能任务
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BENCH_DATA_REPO: github.com/space-ast/ast-bench-data
+  BENCH_DATA_BRANCH: main
+
+jobs:
+  bench:
+    # fork 的 PR 里没有 secret，跑了也会在对比那一步失败
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: ./.github/actions/setup-xmake
+        with:
+          os: 'ubuntu-22.04'
+          plat: 'linux'
+          arch: 'x86_64'
+          mode: 'release'
+
+      - name: 配置项目
+        # 依赖包要从网络拉源码编译，卡住时必须尽快失败
+        timeout-minutes: 60
+        run: |
+          xmake f -cy --build_benches=y -m release
+          xmake show
+
+      - name: 编译性能测试
+        # 只编 benches 组和它们的依赖，不碰 tests/examples/projects
+        run: xmake -y -g benches
+
+      - name: 准备数据
+        run: xmake cpdata
+
+      - name: 运行基准
+        timeout-minutes: 40
+        run: bash scripts/ci/run-benches.sh bench-out
+
+      - name: 合并结果
+        run: python3 scripts/ci/merge-bench-json.py bench-out
+
+      - name: 上传原始结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-raw-${{ github.sha }}
+          path: bench-out/
+          retention-days: 14
+
+      - name: 对比基线并更新历史
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          tool: googlecpp
+          output-file-path: bench-out/merged.json
+          name: ast
+          gh-repository: ${{ env.BENCH_DATA_REPO }}
+          gh-pages-branch: ${{ env.BENCH_DATA_BRANCH }}
+          benchmark-data-dir-path: dev/bench
+          github-token: ${{ secrets.BENCH_DATA_TOKEN }}
+          # PR 只做比较；push 和 master 上的手动触发才更新基线。
+          # 在功能分支上手动触发会污染基线，所以这里显式限定 master。
+          auto-push: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') }}
+          # 托管 runner 的噪声有 5%~10%，阈值先放宽；观察一段时间再收紧
+          alert-threshold: '110%'
+          fail-threshold: '130%'
+          comment-on-alert: true
+          summary-always: true
+          max-items-in-chart: 100

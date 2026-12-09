@@ -1,0 +1,74 @@
+# 性能基准图表页
+
+`index.html` 是 github-action-benchmark 的默认图表页，只改了一处：Chart.js 从
+`cdn.jsdelivr.net` 换成 `cdn.staticfile.net`（jsdelivr 在国内多数网络下打不开）。
+
+这个页面和数据一起放在**独立的数据仓库**里，由 `.github/workflows/perf.yml` 使用：
+
+- 数据仓库：默认 `space-ast/ast-bench-data`，对应 `perf.yml` 里的 `BENCH_DATA_REPO`
+- 分支：`main`（`BENCH_DATA_BRANCH`）
+- 数据目录：`dev/bench/`，里面是 action 生成的 `data.js` 和这里的 `index.html`
+
+单独开仓库是为了不和 `gh-pages` 打架：`deploy-docs.yml` 部署文档时会把整个
+`gh-pages` 覆盖掉，benchmark 历史放那里活不过一次文档发布。
+
+## 首次接入
+
+1. 建数据仓库 `space-ast/ast-bench-data`（创建时勾选 README 初始化，保证有 `main`
+   分支和至少一个提交，action 会 `git clone --branch main`）。
+
+2. 建 PAT（fine-grained 或经典 `repo` 都可以），需要：
+
+   - 数据仓库：Contents 读写（clone + push）
+   - 本仓库：Pull requests 读写（在 PR 里发对比评论）
+
+   存成本仓库的 secret `BENCH_DATA_TOKEN`。
+
+3. 把本文件所在目录的 `index.html` 放进数据仓库：
+
+   ```bash
+   git clone git@github.com:space-ast/ast-bench-data.git
+   mkdir -p ast-bench-data/dev/bench
+   cp benches/dashboard/index.html ast-bench-data/dev/bench/
+   cd ast-bench-data
+   git add -A && git commit -m "chore: seed benchmark dashboard" && git push
+   ```
+
+   action 只在 `index.html` 不存在时才生成默认页，所以这份不会被覆盖；
+   如果哪天把它删了，默认页会回来，CDN 又指回 jsdelivr。
+
+4. （可选）数据仓库 Settings → Pages → Deploy from a branch → `main` / `(root)`，
+   图表地址为 `https://space-ast.github.io/ast-bench-data/dev/bench/`。
+
+5. 先让 master 跑一次建立第一条基线：合入本分支后 push master，或在 Actions 页面
+   选 master 手动触发「性能基准」。在第一条基线出现之前，PR 上的性能任务能跑通，
+   但不会产生对比结论。
+
+## 判定规则
+
+- 每个用例比较的是中位数（`--benchmark_repetitions=3` 取 `_median`）。
+- `110%`：比基线慢 10% 以上 → 在 PR 里评论告警。
+- `130%`：慢 30% 以上 → 任务失败。
+- 托管 runner 的噪声有 5%~10%，这两个值先放宽，攒一段时间历史再收紧。
+- 只在 `push: master` 和 master 上的手动触发会更新基线；PR 只比较、不写数据。
+
+## 本地跑一遍
+
+```bash
+# 只在本地产出 merged.json；页面本身要靠数据仓库里的 data.js，本地看不了
+xmake f --build_benches=y -m release
+xmake -y -g benches
+xmake cpdata
+bash scripts/ci/run-benches.sh bench-out
+python3 scripts/ci/merge-bench-json.py bench-out
+```
+
+## 换 CDN
+
+如果 staticfile 也不通，可替换成（都验证过 200）：
+
+- `https://cdn.bootcdn.net/ajax/libs/Chart.js/2.9.2/Chart.min.js`
+- `https://registry.npmmirror.com/chart.js/2.9.2/files/dist/Chart.min.js`
+- `https://fastly.jsdelivr.net/npm/chart.js@2.9.2/dist/Chart.min.js`
+
+改完记得同步到数据仓库（重新执行第 3 步）。
