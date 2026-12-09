@@ -406,7 +406,10 @@
 #define A_DISABLE_COPY(Class) \
     Class(const Class&) = delete; \
     Class& operator=(const Class&) = delete;
-    
+
+/// 禁止对临时量赋值
+#define A_DISABLE_ASSIGN_TO_TEMPORARY(Class) \
+    Class& operator=(const Class&) & = default;
 
 /// 为枚举类型定义位操作符
 /// @note __underlying_type 是事实标准的编译器内建类型萃取，MSVC 2015+、GCC 4.x+、Clang 3.x+ 均支持

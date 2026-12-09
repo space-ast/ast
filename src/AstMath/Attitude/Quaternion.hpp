@@ -47,6 +47,8 @@ Quaternion aQuatProduct(const Quaternion& q1, const Quaternion& q2);
 class Quaternion
 {
 public:
+	AST_DISABLE_ASSIGN_TO_TEMPORARY(Quaternion)
+
 	/// @brief 创建单位四元数
 	static Quaternion Identity(){return Quaternion{1,0,0,0};}
 

@@ -84,6 +84,8 @@ public:
     }
 
 public:
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(TimeInterval)
+
     TimeInterval() 
         : start_{}
         , stop_{} 

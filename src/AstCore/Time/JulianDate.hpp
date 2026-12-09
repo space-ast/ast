@@ -85,6 +85,8 @@ AST_CORE_CAPI void aJDToDateTime(const JulianDate& jd, DateTime& dttm);
 class JulianDate
 {
 public:
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(JulianDate)
+
     /// @brief 根据不精确的天数创建儒略日
     /// @param day 天数 [day] (单个double表示的天数精度不高)
     static JulianDate FromImpreciseDay(double day){

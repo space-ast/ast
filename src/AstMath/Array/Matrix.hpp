@@ -167,6 +167,8 @@ public:
     typedef _Scalar Scalar;
     static Self Zero(){return Self{};}
 
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(MatrixMN)
+
     constexpr size_t size() const{return Row*Col;}
     constexpr size_t row() const{return Row;}
     constexpr size_t col() const{return Col;}
@@ -194,7 +196,9 @@ public:
     typedef _Scalar Scalar;
     static Self Identity(){return Self{1,0,0,0,1,0,0,0,1};}
     static Self Zero(){return Self{0,0,0,0,0,0,0,0,0};}
-    
+
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(MatrixMN)
+
     constexpr size_t size() const{return Row*Col;}
     constexpr size_t row() const{return Row;}
     constexpr size_t col() const{return Col;}

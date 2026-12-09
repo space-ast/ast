@@ -87,6 +87,12 @@
 #   define AST_DECL_EXPORT A_DECL_EXPORT
 #endif
 
+#if defined(A_CLANG)
+#   define AST_DISABLE_ASSIGN_TO_TEMPORARY(Class)
+#else
+#   define AST_DISABLE_ASSIGN_TO_TEMPORARY(Class) A_DISABLE_ASSIGN_TO_TEMPORARY(Class)
+#endif
+
 // 定义调试库后缀
 #if defined(_WIN32)
 #   define _AST_DEBUG_SUFFIX "_d"
