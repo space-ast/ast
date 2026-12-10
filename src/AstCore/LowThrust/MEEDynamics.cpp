@@ -23,6 +23,41 @@
 
 AST_NAMESPACE_BEGIN
 
+
+void mee_dynamics(const double mee[6], double acc_rtn[3], double gm, double mee_dot[6])
+{
+	const double p = mee[0], f = mee[1], g = mee[2], h = mee[3], k = mee[4], L = mee[5]; //, m = x[6];
+
+	double cl = cos(L);
+	double sl = sin(L);
+	double w = 1.0 + f * cl + g * sl;
+	double s2 = 1.0 + h * h + k * k;
+	double aa = sqrt(p / gm);
+	double aaw = aa / w;
+	double s3c4 = h * sl - k * cl;
+
+	double D6 = sqrt(gm * p) * w * w / p / p;
+
+	double M12 = aaw * 2.0 * p;
+	double M21 = aa * sl;
+	double M22 = aaw * ((1.0 + w) * cl + f);
+	double M31 = -aa * cl;
+	double M32 = aaw * ((1.0 + w) * sl + g);
+	double M43 = aaw * s2 * cl / 2.0;
+	double M53 = aaw * s2 * sl / 2.0;
+	double M63 = aaw * s3c4;
+	double M33 = M63 * f;
+	double M23 = -M63 * g;
+
+	mee_dot[0] = M12 * acc_rtn[1];
+	mee_dot[1] = M21 * acc_rtn[0] + M22 * acc_rtn[1] + M23 * acc_rtn[2];
+	mee_dot[2] = M31 * acc_rtn[0] + M32 * acc_rtn[1] + M33 * acc_rtn[2];
+	mee_dot[3] = M43 * acc_rtn[2];
+	mee_dot[4] = M53 * acc_rtn[2];
+	mee_dot[5] = M63 * acc_rtn[2] + D6;
+}
+
+
 void mee_costate_dynamics(const double mee[6], const double costate[6], const double acc_rtn[3], double gm, double mee_dot[6], double costate_dot[6])
 {
 	const double p = mee[0], f = mee[1], g = mee[2], h = mee[3], k = mee[4], L = mee[5]; //, m = x[6];

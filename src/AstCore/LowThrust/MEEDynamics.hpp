@@ -30,6 +30,14 @@ AST_NAMESPACE_BEGIN
 */
 
 
+/// @brief 计算改进春分点轨道根数（MEE）状态导数
+/// @param mee         MEE 状态 [半通径, f, g, h, k, L]
+/// @param acc_rtn     摄动加速度，RTN（径向-横向-法向）分量 [a_r, a_t, a_n]
+/// @param gm          天体引力常数
+/// @param mee_dot     输出：MEE 状态导数 [半通径速率, f_dot, g_dot, h_dot, k_dot, L_dot]
+AST_CORE_CAPI void mee_dynamics(const double mee[6], double acc_rtn[3], double gm, double mee_dot[6]);
+
+
 /// @brief 改进春分点轨道根数（MEE）状态与协态的时间导数
 /// @details 状态方程采用 MEE 的 Gauss 变分形式，摄动加速度为 RTN 系下的分量
 ///          协态方程为 dλ/dt = -(df/dx)^T·λ
