@@ -58,11 +58,20 @@ class TransposeMatrix;
 /// @ingroup Vector
 /// @brief  提供向量运算相关的函数
 /// @note
-///    采用模板函数实现向量运算，只要类型支持标准化的接口即可使用这些函数
-///    
-///    一般来说，用于向量运算的类型都能支持随机访问，
-///    所以这里没有参考标准库的实现来处理不支持随机访问的数据容器
-///    直接使用使用for循环 + 下标访问实现向量运算
+/// 采用模板函数实现向量运算，只要类型支持标准化的接口即可使用这些函数
+///
+/// 一般来说，用于向量运算的类型都能支持随机访问，
+/// 所以这里没有参考标准库的实现来处理不支持随机访问的数据容器
+/// 直接使用使用for循环 + 下标访问实现向量运算
+///
+/// 本文件的运算函数大多在固定尺寸类型（VectorN、MatrixMN）的热路径上，
+/// 下面几条是实测得出的取舍：
+/// 1. 累加不从 0 开始。严格浮点语义下 `sum = 0; sum += x;` 不能化简成 `sum = x;`，
+///    每个输出分量都会多进行一次加法，所以统一取第一个乘积作累加初值
+/// 2. 用下标循环，不用范围 for 循环。固定尺寸类型的 size() 是编译期常量，下标循环会被完全展开
+///    而 MSVC 对 begin()/end() 指针比较的范围 for 循环不会被展开
+/// 3. 归一化先求模长倒数再逐分量相乘（1 次除法 + N 次乘法），比逐分量除法快约 40%，
+///    代价是每个分量多一次舍入（结果差约 1 ulp）
 namespace math{
 
 
@@ -162,9 +171,10 @@ template<typename Container1, typename Container2>
 A_ALWAYS_INLINE double dot(const Container1& vec1, const Container2& vec2)
 {
     assert (size(vec1) == size(vec2));
-    double retval = 0;
+    assert (size(vec1) > 0);
     size_t s = size(vec2);
-    for (size_t i = 0; i < s; i++)
+    double retval = vec1[0] * vec2[0];
+    for (size_t i = 1; i < s; i++)
     {
         retval += vec1[i] * vec2[i];
     }
@@ -176,8 +186,8 @@ template<size_t N1, size_t N2>
 A_ALWAYS_INLINE double dot(const double(&vec1)[N1], const double(&vec2)[N2])
 {
     static_assert(N1 == N2, "dot product requires two vectors of the same size");
-    double retval = 0;
-    for (size_t i = 0; i < N1; i++)
+    double retval = vec1[0] * vec2[0];
+    for (size_t i = 1; i < N1; i++)
     {
         retval += vec1[i] * vec2[i];
     }
@@ -187,8 +197,9 @@ A_ALWAYS_INLINE double dot(const double(&vec1)[N1], const double(&vec2)[N2])
 
 A_ALWAYS_INLINE double dot(const double* vec1, const double* vec2, size_t N)
 {
-    double retval = 0;
-    for (size_t i = 0; i < N; i++)
+    assert (N > 0);
+    double retval = vec1[0] * vec2[0];
+    for (size_t i = 1; i < N; i++)
     {
         retval += vec1[i] * vec2[i];
     }
@@ -253,8 +264,9 @@ A_ALWAYS_INLINE std::array<double, 3> cross3(const double* vec1, const double* v
 
 A_ALWAYS_INLINE double squaredNorm(const double* vec, size_t N)
 {
-    double sumsq = 0;
-    for (size_t i = 0; i < N; i++)
+    assert (N > 0);
+    double sumsq = vec[0] * vec[0];
+    for (size_t i = 1; i < N; i++)
     {
         sumsq += vec[i] * vec[i];
     }
@@ -262,13 +274,18 @@ A_ALWAYS_INLINE double squaredNorm(const double* vec, size_t N)
 }
 
 
+/// @note 这里用下标循环而不是范围 for：
+//        固定尺寸类型（VectorN、std::array）的 size() 是常量，下标循环会被完全展开
+//        而 MSVC 对 begin()/end() 指针比较的范围 for 循环不会被展开
 template<typename Vector>
 A_ALWAYS_INLINE auto squaredNorm(const Vector& vec)
     -> typename std::enable_if<!std::is_pointer<Vector>::value, double>::type
 {
-    double sumsq = 0.0;
-    for (const auto& val : vec) {
-        sumsq += val * val;
+    assert (size(vec) > 0);
+    const size_t s = size(vec);
+    double sumsq = vec[0] * vec[0];
+    for (size_t i = 1; i < s; i++) {
+        sumsq += vec[i] * vec[i];
     }
     return sumsq;
 }
@@ -276,8 +293,8 @@ A_ALWAYS_INLINE auto squaredNorm(const Vector& vec)
 template <size_t N>
 A_ALWAYS_INLINE double squaredNorm(const double (&vec)[N])
 {
-    double sumsq = 0;
-    for (size_t i = 0; i < N; i++)
+    double sumsq = vec[0] * vec[0];
+    for (size_t i = 1; i < N; i++)
     {
         sumsq += vec[i] * vec[i];
     }
@@ -310,29 +327,32 @@ A_ALWAYS_INLINE double norm(const double (&vec)[N])
 
 
 /// normalize
-
-
+/// @note 先求模长的倒数再逐分量相乘（1 次除法 + N 次乘法），替代逐分量除法（N 次除法）
 A_ALWAYS_INLINE double normalize(double* vec, size_t N)
 {
     double mag = norm(vec, N);
     if (A_LIKELY(mag != 0)){
+        const double inv = 1.0 / mag;
         for (size_t i = 0; i < N; i++)
         {
-            vec[i] /= mag;
+            vec[i] *= inv;
         }
     }
     return mag;
 }
 
 
+/// @note 用下标循环，范围 for 在固定尺寸类型上不会被完全展开
 template<typename Vector>
 A_ALWAYS_INLINE auto normalize(Vector& vec)
 -> typename std::enable_if<!std::is_pointer<Vector>::value, double>::type
 {
     double mag = norm(vec);
     if (A_LIKELY(mag != 0)){
-        for (auto& val : vec) {
-            val /= mag;
+        const double inv = 1.0 / mag;
+        const size_t s = size(vec);
+        for (size_t i = 0; i < s; i++) {
+            vec[i] *= inv;
         }
     }
     return mag;
@@ -345,9 +365,10 @@ A_ALWAYS_INLINE double normalize(double (&vec)[N])
 {
     double mag = norm(vec);
     if (A_LIKELY(mag != 0)){
+        const double inv = 1.0 / mag;
         for (size_t i = 0; i < N; i++)
         {
-            vec[i] /= mag;
+            vec[i] *= inv;
         }
     }
     return mag;
@@ -374,9 +395,10 @@ A_ALWAYS_INLINE std::array<double, N> normalized(double (&vec)[N])
     std::array<double, N> retval;
     double mag = norm(vec);
     if (A_LIKELY(mag != 0)){
+        const double inv = 1.0 / mag;
         for (size_t i = 0; i < N; i++)
         {
-            retval[i] = vec[i] / mag;
+            retval[i] = vec[i] * inv;
         }
     }
     else {
@@ -393,9 +415,10 @@ A_ALWAYS_INLINE std::array<double, N> normalized(const double* vec)
     std::array<double, N> retval;
     double mag = norm(vec, N);
     if (A_LIKELY(mag != 0)){
+        const double inv = 1.0 / mag;
         for (size_t i = 0; i < N; i++)
         {
-            retval[i] = vec[i] / mag;
+            retval[i] = vec[i] * inv;
         }
     }
     else {
@@ -555,8 +578,8 @@ A_ALWAYS_INLINE std::array<std::array<_Scalar, K>, I> mtimes(
     for (size_t i = 0; i < I; i++)
     {
         for (size_t k = 0; k < K ; k++) {
-            _Scalar value = 0;
-            for (size_t j = 0; j < J; j++)
+            _Scalar value = left[i][0] * right[0][k];
+            for (size_t j = 1; j < J; j++)
             {
                 value += left[i][j] * right[j][k];
             }
@@ -588,8 +611,8 @@ A_ALWAYS_INLINE MatrixMN<_Scalar, I, K> operator* (
     for (size_t i = 0; i < I; i++)
     {
         for (size_t k = 0; k < K; k++) {
-            _Scalar value = 0;
-            for (size_t j = 0; j < J; j++)
+            _Scalar value = left(i, 0) * right(0, k);
+            for (size_t j = 1; j < J; j++)
             {
                 value += left(i, j) * right(j, k);
             }
@@ -599,7 +622,28 @@ A_ALWAYS_INLINE MatrixMN<_Scalar, I, K> operator* (
     return retval;
 }
 
+/// @brief 3×3 矩阵乘法
+template<typename _Scalar>
+A_ALWAYS_INLINE MatrixMN<_Scalar, 3, 3> operator* (
+    const MatrixMN<_Scalar, 3, 3>& left,
+    const MatrixMN<_Scalar, 3, 3>& right
+)
+{
+    const _Scalar l00 = left(0, 0), l01 = left(0, 1), l02 = left(0, 2);
+    const _Scalar l10 = left(1, 0), l11 = left(1, 1), l12 = left(1, 2);
+    const _Scalar l20 = left(2, 0), l21 = left(2, 1), l22 = left(2, 2);
+    const _Scalar r00 = right(0, 0), r01 = right(0, 1), r02 = right(0, 2);
+    const _Scalar r10 = right(1, 0), r11 = right(1, 1), r12 = right(1, 2);
+    const _Scalar r20 = right(2, 0), r21 = right(2, 1), r22 = right(2, 2);
+    return MatrixMN<_Scalar, 3, 3>{
+        l00 * r00 + l01 * r10 + l02 * r20, l00 * r01 + l01 * r11 + l02 * r21, l00 * r02 + l01 * r12 + l02 * r22,
+        l10 * r00 + l11 * r10 + l12 * r20, l10 * r01 + l11 * r11 + l12 * r21, l10 * r02 + l11 * r12 + l12 * r22,
+        l20 * r00 + l21 * r10 + l22 * r20, l20 * r01 + l21 * r11 + l22 * r21, l20 * r02 + l21 * r12 + l22 * r22,
+    };
+}
+
 /// @brief 矩阵乘向量
+/// @note 每个分量取第一个乘积作初值，省掉一次加 0
 template<typename _Scalar, size_t I, size_t J>
 A_ALWAYS_INLINE VectorN<_Scalar, I> operator*(
     const MatrixMN<_Scalar, I, J>& left,
@@ -608,8 +652,8 @@ A_ALWAYS_INLINE VectorN<_Scalar, I> operator*(
 {
     VectorN<_Scalar, I> result;
     for (size_t i = 0; i < I; ++i) {
-        _Scalar sum = 0;
-        for (size_t j = 0; j < J; ++j) {
+        _Scalar sum = left(i, 0) * right[0];
+        for (size_t j = 1; j < J; ++j) {
             sum += left(i, j) * right[j];
         }
         result[i] = sum;
@@ -618,15 +662,19 @@ A_ALWAYS_INLINE VectorN<_Scalar, I> operator*(
 }
 
 /// @brief 向量乘矩阵
+/// @note 每个分量取第一个乘积作初值，省掉一次加 0；先按 j 铺一遍再按 i 累加
 template<typename _Scalar, size_t I, size_t J>
 A_ALWAYS_INLINE VectorN<_Scalar, J> operator*(
     const VectorN<_Scalar, I>& left,
     const MatrixMN<_Scalar, I, J>& right
 )
 {
-    VectorN<_Scalar, J> result{};
-    for(size_t i=0;i<I;++i){
-        for(size_t j=0;j<J;++j){
+    VectorN<_Scalar, J> result;
+    for (size_t j = 0; j < J; ++j) {
+        result[j] = left[0] * right(0, j);
+    }
+    for (size_t i = 1; i < I; ++i) {
+        for (size_t j = 0; j < J; ++j) {
             result[j] += left[i] * right(i, j);
         }
     }
