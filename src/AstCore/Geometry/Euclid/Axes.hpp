@@ -31,7 +31,6 @@ AST_NAMESPACE_BEGIN
     @{
 */
 
-class Rotation;
 class KinematicRotation;
 class AccelerationRotation;
 class Axes;

@@ -34,7 +34,6 @@ option("build_plugins")
     set_default(true)
 option_end()
 
-
 -- 工程配置选项：是否检查警告（将警告作为编译错误处理）
 option("check_warnings")
     set_default(true)
@@ -54,6 +53,18 @@ option_end()
 option("packages")
     set_default("all")
     set_values("all", "none")
+option_end()
+
+-- 工程配置选项：是否启用向量化指令
+option("vectorize")
+    set_default(false)
+    set_configvar("AST_USE_VECTORIZE", true)
+option_end()
+
+-- 工程配置选项：是否使用命名空间
+option("namespace")
+    set_default(true)
+    set_configvar("AST_ENABLE_NAMESPACE", true)
 option_end()
 
 
@@ -97,6 +108,11 @@ add_rules("ast.target_package_defines")                     -- 按目标的 add_
 -- 设置警告等级，并且将警告作为编译错误处理
 if has_config("check_warnings") then
     set_warnings("more", "error")
+end
+
+-- 添加向量化扩展指令集支持
+if has_config("vectorize") then
+    add_vectorexts("avx", "avx2", "fma")
 end
 
 -- 设置编译策略
@@ -307,6 +323,23 @@ end
 -- 添加插件
 add_plugindirs("scripts/plugins")
 
+-- 用于生成 AstConfig.h 配置头文件
+target("AstConfig")
+    set_kind("phony")
+    -- 下面的全局头文件由 AstConfig 工程在发布时复制到 include 目录下 
+    add_headerfiles("include/ast/*", {prefixdir="ast"})
+    add_headerfiles("include/AstGlobal.h")
+    add_headerfiles("include/AstCompiler.h")
+    add_headerfiles("include/AstConfig.h")
+    -- 添加模板配置文件
+    add_configfiles("include/AstConfig.h.in")
+    -- 设置模板配置文件的输出目录
+    set_configdir("include")
+    -- 关联工程配置选项
+    add_options("vectorize", "namespace")
+target_end()
+
+-- 导入源代码目录
 includes("src")
 
 -- 导入插件工程配置

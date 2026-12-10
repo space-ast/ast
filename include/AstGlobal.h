@@ -87,6 +87,12 @@
 #   define AST_DECL_EXPORT A_DECL_EXPORT
 #endif
 
+#if defined(A_CLANG)
+#   define AST_DISABLE_ASSIGN_TO_TEMPORARY(Class)
+#else
+#   define AST_DISABLE_ASSIGN_TO_TEMPORARY(Class) A_DISABLE_ASSIGN_TO_TEMPORARY(Class)
+#endif
+
 // 定义调试库后缀
 #if defined(_WIN32)
 #   define _AST_DEBUG_SUFFIX "_d"
@@ -584,12 +590,19 @@ class IntervalList;         ///< 相对时间段列表
 class JulianDate;           ///< 儒略日
 class ModJulianDate;        ///< 简约儒略日
 
-class Rotation;              ///< 旋转
+class MatrixRotation;        ///< 旋转(矩阵实现)
+class QuaternionRotation;    ///< 旋转(四元数实现)
 class Transform;             ///< 变换
 class KinematicRotation;     ///< 动力学旋转
 class KinematicTransform;    ///< 动力学变换
 class AccelerationRotation;  ///< 加速度旋转
 class AccelerationTransform; ///< 加速度变换
+
+#ifdef AST_USE_QUATERNION_ROTATION
+using Rotation = QuaternionRotation;
+#else
+using Rotation = MatrixRotation;
+#endif
 
 class Frame;                 ///< 坐标系
 class Axes;                  ///< 坐标轴

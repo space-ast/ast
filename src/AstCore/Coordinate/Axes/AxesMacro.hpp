@@ -32,7 +32,6 @@ AST_NAMESPACE_BEGIN
 */
 
 class KinematicRotation;
-class Rotation;
 
 
 /// @brief 声明轴系类

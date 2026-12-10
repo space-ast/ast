@@ -43,6 +43,8 @@ public:
     AngleAxis(double angle, const Vector3d& axis)
     : axis_(axis), angle_(angle){}
 
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(AngleAxis)
+
     /// @brief 获取旋转角度（弧度）
     /// @return 旋转角度（弧度）
     double angle() const { return angle_; }

@@ -52,6 +52,8 @@ AST_NAMESPACE_BEGIN
 class CartState
 {
 public:
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(CartState)
+
     Vector3d pos_;   ///< 位置
     Vector3d vel_;   ///< 速度
 public:

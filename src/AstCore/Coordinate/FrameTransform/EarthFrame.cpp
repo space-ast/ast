@@ -22,6 +22,7 @@
 #include "AstMath/KinematicRotation.hpp"
 #include "AstMath/ParamAdapter.hpp"
 #include "AstMath/AttitudeConvert.hpp"
+#include "AstMath/ParamAdapter.hpp"
 #include "AstMath/Euler.hpp"
 #include "AstMath/Vector.hpp"
 #include "AstMath/Matrix.hpp"
@@ -64,7 +65,7 @@ void aECIToECF(const TimePoint &tp, const Vector3d &vecECI, const Vector3d &velE
 
 void aECFToECITransform(const TimePoint &tp, Rotation &rotation)
 {
-    aECFToECIMatrix(tp, rotation.getMatrix());
+    aECFToECIMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void aECFToECITransform(const TimePoint &tp, KinematicRotation &rotation)
@@ -94,7 +95,7 @@ void aECFToECI(const TimePoint &tp, const Vector3d &vecECF, const Vector3d &velE
 
 void aJ2000ToECFTransform(const TimePoint &tp, Rotation &rotation)
 {
-    aJ2000ToECFMatrix(tp, rotation.getMatrix());
+    aJ2000ToECFMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void aJ2000ToECFTransform(const TimePoint & tp, KinematicRotation & rotationOut)
@@ -147,7 +148,7 @@ void aJ2000ToECF(const TimePoint &tp, const Vector3d &vecJ2000, const Vector3d &
 
 void aECFToJ2000Transform(const TimePoint &tp, Rotation &rotation)
 {
-    aECFToJ2000Matrix(tp, rotation.getMatrix());
+    aECFToJ2000Matrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void aECFToJ2000Transform(const TimePoint &tp, KinematicRotation &rotation)
@@ -181,7 +182,7 @@ void aECFToJ2000(const TimePoint &tp, const Vector3d &vecECF, const Vector3d &ve
 
 void aJ2000ToMODTransform(const TimePoint &tp, Rotation &rotation)
 {
-    aJ2000ToMODMatrix(tp, rotation.getMatrix());
+    aJ2000ToMODMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 
@@ -204,7 +205,7 @@ void aJ2000ToMOD(const TimePoint &tp, const Vector3d &vecJ2000, Vector3d &vecMOD
 
 void aMODToTODTransform(const TimePoint &tp, Rotation &rotation)
 {
-    return aMODToTODMatrix(tp, rotation.getMatrix());
+    return aMODToTODMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 
@@ -243,7 +244,7 @@ void aMODToTOD(const TimePoint &tp, const Vector3d &vecMOD, Vector3d &vecTOD)
 
 void aTODToGTODTransform(const TimePoint &tp, Rotation &rotation)
 {
-    return aTODToGTODMatrix(tp, rotation.getMatrix());
+    return aTODToGTODMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void aTODToGTODTransform(const TimePoint &tp, KinematicRotation &rotation)
@@ -278,7 +279,7 @@ void aTODToGTOD(const TimePoint &tp, const Vector3d &vecTOD, const Vector3d &vel
 
 void aTODToTEMETransform(const TimePoint &tp, Rotation &rotation)
 {
-    return aTODToTEMEMatrix(tp, rotation.getMatrix());
+    return aTODToTEMEMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void aTODToTEMETransform(const TimePoint &tp, KinematicRotation &rotation)
@@ -316,7 +317,7 @@ void aTODToTEME(const TimePoint &tp, const Vector3d &vecTOD, Vector3d &vecTEME)
 
 void aTEMEToTODTransform(const TimePoint &tp, Rotation &rotation)
 {
-    aTODToTEMEMatrix(tp, rotation.getMatrix());
+    aTODToTEMEMatrix(tp, adapter<Matrix3d>(rotation));
     rotation = rotation.inverse();
 }
 
@@ -337,7 +338,7 @@ void aTEMEToTOD(const TimePoint &tp, const Vector3d &vecTEME, Vector3d &vecTOD)
 
 void aJ2000ToTEMETransform(const TimePoint &tp, Rotation &rotation)
 {
-    aJ2000ToTEMEMatrix(tp, rotation.getMatrix());
+    aJ2000ToTEMEMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 
@@ -366,7 +367,7 @@ void aJ2000ToTEME(const TimePoint &tp, const Vector3d &vecJ2000, Vector3d &vecTE
 
 void aTEMEToJ2000Transform(const TimePoint &tp, Rotation &rotation)
 {
-    aTEMEToJ2000Matrix(tp, rotation.getMatrix());
+    aTEMEToJ2000Matrix(tp, adapter<Matrix3d>(rotation));
 }
 
 
@@ -389,7 +390,7 @@ void aTEMEToJ2000(const TimePoint &tp, const Vector3d &vecTEME, Vector3d &vecJ20
 
 void aGTODToECFTransform(const TimePoint &tp, Rotation &rotation)
 {
-    return aGTODToECFMatrix(tp, rotation.getMatrix());
+    return aGTODToECFMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 A_ALWAYS_INLINE double poleMotionS(const TimePoint &tp)
@@ -448,7 +449,7 @@ void aGTODToECF(const TimePoint &tp, const Vector3d &vecGTOD, Vector3d &vecECF)
 
 void aICRFToECFTransform(const TimePoint & tp, Rotation & rotation)
 {
-    return aICRFToECFMatrix(tp, rotation.getMatrix());
+    return aICRFToECFMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void aICRFToECFTransform(const TimePoint &tp, KinematicRotation &rotationOut)
@@ -505,7 +506,7 @@ void aICRFToECF(const TimePoint &tp, const Vector3d &vecICRF, const Vector3d &ve
 
 void aICRFToCIRFTransform(const TimePoint &tp, Rotation &rotation)
 {
-    return aICRFToCIRFMatrix(tp, rotation.getMatrix());
+    return aICRFToCIRFMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 
@@ -554,7 +555,7 @@ void aICRFToCIRF(const TimePoint &tp, const Vector3d &vecICRF, Vector3d &vecCIRF
 
 void aCIRFToTIRFTransform(const TimePoint & tp, Rotation & rotation)
 {
-    return aCIRFToTIRFMatrix(tp, rotation.getMatrix());
+    return aCIRFToTIRFMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void aCIRFToTIRFTransform(const TimePoint &tp, KinematicRotation &rotation)
@@ -589,7 +590,7 @@ void aCIRFToTIRF(const TimePoint &tp, const Vector3d &vecCIRF, const Vector3d &v
 
 void aTIRFToECFTransform(const TimePoint & tp, Rotation & rotation)
 {
-    return aTIRFToECFMatrix(tp, rotation.getMatrix());
+    return aTIRFToECFMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void aTIRFToECFMatrix(const TimePoint &tp, Matrix3d &matrix)
@@ -624,7 +625,7 @@ void aICRFToJ2000Transform(const TimePoint& tp, KinematicRotation& rotation)
 
 void aICRFToJ2000Matrix(const TimePoint& tp, Matrix3d& matrix)
 {
-    aICRFToJ2000Transform(tp, Rotation::CastFrom(matrix));
+    aICRFToJ2000Transform(tp, adapter<Rotation>(matrix));
 }
 
 void aICRFToJ2000(const TimePoint& tp, const Vector3d& vecICRF, Vector3d& vecJ2000)
@@ -664,7 +665,7 @@ void aJ2000ToICRFTransform(const TimePoint& tp, KinematicRotation& rotation)
 
 void aJ2000ToICRFMatrix(const TimePoint& tp, Matrix3d& matrix)
 {
-    aJ2000ToICRFTransform(tp, Rotation::CastFrom(matrix));
+    aJ2000ToICRFTransform(tp, adapter<Rotation>(matrix));
 }
 
 void aJ2000ToICRF(const TimePoint& tp, const Vector3d& vecJ2000, Vector3d& vecICRF)

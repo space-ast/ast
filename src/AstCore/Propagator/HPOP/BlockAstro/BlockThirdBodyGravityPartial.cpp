@@ -75,7 +75,7 @@ errc_t BlockThirdBodyGravityPartial::run(const SimTime& simTime)
     Vector3d accDirect = rotation.transformVectorInv(accGravityAxes);
 
     //    梯度相似变换：H_prop = Rᵀ · H_grav · R
-    Matrix3d& R = rotation.getMatrix();
+    Matrix3d R = rotation.getMatrix();
     Matrix3d R_T = R.transpose();
     Matrix3d gradientInPropAxes = R_T * gradientInGravityAxes * R;
 

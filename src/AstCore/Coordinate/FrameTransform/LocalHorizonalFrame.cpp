@@ -23,6 +23,7 @@
 #include "AstCore/BodyShape.hpp"
 #include "AstMath/MathOperator.hpp"
 #include "AstMath/Rotation.hpp"
+#include "AstMath/ParamAdapter.hpp"
 #include "AstMath/AttitudeConvert.hpp"
 #include "AstUtil/Math.hpp"
 #include "AstUtil/Logger.hpp"
@@ -35,13 +36,13 @@ using namespace math;
 void aGeodeticToNEDTransform(const GeodeticPoint& origin, Rotation& rot)
 {
     const array2d angle = { origin.longitude(), -kHalfPI - origin.latitude() };
-	aEuler32ToMatrix(angle, rot.getMatrix());
+	aEuler32ToMatrix(angle, adapter<Matrix3d>(rot));
 }
 
 void aGeodeticToENUTransform(const GeodeticPoint& origin, Rotation& rot)
 {
     const array2d angle = { kHalfPI + origin.longitude(), kHalfPI - origin.latitude() };
-	aEuler31ToMatrix(angle, rot.getMatrix());
+	aEuler31ToMatrix(angle, adapter<Matrix3d>(rot));
 }
 
 

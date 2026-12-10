@@ -25,7 +25,6 @@
 AST_NAMESPACE_BEGIN
 
 class TimePoint;
-class Rotation;
 class KinematicRotation;
 
 

@@ -74,5 +74,13 @@
 
 %include "AstAllHeaders.i"
 
+// C++ 侧的 Rotation 是 MatrixRotation / QuaternionRotation 的编译期别名，
+// 这里生成 Python 侧的别名，保证 AstPy.Rotation 可用
+#ifdef AST_USE_QUATERNION_ROTATION
+%pythoncode %{ Rotation = QuaternionRotation %}
+#else
+%pythoncode %{ Rotation = MatrixRotation %}
+#endif
+
 
 %template(Vector3d) ast::VectorN<double, 3>;

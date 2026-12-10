@@ -65,6 +65,9 @@ public:
     typedef _Scalar Scalar;
     enum {Dimension = N};
     _AST_DEF_VECTOR_METHOD(Scalar);
+
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(VectorN)
+
 public:
     Scalar m_data[N]; // 不要直接访问m_data，设为public仅为了实现聚合初始化
 };
@@ -86,7 +89,9 @@ public:
     #ifdef AST_BUILD_LIB_PY
     void __setitem__(size_t idx, _Scalar v){data()[idx] = v;}
     #endif
-    
+
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(VectorN)
+
     static Self Zero(){return Self{0,0,0}; }
     static Self UnitX() {return Self{1,0,0}; }
     static Self UnitY() {return Self{0,1,0}; }

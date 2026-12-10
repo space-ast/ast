@@ -30,6 +30,8 @@ AST_NAMESPACE_BEGIN
 class Euler
 {
 public:
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(Euler)
+
     // 欧拉角转序
     enum ERotationOrder
     {
