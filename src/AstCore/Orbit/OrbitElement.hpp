@@ -644,7 +644,7 @@ AST_CORE_API errc_t aGeodeticToCart(
 
 /// @brief 经典轨道根数转换为直角坐标
 /// @param coe 经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 /// @return 错误码，成功返回eNoError
@@ -658,14 +658,14 @@ AST_CORE_CAPI errc_t coe2mee(const double coe[6], double mee[6]);
 
 /// @brief 春分点根数转换为直角坐标
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 AST_CORE_CAPI void ee2rv(const double ee[6], double gm, double pos[3], double vel[3]);
 
 /// @brief 改进春分点轨道根数转换为直角坐标
 /// @param mee 改进春分点轨道根数 [半通径, f, g, h, k, L]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 AST_CORE_CAPI void mee2rv(const double mee[6], double gm, double pos[3], double vel[3]);
@@ -673,7 +673,7 @@ AST_CORE_CAPI void mee2rv(const double mee[6], double gm, double pos[3], double 
 /// @brief 直角坐标转换为改进春分点轨道根数
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param mee 输出改进春分点轨道根数 [半通径, f, g, h, k, L]
 /// @return 错误码，成功返回eNoError
 AST_CORE_CAPI errc_t rv2mee(const double pos[3], const double vel[3], double gm, double mee[6]);
@@ -687,14 +687,14 @@ AST_CORE_CAPI errc_t mee2coe(const double mee[6], double coe[6]);
 /// @brief 直角坐标转换为春分点根数
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param ee 输出春分点根数 [长半轴, h, k, p, q, 平经度]
 AST_CORE_CAPI void rv2ee(const double pos[3], const double vel[3], double gm, double ee[6]);
 
 /// @brief 直角坐标转换为修正轨道根数
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param moe 输出修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @return 错误码，成功返回eNoError
 AST_CORE_CAPI errc_t rv2moe(const double pos[3], const double vel[3], double gm, double moe[6]);
@@ -702,7 +702,7 @@ AST_CORE_CAPI errc_t rv2moe(const double pos[3], const double vel[3], double gm,
 /// @brief 直角坐标转换为经典轨道根数
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @return 错误码，成功返回eNoError
 AST_CORE_CAPI errc_t rv2coe(const double pos[3], const double vel[3], double gm, double coe[6]);
@@ -731,7 +731,7 @@ AST_CORE_CAPI void coe2moe(const double coe[6], double moe[6]);
 
 /// @brief 修正轨道根数转换为直角坐标
 /// @param moe 修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 AST_CORE_CAPI errc_t moe2rv(const double moe[6], double gm, double pos[3], double vel[3]);
@@ -769,7 +769,7 @@ AST_CORE_CAPI void mee2moe(const double mee[6], double moe[6]);
 
 /// @brief 经典轨道根数转换为德洛奈根数
 /// @param coe 经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param del 输出德洛奈根数, see DelaunayElem
 AST_CORE_CAPI errc_t coe2dela(const double coe[6], double gm, double dela[6]);
 
@@ -782,7 +782,7 @@ AST_CORE_CAPI errc_t dela2coe(const double dela[6], double gm, double coe[6]);
 
 /// @brief 改进春分点轨道根数转换为直角坐标（类引用版本）
 /// @param mee 改进春分点轨道根数
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 AST_CORE_CAPI void aModEquinElemToCart(
@@ -795,7 +795,7 @@ AST_CORE_CAPI void aModEquinElemToCart(
 /// @brief 直角坐标转换为改进春分点轨道根数（类引用版本）
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param mee 输出改进春分点轨道根数
 /// @return 错误码，成功返回eNoError
 AST_CORE_CAPI errc_t aCartToModEquinElem(
@@ -826,7 +826,7 @@ AST_CORE_CAPI errc_t aModEquinElemToOrbElem(
 /// @brief 直角坐标转换为修正轨道根数（类引用版本）
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param modOrb 输出修正轨道根数
 /// @return 错误码，成功返回eNoError
 AST_CORE_CAPI errc_t	aCartToModOrbElem(
@@ -838,7 +838,7 @@ AST_CORE_CAPI errc_t	aCartToModOrbElem(
 /// @brief 直角坐标转换为经典轨道根数（类引用版本）
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param elem 输出经典轨道根数
 /// @return 错误码，成功返回eNoError
 AST_CORE_CAPI
@@ -868,7 +868,7 @@ errc_t aModOrbToEquinElem (
 
 /// @brief 修正轨道根数转换为直角坐标（类引用版本）
 /// @param modOrb 修正轨道根数
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 AST_CORE_CAPI
@@ -880,7 +880,7 @@ errc_t aModOrbElemToCart  (
 
 /// @brief 经典轨道根数转换为直角坐标（类引用版本）
 /// @param elem 经典轨道根数
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 /// @return 错误码，成功返回eNoError
@@ -894,7 +894,7 @@ errc_t aOrbElemToCart     (
 /// @brief 直角坐标转换为春分点根数（类引用版本）
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param equinElem 输出春分点根数
 AST_CORE_CAPI
 void	aCartToEquinElem(
@@ -905,7 +905,7 @@ void	aCartToEquinElem(
 
 /// @brief 春分点根数转换为直角坐标（类引用版本）
 /// @param equinElem 春分点根数
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 AST_CORE_CAPI
@@ -918,7 +918,7 @@ void aEquinElemToCart(
 
 /// @brief 经典轨道根数转换为修正轨道根数（类引用版本）
 /// @param elem 经典轨道根数
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param delaunay 输出修正轨道根数
 AST_CORE_CAPI 
 errc_t aOrbElemToDelaunay(
@@ -929,7 +929,7 @@ errc_t aOrbElemToDelaunay(
 
 /// @brief 修正轨道根数转换为经典轨道根数（类引用版本）
 /// @param delaunay 修正轨道根数
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param elem 输出经典轨道根数
 AST_CORE_CAPI 
 errc_t aDelaunayToOrbElem(
@@ -941,7 +941,7 @@ errc_t aDelaunayToOrbElem(
 /// @brief 直角坐标转换为修正轨道根数（类引用版本）
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 修正轨道根数
 A_ALWAYS_INLINE
 ModOrbElem aCartToModOrbElem(const Vector3d& r, const Vector3d& v, double gm)
@@ -968,7 +968,7 @@ enum class EBPlaneRefVector
 /// @brief 直角坐标转换为B平面根数
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param refVector 参考向量(任意非零矢量), 用于确定R、T轴, 见 EBPlaneRefVector
 /// @param bPlane 输出B平面根数
 /// @return 错误码，成功返回eNoError
@@ -987,7 +987,7 @@ AST_CORE_CAPI errc_t aCartToBPlane(
 
 /// @brief B平面根数转换为直角坐标
 /// @param bPlane B平面根数
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param refVector 参考向量(任意非零矢量), 需与生成bPlane时一致
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
