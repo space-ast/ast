@@ -648,27 +648,27 @@ AST_CORE_API errc_t aGeodeticToCart(
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
 /// @return 错误码，成功返回eNoError
-AST_CORE_CAPI errc_t coe2rv(const double* coe, double gm, double* pos, double* vel);
+AST_CORE_CAPI errc_t coe2rv(const double coe[6], double gm, double pos[3], double vel[3]);
 
 /// @brief 经典轨道根数转换为改进春分点轨道根数
 /// @param coe 经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @param mee 输出改进春分点轨道根数 [半通径, f, g, h, k, L]
 /// @return 错误码，成功返回eNoError
-AST_CORE_CAPI errc_t coe2mee(const double* coe, double* mee);
+AST_CORE_CAPI errc_t coe2mee(const double coe[6], double mee[6]);
 
 /// @brief 春分点根数转换为直角坐标
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
 /// @param gm 引力参数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
-AST_CORE_CAPI void ee2rv(const double* ee, double gm, double* pos, double* vel);
+AST_CORE_CAPI void ee2rv(const double ee[6], double gm, double pos[3], double vel[3]);
 
 /// @brief 改进春分点轨道根数转换为直角坐标
 /// @param mee 改进春分点轨道根数 [半通径, f, g, h, k, L]
 /// @param gm 引力参数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
-AST_CORE_CAPI void mee2rv(const double* mee, double gm, double* pos, double* vel);
+AST_CORE_CAPI void mee2rv(const double mee[6], double gm, double pos[3], double vel[3]);
 
 /// @brief 直角坐标转换为改进春分点轨道根数
 /// @param pos 位置矢量 [m]
@@ -676,20 +676,20 @@ AST_CORE_CAPI void mee2rv(const double* mee, double gm, double* pos, double* vel
 /// @param gm 引力参数 [m^3/s^2]
 /// @param mee 输出改进春分点轨道根数 [半通径, f, g, h, k, L]
 /// @return 错误码，成功返回eNoError
-AST_CORE_CAPI errc_t rv2mee(const double* pos, const double* vel, double gm, double* mee);
+AST_CORE_CAPI errc_t rv2mee(const double pos[3], const double vel[3], double gm, double mee[6]);
 
 /// @brief 改进春分点轨道根数转换为经典轨道根数
 /// @param mee 改进春分点轨道根数 [半通径, f, g, h, k, L]
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @return 错误码，成功返回eNoError
-AST_CORE_CAPI errc_t mee2coe(const double* mee, double* coe);
+AST_CORE_CAPI errc_t mee2coe(const double mee[6], double coe[6]);
 
 /// @brief 直角坐标转换为春分点根数
 /// @param pos 位置矢量 [m]
 /// @param vel 速度矢量 [m/s]
 /// @param gm 引力参数 [m^3/s^2]
 /// @param ee 输出春分点根数 [长半轴, h, k, p, q, 平经度]
-AST_CORE_CAPI void rv2ee(const double* pos, const double* vel, double gm, double* ee);
+AST_CORE_CAPI void rv2ee(const double pos[3], const double vel[3], double gm, double ee[6]);
 
 /// @brief 直角坐标转换为修正轨道根数
 /// @param pos 位置矢量 [m]
@@ -697,7 +697,7 @@ AST_CORE_CAPI void rv2ee(const double* pos, const double* vel, double gm, double
 /// @param gm 引力参数 [m^3/s^2]
 /// @param moe 输出修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @return 错误码，成功返回eNoError
-AST_CORE_CAPI errc_t rv2moe(const double* pos, const double* vel, double gm, double* moe);
+AST_CORE_CAPI errc_t rv2moe(const double pos[3], const double vel[3], double gm, double moe[6]);
 
 /// @brief 直角坐标转换为经典轨道根数
 /// @param pos 位置矢量 [m]
@@ -705,79 +705,79 @@ AST_CORE_CAPI errc_t rv2moe(const double* pos, const double* vel, double gm, dou
 /// @param gm 引力参数 [m^3/s^2]
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @return 错误码，成功返回eNoError
-AST_CORE_CAPI errc_t rv2coe(const double* pos, const double* vel, double gm, double* coe);
+AST_CORE_CAPI errc_t rv2coe(const double pos[3], const double vel[3], double gm, double coe[6]);
 
 /// @brief 春分点根数转换为修正轨道根数
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
 /// @param moe 输出修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @return 错误码，成功返回eNoError
-AST_CORE_CAPI errc_t ee2moe(const double* ee, double* moe);
+AST_CORE_CAPI errc_t ee2moe(const double ee[6], double moe[6]);
 
 /// @brief 修正轨道根数转换为春分点根数
 /// @param moe 修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @param ee 输出春分点根数 [长半轴, h, k, p, q, 平经度]
 /// @return 错误码，成功返回eNoError
-AST_CORE_CAPI errc_t moe2ee(const double* moe, double* ee);
+AST_CORE_CAPI errc_t moe2ee(const double moe[6], double ee[6]);
 
 /// @brief 修正轨道根数转换为经典轨道根数
 /// @param moe 修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
-AST_CORE_CAPI errc_t moe2coe(const double* moe, double* coe);
+AST_CORE_CAPI errc_t moe2coe(const double moe[6], double coe[6]);
 
 /// @brief 经典轨道根数转换为修正轨道根数
 /// @param coe 经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @param moe 输出修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
-AST_CORE_CAPI void coe2moe(const double* coe, double* moe);
+AST_CORE_CAPI void coe2moe(const double coe[6], double moe[6]);
 
 /// @brief 修正轨道根数转换为直角坐标
 /// @param moe 修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @param gm 引力参数 [m^3/s^2]
 /// @param pos 输出位置矢量 [m]
 /// @param vel 输出速度矢量 [m/s]
-AST_CORE_CAPI errc_t moe2rv(const double* moe, double gm, double* pos, double* vel);
+AST_CORE_CAPI errc_t moe2rv(const double moe[6], double gm, double pos[3], double vel[3]);
 
 /// @brief 修正轨道根数转换为改进春分点轨道根数
 /// @param moe 修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @param mee 输出改进春分点轨道根数 [半通径, f, g, h, k, L]
-AST_CORE_CAPI void moe2mee(const double* moe, double* mee);
+AST_CORE_CAPI void moe2mee(const double moe[6], double mee[6]);
 
 /// @brief 经典轨道根数转换为春分点根数
 /// @param coe 经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @param ee 输出春分点根数 [长半轴, h, k, p, q, 平经度]
-AST_CORE_CAPI void coe2ee(const double* coe, double* ee);
+AST_CORE_CAPI void coe2ee(const double coe[6], double ee[6]);
 
 /// @brief 春分点根数转换为经典轨道根数
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
-AST_CORE_CAPI void ee2coe(const double* ee, double* coe);
+AST_CORE_CAPI void ee2coe(const double ee[6], double coe[6]);
 
 /// @brief 春分点根数转换为改进春分点轨道根数
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
 /// @param mee 输出改进春分点轨道根数 [半通径, f, g, h, k, L]
-AST_CORE_CAPI void ee2mee(const double* ee, double* mee);
+AST_CORE_CAPI void ee2mee(const double ee[6], double mee[6]);
 
 /// @brief 改进春分点轨道根数转换为春分点根数
 /// @param mee 改进春分点轨道根数 [半通径, f, g, h, k, L]
 /// @param ee 输出春分点根数 [长半轴, h, k, p, q, 平经度]
-AST_CORE_CAPI void mee2ee(const double* mee, double* ee);
+AST_CORE_CAPI void mee2ee(const double mee[6], double ee[6]);
 
 /// @brief 改进春分点轨道根数转换为修正轨道根数
 /// @param mee 改进春分点轨道根数 [半通径, f, g, h, k, L]
 /// @param moe 输出修正轨道根数 [近拱点半径, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
-AST_CORE_CAPI void mee2moe(const double* mee, double* moe);
+AST_CORE_CAPI void mee2moe(const double mee[6], double moe[6]);
 
 
 /// @brief 经典轨道根数转换为德洛奈根数
 /// @param coe 经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 /// @param gm 引力参数 [m^3/s^2]
 /// @param del 输出德洛奈根数, see DelaunayElem
-AST_CORE_CAPI errc_t coe2dela(const double* coe, double gm, double* dela);
+AST_CORE_CAPI errc_t coe2dela(const double coe[6], double gm, double dela[6]);
 
 
 /// @brief 德洛奈根数转换为经典轨道根数
 /// @param del 德洛奈根数, see DelaunayElem
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
-AST_CORE_CAPI errc_t dela2coe(const double* dela, double gm, double* coe);
+AST_CORE_CAPI errc_t dela2coe(const double dela[6], double gm, double coe[6]);
 
 
 /// @brief 改进春分点轨道根数转换为直角坐标（类引用版本）
