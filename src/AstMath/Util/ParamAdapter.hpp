@@ -102,6 +102,8 @@ public:
     {
         rotation_.setMatrix(matrix_);
     }
+    A_DISABLE_COPY(ParamAdapter);
+    ParamAdapter(ParamAdapter&&) = default;
     operator Matrix3d&(){return matrix_;}
 private:
     Matrix3d matrix_{};
@@ -120,6 +122,8 @@ public:
     {
         matrix_ = rotation_.matrix();
     }
+    A_DISABLE_COPY(ParamAdapter);
+    ParamAdapter(ParamAdapter&&) = default;
     operator QuaternionRotation&(){return rotation_;}
 private:
     QuaternionRotation rotation_{};
@@ -222,6 +226,8 @@ public:
             }
         }
     }
+    A_DISABLE_COPY(In);
+    In(In&&) = default;
     operator const Matrix3d& () const { return matrix_; }
 private:
     Matrix3d matrix_{};
@@ -250,6 +256,8 @@ public:
             }
         }
     }
+    A_DISABLE_COPY(Out);
+    Out(Out&&) = default;
 private:
     Matrix3d matrix_{};
     double (*value_)[3]{};
@@ -298,6 +306,8 @@ public:
             }
         }
     }
+    A_DISABLE_COPY(Out);
+    Out(Out&&) = default;
 private:
     Matrix6d matrix_{};
     double (*value_)[6]{};
@@ -344,6 +354,8 @@ public:
     }
     typedef const double(*CMatrixType)[3];
     operator CMatrixType () const { return matrix_; }
+    A_DISABLE_COPY(In);
+    In(In&&) = default;
 private:
     double matrix_[3][3]{};
     const Matrix3d& value_{};
