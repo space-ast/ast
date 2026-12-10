@@ -88,9 +88,10 @@ AST_NAMESPACE_BEGIN
 
 AST_NAMESPACE_END
 
-/// 根据 AST_VECTORIZE_* 宏定义，自动包含对应的头文件
-
+/// 根据 AST_VECTORIZE_* 宏定义，在全局作用域引入对应的内部函数声明
 #if defined(AST_VECTORIZE_AVX)
 #   include <immintrin.h>
+#elif defined(AST_VECTORIZE_SSE2)
+#   include <emmintrin.h>
 #endif
 
