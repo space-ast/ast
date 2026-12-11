@@ -276,7 +276,7 @@ TEST(MathOperatorTest, NormalizeIntegralVector)
     EXPECT_EQ(wi[1], 0);
     EXPECT_EQ(wi[2], 0);
 
-    // 浮点：走倒数乘法，结果精确
+    // 浮点数的计算结果要精确
     Vector3d vd{3.0, 4.0, 0.0};
     const Vector3d nd = vd.normalized();
     EXPECT_EQ(nd[0], 0.6);
