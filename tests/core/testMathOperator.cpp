@@ -257,4 +257,37 @@ TEST(MathOperatorTest, Example1)
     }
 }
 
+/// @brief 测试归一化的运算是否精确
+TEST(MathOperatorTest, NormalizeIntegralVector)
+{
+    AST_USING_NAMESPACE
+
+    // 整型：结果不能被截断成 0
+    VectorN<int, 3> vi{49, 0, 0};
+    VectorN<int, 3> ni = vi.normalized();
+    EXPECT_EQ(ni[0], 1);
+    EXPECT_EQ(ni[1], 0);
+    EXPECT_EQ(ni[2], 0);
+
+    // 原地版本：返回模长，分量同样不能变成 0
+    VectorN<int, 3> wi{49, 0, 0};
+    EXPECT_NEAR(wi.normalize(), 49.0, 1e-15);
+    EXPECT_EQ(wi[0], 1);
+    EXPECT_EQ(wi[1], 0);
+    EXPECT_EQ(wi[2], 0);
+
+    // 浮点：走倒数乘法，结果精确
+    Vector3d vd{3.0, 4.0, 0.0};
+    const Vector3d nd = vd.normalized();
+    EXPECT_EQ(nd[0], 0.6);
+    EXPECT_EQ(nd[1], 0.8);
+    EXPECT_EQ(nd[2], 0.0);
+
+    Vector3d vd2{49, 0, 0};
+    const Vector3d nd2 = vd2.normalized();
+    EXPECT_EQ(nd2[0], 1.0);
+    EXPECT_EQ(nd2[1], 0.0);
+    EXPECT_EQ(nd2[2], 0.0);
+}
+
 GTEST_MAIN()

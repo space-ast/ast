@@ -70,8 +70,8 @@ class TransposeMatrix;
 ///    每个输出分量都会多进行一次加法，所以统一取第一个乘积作累加初值
 /// 2. 用下标循环，不用范围 for 循环。固定尺寸类型的 size() 是编译期常量，下标循环会被完全展开
 ///    而 MSVC 对 begin()/end() 指针比较的范围 for 循环不会被展开
-/// 3. 归一化先求模长倒数再逐分量相乘（1 次除法 + N 次乘法），比逐分量除法快约 40%，
-///    代价是每个分量多一次舍入（结果差约 1 ulp）
+/// 3. 归一化用逐分量除法，不先求倒数再逐分量相乘：后者每个分量多一次舍入（约 1 ulp），
+///    且部分整数计算 n * (1/n) 可能得到不精确的值（如 49.0 *(1/49.0) → 0.99999999999999989，而不是精确的 1）
 namespace math{
 
 
@@ -327,15 +327,13 @@ A_ALWAYS_INLINE double norm(const double (&vec)[N])
 
 
 /// normalize
-/// @note 先求模长的倒数再逐分量相乘（1 次除法 + N 次乘法），替代逐分量除法（N 次除法）
 A_ALWAYS_INLINE double normalize(double* vec, size_t N)
 {
     double mag = norm(vec, N);
     if (A_LIKELY(mag != 0)){
-        const double inv = 1.0 / mag;
         for (size_t i = 0; i < N; i++)
         {
-            vec[i] *= inv;
+            vec[i] /= mag;
         }
     }
     return mag;
@@ -349,10 +347,10 @@ A_ALWAYS_INLINE auto normalize(Vector& vec)
 {
     double mag = norm(vec);
     if (A_LIKELY(mag != 0)){
-        const double inv = 1.0 / mag;
+        typedef typename std::decay<decltype(vec[0])>::type Element;
         const size_t s = size(vec);
         for (size_t i = 0; i < s; i++) {
-            vec[i] *= inv;
+            vec[i] = static_cast<Element>(vec[i] / mag);
         }
     }
     return mag;
@@ -365,10 +363,9 @@ A_ALWAYS_INLINE double normalize(double (&vec)[N])
 {
     double mag = norm(vec);
     if (A_LIKELY(mag != 0)){
-        const double inv = 1.0 / mag;
         for (size_t i = 0; i < N; i++)
         {
-            vec[i] *= inv;
+            vec[i] /= mag;
         }
     }
     return mag;
@@ -395,10 +392,9 @@ A_ALWAYS_INLINE std::array<double, N> normalized(double (&vec)[N])
     std::array<double, N> retval;
     double mag = norm(vec);
     if (A_LIKELY(mag != 0)){
-        const double inv = 1.0 / mag;
         for (size_t i = 0; i < N; i++)
         {
-            retval[i] = vec[i] * inv;
+            retval[i] = vec[i] / mag;
         }
     }
     else {
@@ -415,10 +411,9 @@ A_ALWAYS_INLINE std::array<double, N> normalized(const double* vec)
     std::array<double, N> retval;
     double mag = norm(vec, N);
     if (A_LIKELY(mag != 0)){
-        const double inv = 1.0 / mag;
         for (size_t i = 0; i < N; i++)
         {
-            retval[i] = vec[i] * inv;
+            retval[i] = vec[i] / mag;
         }
     }
     else {
