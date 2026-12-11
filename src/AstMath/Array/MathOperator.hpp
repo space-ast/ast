@@ -618,8 +618,14 @@ A_ALWAYS_INLINE MatrixMN<_Scalar, I, K> operator* (
 }
 
 /// @brief 3×3 矩阵乘法
+/// @note 
+/// 只对浮点标量启用
+/// 整型的乘积会提升到 int，聚合初始化里的窄化转换在 Clang 上会报错（-Wc++11-narrowing），在 GCC 上为警告（-Wnarrowing）
+/// 而且整型逐元素截断的时机与通用循环不同。整型矩阵继续走上面的通用三重循环。
 template<typename _Scalar>
-A_ALWAYS_INLINE MatrixMN<_Scalar, 3, 3> operator* (
+A_ALWAYS_INLINE typename std::enable_if<std::is_floating_point<_Scalar>::value,
+                                        MatrixMN<_Scalar, 3, 3>>::type
+operator* (
     const MatrixMN<_Scalar, 3, 3>& left,
     const MatrixMN<_Scalar, 3, 3>& right
 )
@@ -630,11 +636,11 @@ A_ALWAYS_INLINE MatrixMN<_Scalar, 3, 3> operator* (
     const _Scalar r00 = right(0, 0), r01 = right(0, 1), r02 = right(0, 2);
     const _Scalar r10 = right(1, 0), r11 = right(1, 1), r12 = right(1, 2);
     const _Scalar r20 = right(2, 0), r21 = right(2, 1), r22 = right(2, 2);
-    return MatrixMN<_Scalar, 3, 3>{
-        l00 * r00 + l01 * r10 + l02 * r20, l00 * r01 + l01 * r11 + l02 * r21, l00 * r02 + l01 * r12 + l02 * r22,
-        l10 * r00 + l11 * r10 + l12 * r20, l10 * r01 + l11 * r11 + l12 * r21, l10 * r02 + l11 * r12 + l12 * r22,
-        l20 * r00 + l21 * r10 + l22 * r20, l20 * r01 + l21 * r11 + l22 * r21, l20 * r02 + l21 * r12 + l22 * r22,
-    };
+    return MatrixMN<_Scalar, 3, 3>{{
+        {l00 * r00 + l01 * r10 + l02 * r20, l00 * r01 + l01 * r11 + l02 * r21, l00 * r02 + l01 * r12 + l02 * r22},
+        {l10 * r00 + l11 * r10 + l12 * r20, l10 * r01 + l11 * r11 + l12 * r21, l10 * r02 + l11 * r12 + l12 * r22},
+        {l20 * r00 + l21 * r10 + l22 * r20, l20 * r01 + l21 * r11 + l22 * r21, l20 * r02 + l21 * r12 + l22 * r22},
+    }};
 }
 
 /// @brief 矩阵乘向量
