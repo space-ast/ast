@@ -89,6 +89,9 @@ end
 -- 添加包含目录
 add_includedirs("include")
 
+-- 添加编译宏定义
+add_defines("AST_BUILD")
+
 -- 添加编译规则
 -- 内置规则
 add_rules(
