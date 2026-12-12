@@ -1,8 +1,9 @@
 ///
 /// @file      uitest_support.cpp
 /// @brief     GUI 测试相关支撑逻辑
-/// @details   当设置环境变量 AST_GUI_TEST_AUTO_QUIT 时，在 QApplication 构造完成、
-///            事件循环启动后，等界面初始化期间投递的事件（布局、绘制等）处理完就自动退出，
+/// @details   当设置环境变量 AST_GUI_TEST_AUTO_QUIT 时，
+///            在 QApplication 构造完成后监听事件循环的空闲状态：
+///            界面初始化期间投递的事件（布局、绘制等）处理完、事件循环即将阻塞等待新事件时自动退出，
 ///            从而可以在无显示器的环境（CI）里以离屏(offscreen)方式自动跑完界面构建流程
 /// @author    axel
 /// @date      2026-12-12
@@ -22,77 +23,35 @@
 
 #ifdef AST_WITH_QT
 
+#include <QAbstractEventDispatcher>
 #include <QCoreApplication>
-#include <QEvent>
 #include <QObject>
-#include <QTimer>
 
-
-/// 用于判断"事件队列已排空"的自定义事件
-const QEvent::Type kDrainEvent = static_cast<QEvent::Type>(QEvent::User + 0x5A);
-
-/// @brief 辅助类，用于接收排空标记事件，连续几轮都没有别的待处理事件后退出事件循环
-/// @details 
-/// 界面显示后 Qt 会投递一系列事件（布局、绘制等），这些事件可能互相触发、一轮处理不完
-/// 这里利用事件优先级做"排空"判断：
-/// - 标记事件用 LowEventPriority 投递，会排在当前所有普通事件之后
-/// - 收到标记事件后先不退出，而是再投递一个标记，给新产生的普通事件留出处理机会
-/// - 连续几轮都走到标记事件，说明界面启动产生的事件已经处理完，此时退出
-/// 其退出时机由实际的事件处理进度决定，而不是固定的毫秒数
-class DrainQuitReceiver : public QObject
-{
-public:
-    /// @param rounds 连续排空的轮数
-    explicit DrainQuitReceiver(int rounds)
-        : QObject(QCoreApplication::instance()), roundsLeft_(rounds)
-    {
-    }
-
-    bool event(QEvent* event) override
-    {
-        if (event->type() != kDrainEvent) {
-            return QObject::event(event);
-        }
-        if (--roundsLeft_ > 0) {
-            postDrainEvent();
-        } else {
-            QCoreApplication::quit();
-        }
-        return true;
-    }
-
-    /// 投递一个低优先级的排空标记事件
-    void postDrainEvent()
-    {
-        QCoreApplication::postEvent(this, new QEvent(kDrainEvent), Qt::LowEventPriority);
-    }
-
-private:
-    int roundsLeft_;
-};
-
-/// @brief 事件循环启动后按事件处理进度自动退出
+/// @brief 事件循环空闲时退出事件循环
+/// @details
+/// 监听事件分发器的 aboutToBlock 信号，它只在事件循环处理完所有待处理事件、即将阻塞等待新事件时发出，
+/// 此时界面初始化产生的布局、绘制等事件都已经处理完，退出事件循环即可
+///
+/// QCoreApplication::processEvents() 处理事件时不会阻塞，因此不会触发该信号
 void aGuiTestAutoQuit()
 {
     if (qgetenv("AST_GUI_TEST_AUTO_QUIT").isEmpty()) {
         return;
     }
 
-    // 连续 n 轮处理完所有待处理事件后再退出，留给界面首轮布局/绘制足够的机会
-    const int rounds = 5;
-    auto* receiver = new DrainQuitReceiver(rounds);
-    
-    // 这里事件循环还未开始运行，先用一个零延时定时器等到事件循环真正启动
-    // 此时界面已经构建/显示完毕，再投递排空标记，避免该事件插入到界面相关事件前面
-    QTimer::singleShot(0, receiver, [receiver]() {
-        receiver->postDrainEvent();
+    QAbstractEventDispatcher* dispatcher = QAbstractEventDispatcher::instance();
+    if (!dispatcher) {
+        return;
+    }
+
+    // 用 receiver 作为上下文对象，随 QApplication 一起销毁
+    auto* receiver = new QObject(QCoreApplication::instance());
+    QObject::connect(dispatcher, &QAbstractEventDispatcher::aboutToBlock, receiver, []() {
+        QCoreApplication::quit();
     });
 }
 
 // QCoreApplication 构造完成时回调 aGuiTestAutoQuit()
 Q_COREAPP_STARTUP_FUNCTION(aGuiTestAutoQuit)
-
-
-
 
 #endif // AST_WITH_QT
