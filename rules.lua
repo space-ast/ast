@@ -31,6 +31,18 @@ rule("ast")
             -- 去除 __FILE__ 宏中的项目目录前缀
             -- 但是这个编译选项容易导致部分调试器无法正常工作
             -- target:add("cxflags", "/d1trimfile:" .. os.projectdir() .. "\\")
+        elseif target:is_plat("mingw") then
+            -- MinGW 下 Qt 包的 bin 目录里自带一份构建 Qt 时的旧版本 GCC 运行库
+            -- （libstdc++-6.dll / libgcc_s_seh-1.dll / libwinpthread-1.dll）
+            -- 而 xmake 生成的运行 PATH 会把这个 bin 目录排在当前工具链前面，
+            -- 于是运行时加载到旧运行库，报 STATUS_ENTRYPOINT_NOT_FOUND (0xC0000139)
+            -- 这里把工具链的 bin 目录放到运行 PATH 最前面，保证运行时加载与编译器配套的运行库
+            for _, tc in ipairs(target:toolchains()) do
+                local runenvs = tc:runenvs()
+                if runenvs and runenvs.PATH then
+                    target:add("runenvs", "PATH", runenvs.PATH)
+                end
+            end
         end
         local include_dir = path.join(os.scriptdir(), "include", target:name())
         if os.isdir(include_dir) then
