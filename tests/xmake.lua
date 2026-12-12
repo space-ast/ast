@@ -52,7 +52,7 @@ end
 set_warnings("more")
 
 -- 单元测试代码（如果没有gtest库，则使用内置测试框架 AstTest/TestFramework.hpp）
-local test_files1 = os.files("**/test*.cpp|gui/**")
+local test_files1 = os.files("**/test*.cpp")
 for _, file in ipairs(test_files1) do
     local basename = path.basename(file)
     target(basename)
@@ -86,7 +86,7 @@ end
 
 -- GUI测试代码
 if has_package("qt") then
-    local test_files = os.files("gui/**.cpp")
+    local test_files = os.files("**/gui*.cpp")
     for _, file in ipairs(test_files) do
         -- local targetname = file:gsub("[\\/]", "_"):gsub("%.[^.]*$", "")
         local basename = path.basename(file)

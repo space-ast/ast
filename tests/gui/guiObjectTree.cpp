@@ -1,5 +1,5 @@
 ///
-/// @file      testUiObjectTree.cpp
+/// @file      guiObjectTree.cpp
 /// @brief     测试 UiObjectTree 通用对象树控件
 /// @details   创建一组对象并注册到 ObjectManager，验证树形显示和选择功能
 /// @author    axel
@@ -52,7 +52,7 @@ AST_USING_NAMESPACE
 int main(int argc, char* argv[])
 {
     aInitialize();
-    printf("testUiObjectTree.cpp\n");
+    printf("guiObjectTree.cpp\n");
     QApplication app(argc, argv);
 
     // 创建原有通用对象树并注册到 ObjectManager

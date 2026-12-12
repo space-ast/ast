@@ -1,5 +1,5 @@
 ///
-/// @file      testUiEditObject.cpp
+/// @file      guiEditObject.cpp
 /// @brief     
 /// @details   
 /// @author    axel

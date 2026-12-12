@@ -1,9 +1,9 @@
 ///
-/// @file      testUiTimeInterval.cpp
-/// @brief     测试时间区间编辑控件
-/// @details   ~
+/// @file      guiFilePath.cpp
+/// @brief     
+/// @details   
 /// @author    axel
-/// @date      2026-03-28
+/// @date      2026-04-04
 /// @copyright 版权所有 (C) 2026-present, ast项目.
 ///
 /// SpaceAST项目（https://github.com/space-ast/ast）
@@ -19,7 +19,7 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #ifdef AST_WITH_QT
-#include "ast/UiTimeInterval.hpp"
+#include "ast/UiFilePath.hpp"
 #include <QApplication>
 #include <QMainWindow>
 #include <QVBoxLayout>
@@ -30,31 +30,38 @@ AST_USING_NAMESPACE
 
 int main(int argc, char* argv[])
 {
+    printf("guiFilePath.cpp\n");
     QApplication app(argc, argv);
     
     QMainWindow window;
     QWidget* centralWidget = new QWidget(&window);
     QVBoxLayout* layout = new QVBoxLayout(centralWidget);
     
-    // 创建 UiTimeInterval 控件
-    UiTimeInterval* uiTimeInterval = new UiTimeInterval(centralWidget);
-    layout->addWidget(uiTimeInterval);
+    // 创建 UiFilePath 组件
+    UiFilePath* uiFilePath = new UiFilePath(centralWidget);
+    uiFilePath->setFilter("SPK文件 (*.bsp);;所有文件 (*.*)");
+    layout->addWidget(uiFilePath);
     
     // 创建测试按钮
     QPushButton* testButton = new QPushButton("测试", centralWidget);
     layout->addWidget(testButton);
     
-    // 连接测试按钮的点击事件
-    QObject::connect(testButton, &QPushButton::clicked, [uiTimeInterval]() {
-        // 获取当前时间区间并打印
-        const TimeInterval& timeInterval = uiTimeInterval->getTimeInterval();
-        qDebug() << "Start Time:" << QString::fromStdString(timeInterval.getStart().toString());
-        qDebug() << "Stop  Time:" << QString::fromStdString(timeInterval.getStop().toString());
+    QObject::connect(testButton, &QPushButton::clicked, [uiFilePath]() {
+        QString path = uiFilePath->path();
+        qDebug() << "Current path:" << path;
+    });
+
+
+    QObject::connect(uiFilePath, &UiFilePath::pathChanged, [uiFilePath]() {
+        qDebug() << "after pathChanged:" << uiFilePath->path();
     });
     
+    // 设置默认值
+    uiFilePath->setPath("");
+    
     window.setCentralWidget(centralWidget);
-    window.setWindowTitle("UiTimeInterval Test");
-    window.resize(400, 200);
+    window.setWindowTitle("UiFilePath Test");
+    window.resize(600, 100);
     window.show();
     
     return app.exec();

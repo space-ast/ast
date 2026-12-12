@@ -1,5 +1,5 @@
 ///
-/// @file      testUiStateCartesian.cpp
+/// @file      guiStateCartesian.cpp
 /// @brief     测试 UiStateCartesian 类
 /// @details   测试轨道状态编辑界面的功能
 /// @author    axel
@@ -31,7 +31,7 @@ AST_USING_NAMESPACE
 
 int main(int argc, char* argv[])
 {
-    printf("testUiStateCartesian.cpp\n");
+    printf("guiStateCartesian.cpp\n");
     QApplication app(argc, argv);
     
     QMainWindow window;
