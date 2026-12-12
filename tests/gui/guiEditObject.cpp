@@ -37,7 +37,7 @@ TEST(UiEditObject, Test)
     {
         printf("test for className: %s\n", name.c_str());
         auto obj = aMakeObject(name);
-        EXPECT_TRUE(obj);
+        ASSERT_TRUE(obj != nullptr) << "make object " << name << " failed";
         EXPECT_EQ(obj->showEditDialog(), 0);
     }
 
@@ -45,8 +45,10 @@ TEST(UiEditObject, Test)
     for(auto& name: names)
     {
         printf("test for className: %s\n", name.c_str());
+        if(aIsVirtualClass(name))
+            continue;
         auto obj = aMakeObject(name);
-        EXPECT_TRUE(obj);
+        ASSERT_TRUE(obj != nullptr) << "make object " << name << " failed";
         EXPECT_EQ(obj->showEditDialog(), 0);
     }
 }
