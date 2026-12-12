@@ -34,6 +34,11 @@ add_packages("cpp-httplib", "duktape", "openvbs", {links = {}})
 -- 按工程实际解析到的包自动添加 AST_WITH_* 宏
 add_rules("ast.project_package_defines")
 
+-- 确保 msvc 使用静态库中的 main() 函数
+if is_plat("windows") then
+    add_ldflags("/INCLUDE:main", {force = true})
+end
+
 if is_plat("windows") and has_config("with_com") then
     add_defines("AST_WITH_COM")
     add_deps("AstCOM")
@@ -61,6 +66,21 @@ for _, file in ipairs(test_files2) do
     target(basename)
         add_files(file)
         set_kind("binary")
+end
+
+-- 模糊测试
+if has_package("fuzztest") then
+    local fuzz_files = os.files("**/fuzz*.cpp")
+    for _, file in ipairs(fuzz_files) do
+        local basename = path.basename(file)
+        target(basename)
+            set_kind("binary")
+            add_files(file)
+            set_languages("c++17")
+            add_packages("fuzztest")
+            add_tests("fuzztest")
+        target_end()
+    end
 end
 
 
