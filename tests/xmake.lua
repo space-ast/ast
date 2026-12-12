@@ -22,7 +22,6 @@ add_deps(
 
 add_packages("fmt")
 add_packages("matplotplusplus")
-add_packages("agg")
 add_packages("cspice")
 -- 添加gtest库依赖（可选）
 add_packages("gtest")
