@@ -1,9 +1,9 @@
 ///
-/// @file      testUiFilePath.cpp
+/// @file      guiQuantity.cpp
 /// @brief     
 /// @details   
 /// @author    axel
-/// @date      2026-04-04
+/// @date      2026-03-27
 /// @copyright 版权所有 (C) 2026-present, ast项目.
 ///
 /// SpaceAST项目（https://github.com/space-ast/ast）
@@ -19,7 +19,7 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #ifdef AST_WITH_QT
-#include "ast/UiFilePath.hpp"
+#include "ast/UiQuantity.hpp"
 #include <QApplication>
 #include <QMainWindow>
 #include <QVBoxLayout>
@@ -30,38 +30,37 @@ AST_USING_NAMESPACE
 
 int main(int argc, char* argv[])
 {
-    printf("testUiFilePath.cpp\n");
+    printf("guiQuantity.cpp\n");
     QApplication app(argc, argv);
     
     QMainWindow window;
     QWidget* centralWidget = new QWidget(&window);
     QVBoxLayout* layout = new QVBoxLayout(centralWidget);
     
-    // 创建 UiFilePath 组件
-    UiFilePath* uiFilePath = new UiFilePath(centralWidget);
-    uiFilePath->setFilter("SPK文件 (*.bsp);;所有文件 (*.*)");
-    layout->addWidget(uiFilePath);
+    // 创建 UiQuantity 组件
+    UiQuantity* uiQuantity = new UiQuantity(centralWidget);
+    layout->addWidget(uiQuantity);
     
     // 创建测试按钮
     QPushButton* testButton = new QPushButton("测试", centralWidget);
     layout->addWidget(testButton);
     
-    QObject::connect(testButton, &QPushButton::clicked, [uiFilePath]() {
-        QString path = uiFilePath->path();
-        qDebug() << "Current path:" << path;
+    QObject::connect(testButton, &QPushButton::clicked, [uiQuantity]() {
+        Quantity q = uiQuantity->getQuantity();
+        qDebug() << "Current quantity:" << q.toString().c_str();
     });
 
 
-    QObject::connect(uiFilePath, &UiFilePath::pathChanged, [uiFilePath]() {
-        qDebug() << "after pathChanged:" << uiFilePath->path();
+    QObject::connect(uiQuantity, &UiQuantity::quantityChanged, [uiQuantity]() {
+        qDebug() << "after quantityChanged:" << uiQuantity->getQuantity().toString().c_str();
     });
     
     // 设置默认值
-    uiFilePath->setPath("");
+    uiQuantity->setQuantity(Quantity(100, units::m));
     
     window.setCentralWidget(centralWidget);
-    window.setWindowTitle("UiFilePath Test");
-    window.resize(600, 100);
+    window.setWindowTitle("UiQuantity Test");
+    window.resize(400, 200);
     window.show();
     
     return app.exec();

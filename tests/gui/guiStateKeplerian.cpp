@@ -1,5 +1,5 @@
 ///
-/// @file      testUiStateKeplerian.cpp
+/// @file      guiStateKeplerian.cpp
 /// @brief     测试 UiStateKeplerian 类
 /// @details   测试开普勒轨道根数状态编辑界面的功能
 /// @author    axel
@@ -35,7 +35,7 @@ AST_USING_NAMESPACE
 int main(int argc, char* argv[])
 {
     aInitialize();
-    printf("testUiStateKeplerian.cpp\n");
+    printf("guiStateKeplerian.cpp\n");
     QApplication app(argc, argv);
     
     QMainWindow window;

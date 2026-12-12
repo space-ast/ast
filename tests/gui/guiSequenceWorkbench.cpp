@@ -1,5 +1,5 @@
 ///
-/// @file      testUiSequenceWorkbench.cpp
+/// @file      guiSequenceWorkbench.cpp
 /// @brief     测试 UiSequenceWorkbench 任务序列编辑器
 /// @details   创建演示任务序列，在窗口中显示编辑面板
 /// @author    axel

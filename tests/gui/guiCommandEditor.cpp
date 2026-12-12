@@ -1,5 +1,5 @@
 ///
-/// @file      testUiCommandEditor.cpp
+/// @file      guiCommandEditor.cpp
 /// @brief     测试 UiCommandEditor — RTTI 类型切换、编辑页面匹配
 /// @author    axel
 /// @date      2026-05-17

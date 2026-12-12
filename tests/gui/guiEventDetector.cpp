@@ -1,5 +1,5 @@
 ///
-/// @file      testUiEventDetector.cpp
+/// @file      guiEventDetector.cpp
 /// @brief     交互式测试 UiEventDetector — 事件检测器属性编辑
 /// @author    axel
 /// @date      2026-05-18

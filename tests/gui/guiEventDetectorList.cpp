@@ -1,6 +1,6 @@
 ///
-/// @file      testUiPropagate.cpp
-/// @brief     交互式测试 UiPropagate — 预报器选择、时间设置
+/// @file      guiEventDetectorList.cpp
+/// @brief     交互式测试 UiEventDetectorList — 事件检测器列表管理
 /// @author    axel
 /// @date      2026-05-18
 /// @copyright 版权所有 (C) 2026-present, SpaceAST项目.
@@ -18,9 +18,12 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #ifdef AST_WITH_QT
-#include "ast/UiPropagate.hpp"
+#include "ast/UiEventDetectorList.hpp"
 #include "ast/Propagate.hpp"
 #include "ast/HPOP.hpp"
+#include "ast/EventDetector.hpp"
+#include "ast/DetectorPeriapsis.hpp"
+#include "ast/DetectorDuration.hpp"
 #include "ast/RTTIAPI.hpp"
 #include <QApplication>
 #include <QMainWindow>
@@ -40,33 +43,39 @@ int main(int argc, char* argv[])
     // ---- 构造测试数据 ----
     auto* prop = aNewObject<Propagate>();
     prop->setName("TestPropagate");
-    prop->setMinPropTime(0);
-    prop->setMaxPropTime(86400);
-    prop->setUseMaxPropTime(true);
 
     auto* hpop = aNewObject<HPOP>();
     prop->setPropagator(hpop);
+
+    // 预置几个检测器
+    {
+        auto* det1 = aNewObject<DetectorPeriapsis>();
+        det1->setName("Periapsis");
+        auto* det2 = aNewObject<DetectorDuration>();
+        det2->setName("Duration");
+        prop->setEventDetectors({SharedPtr<EventDetector>(det1), SharedPtr<EventDetector>(det2)});
+    }
 
     // ---- 主窗口 ----
     QMainWindow window;
     auto* central = new QWidget(&window);
     auto* rootLayout = new QVBoxLayout(central);
 
-    // ---- UiPropagate 编辑器 ----
-    auto* editor = new UiPropagate(central);
+    // ---- UiEventDetectorList ----
+    auto* editor = new UiEventDetectorList(central);
     editor->setPropagate(prop);
 
     // ---- 信息标签 ----
     auto* infoLabel = new QLabel(central);
     infoLabel->setWordWrap(true);
     infoLabel->setFrameStyle(QFrame::Panel | QFrame::Sunken);
-    infoLabel->setMinimumHeight(80);
+    infoLabel->setMinimumHeight(60);
 
     // ---- 操作按钮 ----
     auto* btnGroup = new QGroupBox(QStringLiteral("操作"), central);
     auto* btnLayout = new QHBoxLayout(btnGroup);
 
-    auto* printBtn = new QPushButton(QStringLiteral("打印预报参数"), central);
+    auto* printBtn = new QPushButton(QStringLiteral("打印检测器列表"), central);
     auto* verifyBtn = new QPushButton(QStringLiteral("验证 getPropagate"), central);
 
     btnLayout->addWidget(printBtn);
@@ -74,7 +83,7 @@ int main(int argc, char* argv[])
     btnLayout->addStretch();
 
     // ---- 组装界面 ----
-    rootLayout->addWidget(new QLabel(QStringLiteral("UiPropagate 编辑器 — 预报器设置测试"), central));
+    rootLayout->addWidget(new QLabel(QStringLiteral("UiEventDetectorList — 事件检测器列表管理"), central));
     rootLayout->addWidget(editor);
     rootLayout->addWidget(infoLabel);
     rootLayout->addWidget(btnGroup);
@@ -83,14 +92,17 @@ int main(int argc, char* argv[])
     QObject::connect(printBtn, &QPushButton::clicked, [prop, infoLabel]() {
         QString info;
         info += QStringLiteral("Propagate 名称: %1\n").arg(QString::fromStdString(prop->getName()));
-        info += QStringLiteral("最小预报时间: %1 s\n").arg(prop->minPropTime());
-        info += QStringLiteral("最大预报时间: %1 s\n").arg(prop->maxPropTime());
-        info += QStringLiteral("启用最大预报时间: %1\n").arg(prop->useMaxPropTime() ? "是" : "否");
 
-        if (auto* hpop = prop->propagator())
-            info += QStringLiteral("预报器: HPOP (已绑定)");
-        else
-            info += QStringLiteral("预报器: 未绑定");
+        const auto& detectors = prop->eventDetectors();
+        info += QStringLiteral("检测器数量: %1\n").arg((int)detectors.size());
+
+        for (size_t i = 0; i < detectors.size(); ++i)
+        {
+            if (detectors[i])
+                info += QStringLiteral("  [%1] %2\n")
+                    .arg((int)i)
+                    .arg(QString::fromStdString(detectors[i]->getType()->name()));
+        }
 
         infoLabel->setText(info);
         qDebug() << info;
@@ -108,8 +120,8 @@ int main(int argc, char* argv[])
     printBtn->click();
 
     window.setCentralWidget(central);
-    window.setWindowTitle(QStringLiteral("UiPropagate — 交互测试"));
-    window.resize(500, 550);
+    window.setWindowTitle(QStringLiteral("UiEventDetectorList — 交互测试"));
+    window.resize(1000, 800);
     window.show();
 
     return app.exec();

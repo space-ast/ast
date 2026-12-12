@@ -1,5 +1,5 @@
 ///
-/// @file      testUiMotionTwoBody.cpp
+/// @file      guiMotionTwoBody.cpp
 /// @brief     测试二体运动模型UI组件
 /// @author    axel
 /// @date      2026-03-31
@@ -29,7 +29,7 @@
 
 AST_NAMESPACE_BEGIN
 
-int testUiMotionTwoBody()
+int guiMotionTwoBody()
 {
     aInitialize();
     int argc = 0;
@@ -89,7 +89,7 @@ AST_NAMESPACE_END
 
 int main()
 {
-    return _AST testUiMotionTwoBody();
+    return _AST guiMotionTwoBody();
 }
 #else
 #include <stdio.h>

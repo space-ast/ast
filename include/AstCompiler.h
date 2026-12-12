@@ -1,4 +1,4 @@
-﻿///
+///
 /// @file      AstCompiler.h
 /// @brief     
 /// @details   ~
@@ -380,6 +380,26 @@
 #else
 #   define A_SUPPRESS_WARNINGS_BEGIN
 #   define A_SUPPRESS_WARNINGS_END
+#endif
+
+
+// pragma: 预处理器运算符
+//   MSVC      : __pragma(...)     可在任意宏展开位置生成 pragma
+//   GCC/Clang : _Pragma("...")    C99/C++11 标准运算符，参数为字符串字面量
+#if defined(A_MSVC) && !defined(A_CLANG) 
+#   define A_PRAGMA(...) __pragma(__VA_ARGS__)
+#else
+#   define A_PRAGMA(...) _Pragma(#__VA_ARGS__)
+#endif
+
+// 将窄字符/窄字符串字面量的执行字符集设为 utf-8
+// - msvc: 显式设置（VS2015 Update 2 之前不支持 /utf-8，需使用 pragma 来设置）
+// - gcc/clang: 执行字符集默认是 utf-8，且不存在相应的 pragma，故展开为空
+// 注意：msvc 下该 pragma 只对翻译单元中(即源文件中)在其之后出现的字面量生效，故该宏应放在源文件最前面、任何 #include 之前
+#if defined(A_MSVC) && !defined(A_CLANG)
+#   define A_EXECUTION_CHARSET_UTF8 A_PRAGMA(execution_character_set("utf-8"))
+#else
+#   define A_EXECUTION_CHARSET_UTF8
 #endif
 
 

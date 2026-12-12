@@ -1,3 +1,4 @@
+add_defines("AST_BUILD_PLUGIN")
 includes("*/*/xmake.lua")
 
 if is_plat("windows") and is_mode("debug") then

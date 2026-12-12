@@ -1,5 +1,5 @@
 ///
-/// @file      testUiInitialState.cpp
+/// @file      guiInitialState.cpp
 /// @brief     交互式测试 UiInitialState — 状态类型切换、笛卡尔/开普勒编辑
 /// @author    axel
 /// @date      2026-05-17

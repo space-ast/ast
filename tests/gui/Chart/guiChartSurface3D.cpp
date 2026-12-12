@@ -1,5 +1,5 @@
 ///
-/// @file      testSurface3D.cpp
+/// @file      guiChartSurface3D.cpp
 /// @brief     Test Qwt3D SurfacePlot with raw data, no matplot/backend
 /// @details   ~
 /// @author    axel
