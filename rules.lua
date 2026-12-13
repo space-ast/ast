@@ -117,8 +117,6 @@ rule("ast.qt")
         if qt and qt.libdir then
             if target:is_plat("linux") then
                 target:add("runenvs", "LD_LIBRARY_PATH", qt.libdir)
-            elseif target:is_plat("macosx") then
-                target:add("runenvs", "DYLD_LIBRARY_PATH", qt.libdir)
             end
         end
         -- 注意：Qt 缺失不能在这里处理。on_config 只对已经启用的目标执行
