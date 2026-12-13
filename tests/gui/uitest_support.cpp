@@ -40,7 +40,8 @@ constexpr int kAutoQuitTimeoutSeconds = 45;
 /// @brief 启动兜底超时看门狗
 /// @details
 /// 用独立线程计时，到期仍未退出就打印原因并直接结束进程
-/// 结束进程用 abort() 而不是 exit()，避免在状态可能已损坏时再去跑静态析构
+/// 结束进程用 _Exit() 而不是 exit()：跳过静态析构、atexit 回调与泄漏检查，
+/// 避免在状态可能已损坏时再去跑清理逻辑，把超时误报成内存泄漏或缺页错误
 void startAutoQuitWatchdog()
 {
     std::thread([]() {
@@ -85,9 +86,15 @@ Q_COREAPP_STARTUP_FUNCTION(aGuiTestAutoQuit)
 #endif // AST_WITH_QT
 
 
+// 第三方库的泄漏与测试代码无关，用默认抑制列表屏蔽：
+//   * fontconfig / Qt 在进程退出时不会释放自身的单例
+//   * Qt 的平台与插件库（libqoffscreen、libqsvgicon 等）同样如此，
+//     它们按插件名而不是 libQt 前缀命名，需要单独列出
+// 被测代码自身的泄漏不在此列，仍会被 LeakSanitizer 报出来
 extern "C" const char *__lsan_default_suppressions() {
     return "leak:libfontconfig.so*\n"
            "leak:libQt*.so*\n"
            "leak:libqoffscreen.so*\n"
+           "leak:libqsvgicon.so*\n"
            ;
 }
