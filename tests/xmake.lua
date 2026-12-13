@@ -139,7 +139,7 @@ if has_package("qt") then
     for _, file in ipairs(test_files) do
         local basename = path.basename(file)
         target(basename)
-            add_rules("qt.widgetapp")
+            add_rules("ast.qt.widgetapp")
             set_values("windows.subsystem", "console")
             add_files(file)
             add_files(gui_support_file)
