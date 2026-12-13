@@ -38,7 +38,7 @@ int main(int argc, char* argv[])
     layout->addLayout(buttonLayout);
     
     // 创建天体
-    auto* body = new CelestialBody();
+    SharedPtr<CelestialBody> body = new CelestialBody();
     body->setName("Earth");
     body->setJplSpiceId(399);
     uiCelestialBody->setCelestialBody(body);

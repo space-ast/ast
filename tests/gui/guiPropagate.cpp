@@ -38,13 +38,13 @@ int main(int argc, char* argv[])
     QApplication app(argc, argv);
 
     // ---- 构造测试数据 ----
-    auto* prop = aNewObject<Propagate>();
+    SharedPtr<Propagate> prop = aNewObject<Propagate>();
     prop->setName("TestPropagate");
     prop->setMinPropTime(0);
     prop->setMaxPropTime(86400);
     prop->setUseMaxPropTime(true);
 
-    auto* hpop = aNewObject<HPOP>();
+    SharedPtr<HPOP> hpop = aNewObject<HPOP>();
     prop->setPropagator(hpop);
 
     // ---- 主窗口 ----
@@ -98,7 +98,7 @@ int main(int argc, char* argv[])
 
     QObject::connect(verifyBtn, &QPushButton::clicked, [editor, prop, infoLabel]() {
         auto* got = editor->getPropagate();
-        if (got == prop)
+        if (got == prop.get())
             infoLabel->setText(QString::fromUtf8("✓ getPropagate() 返回正确对象"));
         else
             infoLabel->setText(QString::fromUtf8("✗ getPropagate() 返回错误对象"));

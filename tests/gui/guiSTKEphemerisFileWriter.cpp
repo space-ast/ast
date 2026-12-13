@@ -96,13 +96,15 @@ int main(int argc, char* argv[])
     aInitialize();   // 初始化运行环境（天体、坐标系等），供 STK 导出解析中心天体
     aQAppInit(argc, argv);
 
+    SharedPtr<EphemerisLagrangeVar> ephemeris = makeSampleEphemeris();
+
     QMainWindow window;
     QWidget* central = new QWidget(&window);
     QVBoxLayout* layout = new QVBoxLayout(central);
 
     // 创建导出界面并绑定样例星历
     auto* form = new UiSTKEphemerisFileWriter(central);
-    form->setEphemeris(makeSampleEphemeris());
+    form->setEphemeris(ephemeris);
     layout->addWidget(form);
 
     // 手动导出 + 校验按钮

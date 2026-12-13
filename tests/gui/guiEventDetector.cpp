@@ -42,14 +42,14 @@ int main(int argc, char* argv[])
     QApplication app(argc, argv);
 
     // ---- 构造测试数据 ----
-    auto* det1 = aNewObject<DetectorDuration>();
+    SharedPtr<DetectorDuration> det1 = aNewObject<DetectorDuration>();
     det1->setName("DurationDet");
     det1->setDuration(3600.0);
 
-    auto* det2 = aNewObject<DetectorPeriapsis>();
+    SharedPtr<DetectorPeriapsis> det2 = aNewObject<DetectorPeriapsis>();
     det2->setName("PeriapsisDet");
 
-    auto* det3 = aNewObject<DetectorUserSelect>();
+    SharedPtr<DetectorUserSelect> det3 = aNewObject<DetectorUserSelect>();
     det3->setName("UserSelectDet");
 
     // ---- 主窗口 ----

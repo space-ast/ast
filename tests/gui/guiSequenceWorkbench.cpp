@@ -43,7 +43,9 @@ using namespace ast;
 ///   ├── Maneuver
 ///   ├── Propagate (86400s)
 ///   └── TargeterSequence
-static void buildDemoSequence(MainSequence& seq)
+/// @param seq 任务序列
+/// @param initialState 输出：初始状态
+static void buildDemoSequence(MainSequence& seq, SharedPtr<SpacecraftState>& initialState)
 {
     seq.setName("DemoMission");
 
@@ -55,6 +57,7 @@ static void buildDemoSequence(MainSequence& seq)
         auto* scState = SpacecraftState::NewDefault();
         auto* cartState = StateCartesian::New();
         scState->setOrbitState(cartState);
+        initialState = scState;
         init->setInputState(scState);
         init->setName("Initial State");
 
@@ -123,8 +126,9 @@ int main(int argc, char* argv[])
     parser.process(app);
 
     // 构建 MainSequence 和演示序列
+    SharedPtr<SpacecraftState> initialState;
     MainSequence mainSeq;
-    buildDemoSequence(mainSeq);
+    buildDemoSequence(mainSeq, initialState);
 
     // 主窗口
     QMainWindow mainWindow;
