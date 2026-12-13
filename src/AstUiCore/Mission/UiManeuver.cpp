@@ -61,6 +61,7 @@ void UiManeuver::setManeuver(Maneuver* maneuver)
     {
         burn = new BurnImpulsive();
         burn->setName("ImpulsiveBurn");
+        burn->setParentScope(maneuver);
         maneuver->setBurn(burn);
     }
     burnEditor_->setBurn(burn);
