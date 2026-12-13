@@ -234,8 +234,13 @@ errc_t aGUIInit()
 }
 
 
-errc_t aQAppInit(int argc, char *argv[])
+errc_t aQAppInit(int& argc, char *argv[])
 {
+    static bool initialized = false;
+    if (initialized)
+        return eNoError;
+    initialized = true;
+
     auto coreApp = QCoreApplication::instance();
     if(!coreApp)
     {
@@ -272,10 +277,8 @@ errc_t aQAppInit(int argc, char *argv[])
             coreApp = new QCoreApplication(argc, argv);
         }
     }
-    static bool initialized = false;
-    if (!initialized)
+
     {
-        initialized = true;
         // 加载翻译文件
         {
             auto translator = new QTranslator(QCoreApplication::instance());

@@ -39,7 +39,7 @@ AST_UICORE_CAPI errc_t aGUIInit();
 ///          3. 两者都不满足时降级为 QCoreApplication
 ///             此时日志与翻译功能仍可正常使用，但所有 GUI 功能不可用
 /// @return errc_t
-AST_UICORE_CAPI errc_t aQAppInit(int argc, char *argv[]);
+AST_UICORE_CAPI errc_t aQAppInit(int& argc, char *argv[]);
 
 /// @brief 判断当前是否具备可用的 GUI 环境
 /// @details 仅当已成功创建 QApplication 时返回 true
