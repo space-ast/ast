@@ -53,16 +53,6 @@ AST_USING_NAMESPACE
 
 namespace {
 
-/// @brief 整个测试进程共用一个 QApplication
-QApplication& guiApplication()
-{
-    static int argc = 1;
-    static char appName[] = "guiStateCartesian";
-    static char* argv[] = {appName, nullptr};
-    static QApplication app(argc, argv);
-    return app;
-}
-
 /// @brief 模拟用户按下回车
 /// @details QLineEdit 收到回车后发出 editingFinished，
 ///          UiQuantity/UiTimePoint 在该信号里解析文本并提交值
@@ -109,8 +99,6 @@ protected:
 
     void SetUp() override
     {
-        (void)guiApplication();
-
         // ---- 内核状态：填入一组已知值 ----
         state_ = StateCartesian::New();
         state_->setX(1.0e7);
@@ -413,7 +401,16 @@ TEST_F(UiStateCartesianTest, EventLoop)
     EXPECT_EQ(0, QApplication::exec());
 }
 
-GTEST_MAIN()
+/// @brief 测试入口
+/// @details QApplication 放在 main 的栈上，保证其在 main 返回时就被销毁，
+///          早于各种静态对象（含 Qt 自己的）的析构，避免退出阶段崩溃
+int main(int argc, char** argv)
+{
+    std::printf("Running main() from %s\n", __FILE__);
+    QApplication app(argc, argv);
+    testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+}
 
 #else
 #include <stdio.h>
