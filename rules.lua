@@ -108,6 +108,19 @@ rule("ast.qt")
     add_deps("qt.env")
     add_deps("qt.ui", "qt.moc", "qt.qrc", "qt.ts")
     on_config(function (target)
+        -- xmake 的 qt.env 规则在 windows/mingw 下将 Qt 的 bin 目录加入 PATH，
+        -- 在 linux/macosx 上将 Qt 的 lib 目录写入二进制文件的 rpath
+        -- 但 ast rules 会将 rpathdirs 显式设置成 $ORIGIN ，
+        -- 故 linux/macosx 上运行时会找不到 Qt 的共享库，`xmake run` / `xmake test` 都跑不起来
+        -- 这里将 Qt 的 lib 目录加入 LD_LIBRARY_PATH 环境变量
+        local qt = target:data("qt")
+        if qt and qt.libdir then
+            if target:is_plat("linux") then
+                target:add("runenvs", "LD_LIBRARY_PATH", qt.libdir)
+            elseif target:is_plat("macosx") then
+                target:add("runenvs", "DYLD_LIBRARY_PATH", qt.libdir)
+            end
+        end
         -- 注意：Qt 缺失不能在这里处理。on_config 只对已经启用的目标执行
         target:add(
             "frameworks", 
