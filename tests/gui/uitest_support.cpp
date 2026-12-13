@@ -47,7 +47,7 @@ void startAutoQuitWatchdog()
         std::this_thread::sleep_for(std::chrono::seconds(kAutoQuitTimeoutSeconds));
         std::fputs("[gui test] 界面测试超过超时时间仍未退出，强制结束进程\n", stderr);
         std::fflush(stderr);
-        std::abort();
+        std::_Exit(2);
     }).detach();
 }
 
