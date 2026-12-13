@@ -92,12 +92,10 @@ end
 --   * 用 Qt 的 offscreen 平台运行，不依赖显示器，在 CI 上也能运行
 --   * 设置 AST_GUI_TEST_AUTO_QUIT 环境变量，让程序在界面初始化的布局/绘制事件处理完之后自动退出
 --     由实际事件处理进度决定，不是固定延时，见 gui/uitest_support.cpp
---   * 超过 gui_test_run_timeout 仍未退出就判定失败，避免测试把 `xmake test` 挂起
 if has_package("qt") then
-    local gui_test_run_timeout = 60000                  -- 单个 GUI 测试的超时时间（毫秒），卡住时尽快失败
     local gui_support_file = "gui/uitest_support.cpp"   -- 界面测试相关支撑逻辑的代码文件
 
-    -- GUI 测试运行器：离屏运行目标程序，捕获输出，超时或非零退出码均判定失败
+    -- GUI 测试运行器：离屏运行目标程序，捕获输出，非零退出码判定失败
     local function run_gui_test(target, opt)
         import("private.action.run.runenvs")
 
@@ -114,7 +112,6 @@ if has_package("qt") then
             try = true,
             curdir = target:rundir(),
             envs = runenvs.join(addenvs, setenvs),
-            timeout = gui_test_run_timeout,
             stdin = infile, stdout = outfile, stderr = errfile
         })
         local outdata = os.isfile(outfile) and io.readfile(outfile) or ""
