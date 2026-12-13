@@ -83,3 +83,11 @@ void aGuiTestAutoQuit()
 Q_COREAPP_STARTUP_FUNCTION(aGuiTestAutoQuit)
 
 #endif // AST_WITH_QT
+
+
+extern "C" const char *__lsan_default_suppressions() {
+    return "leak:libfontconfig.so*\n"
+           "leak:libQt*.so*\n"
+           "leak:libqoffscreen.so*\n"
+           ;
+}
