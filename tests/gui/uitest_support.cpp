@@ -27,6 +27,32 @@
 #include <QCoreApplication>
 #include <QObject>
 
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <thread>
+
+namespace {
+
+/// @brief 兜底超时时间（秒）
+constexpr int kAutoQuitTimeoutSeconds = 45;
+
+/// @brief 启动兜底超时看门狗
+/// @details
+/// 用独立线程计时，到期仍未退出就打印原因并直接结束进程
+/// 结束进程用 abort() 而不是 exit()，避免在状态可能已损坏时再去跑静态析构
+void startAutoQuitWatchdog()
+{
+    std::thread([]() {
+        std::this_thread::sleep_for(std::chrono::seconds(kAutoQuitTimeoutSeconds));
+        std::fputs("[gui test] 界面测试超过超时时间仍未退出，强制结束进程\n", stderr);
+        std::fflush(stderr);
+        std::abort();
+    }).detach();
+}
+
+} // namespace
+
 /// @brief 事件循环空闲时退出事件循环
 /// @details
 /// 监听事件分发器的 aboutToBlock 信号，它只在事件循环处理完所有待处理事件、即将阻塞等待新事件时发出，
@@ -38,6 +64,8 @@ void aGuiTestAutoQuit()
     if (qgetenv("AST_GUI_TEST_AUTO_QUIT").isEmpty()) {
         return;
     }
+
+    startAutoQuitWatchdog();
 
     QAbstractEventDispatcher* dispatcher = QAbstractEventDispatcher::instance();
     if (!dispatcher) {
