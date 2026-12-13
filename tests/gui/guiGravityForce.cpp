@@ -11,18 +11,13 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     
     // 创建引力模型对象
-    auto gravityForce = new GravityForce();
+    SharedPtr<GravityForce> gravityForce = new GravityForce();
     
     // 创建界面
-    UiGravityForce ui(gravityForce);
+    UiGravityForce ui(gravityForce.get());
     ui.show();
     
-    int result = app.exec();
-    
-    // 清理内存
-    gravityForce->destruct();
-    
-    return result;
+    return app.exec();
 }
 #else
 #include <stdio.h>

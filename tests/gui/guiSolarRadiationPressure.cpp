@@ -11,18 +11,13 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     
     // 创建太阳光压模型对象
-    auto solarRadiationPressure = new SolarRadiationPressure();
+    SharedPtr<SolarRadiationPressure> solarRadiationPressure = new SolarRadiationPressure();
     
     // 创建界面
-    UiSolarRadiationPressure ui(solarRadiationPressure);
+    UiSolarRadiationPressure ui(solarRadiationPressure.get());
     ui.show();
     
-    int result = app.exec();
-    
-    // 清理内存
-    solarRadiationPressure->destruct();
-    
-    return result;
+    return app.exec();
 }
 #else
 #include <stdio.h>

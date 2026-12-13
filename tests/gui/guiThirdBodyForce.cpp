@@ -11,18 +11,13 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     
     // 创建三体引力模型对象
-    ThirdBodyForce* thirdBodyForce = new ThirdBodyForce();
+    SharedPtr<ThirdBodyForce> thirdBodyForce = new ThirdBodyForce();
     
     // 创建界面
-    UiThirdBodyForce ui(thirdBodyForce);
+    UiThirdBodyForce ui(thirdBodyForce.get());
     ui.show();
     
-    int result = app.exec();
-    
-    // 清理内存
-    thirdBodyForce->destruct();
-    
-    return result;
+    return app.exec();
 }
 #else
 #include <stdio.h>
