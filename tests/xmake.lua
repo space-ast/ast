@@ -35,7 +35,11 @@ add_rules("ast.project_package_defines")
 
 -- 确保 msvc 使用静态库中的 main() 函数
 if is_plat("windows") then
-    add_ldflags("/INCLUDE:main", {force = true})
+    if is_arch("x86") then
+        add_ldflags("/INCLUDE:_main", {force = true})
+    else -- x64 and arm64
+        add_ldflags("/INCLUDE:main", {force = true})
+    end
 end
 
 if is_plat("windows") and has_config("with_com") then
