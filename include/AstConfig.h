@@ -1,9 +1,9 @@
 #pragma once
-#define AST_VERSION             "0.6.0-127.g1023936"
+#define AST_VERSION             "0.6.0-153.g90c6f37"
 #define AST_VERSION_MAJOR       0
 #define AST_VERSION_MINOR       6
 #define AST_VERSION_ALTER       0
-#define AST_VERSION_PRERELEASE  127.g1023936
+#define AST_VERSION_PRERELEASE  153.g90c6f37
 
 // ===========================================================================
 //  项目编译期配置宏
