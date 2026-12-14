@@ -36,9 +36,6 @@ add_packages("cpp-httplib", "duktape", "openvbs", {links = {}})
 -- 按工程实际解析到的包自动添加 AST_WITH_* 宏
 add_rules("ast.project_package_defines")
 
-if is_plat("windows") then
-    add_cxflags("/utf-8")
-end
 
 set_warnings("more")
 

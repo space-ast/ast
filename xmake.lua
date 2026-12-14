@@ -4,6 +4,21 @@ set_project("ast")
 -- 设置版本号
 set_version("0.6.0-153.g90c6f37", {build="%Y%m%d", soname = false})
 
+-- 工程配置选项：是否编译工具工程
+option("build_tools")
+    set_default(true)
+option_end()
+
+-- 工程配置选项：是否编译项目工程
+option("build_projects")
+    set_default(true)
+option_end()
+
+-- 工程配置选项：是否编译插件工程
+option("build_plugins")
+    set_default(true)
+option_end()
+
 -- 工程配置选项：是否编译测试工程
 option("build_tests")
     set_default(true)
@@ -19,19 +34,9 @@ option("build_examples")
     set_default(true)
 option_end()
 
--- 工程配置选项：是否编译项目工程
-option("build_projects")
-    set_default(true)
-option_end()
-
 -- 工程配置选项：是否编译第三方库
 option("build_thirdparty")
     set_default(false)
-option_end()
-
--- 工程配置选项：是否编译插件工程
-option("build_plugins")
-    set_default(true)
 option_end()
 
 -- 工程配置选项：是否检查警告（将警告作为编译错误处理）
@@ -349,6 +354,11 @@ target_end()
 -- 导入源代码目录
 includes("src")
 
+-- 导入工具工程配置
+if has_config("build_tools") then
+    includes("tools")
+end
+
 -- 导入插件工程配置
 if has_config("build_plugins") then
     includes("plugins")
@@ -359,11 +369,6 @@ if has_config("build_projects") then
     includes("projects")
 end
 
--- 导入示例工程配置
-if has_config("build_examples") then
-    includes("examples")
-end
-
 -- 导入测试配置
 if has_config("build_tests") then
     includes("tests")
@@ -372,6 +377,11 @@ end
 -- 导入性能测试配置
 if has_config("build_benches") then
     includes("benches")
+end
+
+-- 导入示例工程配置
+if has_config("build_examples") then
+    includes("examples")
 end
 
 -- 导入第三方库工程配置
