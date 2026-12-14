@@ -1,8 +1,7 @@
 ///
-/// @file      MissionAnalysisMain.cpp
-/// @brief     AppMissionAnalysis 应用入口
-/// @details   航天任务分析主界面（AppMissionAnalysis）。
-///            独立于 AppGUI / UiMainWindow，两者并存。
+/// @file      main.cpp
+/// @brief     toolkit 应用入口
+/// @details   航天任务分析主界面
 /// @author    axel
 /// @date      2026-09-03
 /// @copyright 版权所有 (C) 2026-present, SpaceAST项目.
@@ -19,7 +18,7 @@
 /// 除非法律要求或书面同意，作者与贡献者不承担任何责任。
 /// 使用本软件所产生的风险，需由您自行承担。
 
-#include "AstUiCore/UiMissionAnalysisWindow.hpp"
+#include "AstUiCore/UiToolkitWindow.hpp"
 #include "AstUiUtil/UiLanguage.hpp"
 
 #include <QApplication>
@@ -36,7 +35,7 @@ int main(int argc, char *argv[])
     aUiSetLanguage("zh");
 
     // 创建航天任务分析主窗口
-    UiMissionAnalysisWindow mainWindow;
+    UiToolkitWindow mainWindow;
 
     // 显示主窗口
     mainWindow.showMaximized();

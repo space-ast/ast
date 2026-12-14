@@ -1,5 +1,5 @@
 ///
-/// @file      UiMissionAnalysisWindow.cpp
+/// @file      UiToolkitWindow.cpp
 /// @brief     航天任务分析主窗口实现
 /// @author    axel
 /// @date      2026-09-03
@@ -17,7 +17,7 @@
 /// 除非法律要求或书面同意，作者与贡献者不承担任何责任。
 /// 使用本软件所产生的风险，需由您自行承担。
 
-#include "UiMissionAnalysisWindow.hpp"
+#include "UiToolkitWindow.hpp"
 #include "AstUiCore/UiScenarioWizard.hpp"
 #include "AstUiCore/UiInsertObjectDialog.hpp"
 #include "AstUiCore/UiObjectTree.hpp"
@@ -71,7 +71,7 @@ QString formatWallTime(const TimePoint& tp)
 // 构造 / 析构
 // ============================================================================
 
-UiMissionAnalysisWindow::UiMissionAnalysisWindow(QWidget* parent)
+UiToolkitWindow::UiToolkitWindow(QWidget* parent)
     : QMainWindow(parent)
 {
     setWindowTitle(tr("任务分析"));
@@ -79,13 +79,13 @@ UiMissionAnalysisWindow::UiMissionAnalysisWindow(QWidget* parent)
     setupUi();
 }
 
-UiMissionAnalysisWindow::~UiMissionAnalysisWindow() = default;
+UiToolkitWindow::~UiToolkitWindow() = default;
 
 // ============================================================================
 // 主界面搭建
 // ============================================================================
 
-void UiMissionAnalysisWindow::setupUi()
+void UiToolkitWindow::setupUi()
 {
     setupMenuBar();
     setupToolBar();
@@ -99,7 +99,7 @@ void UiMissionAnalysisWindow::setupUi()
 // 顶部菜单栏
 // ============================================================================
 
-void UiMissionAnalysisWindow::setupMenuBar()
+void UiToolkitWindow::setupMenuBar()
 {
     auto* fileMenu = menuBar()->addMenu(tr("文件(&F)"));
     auto* newAction = fileMenu->addAction(tr("新建"));
@@ -129,7 +129,7 @@ void UiMissionAnalysisWindow::setupMenuBar()
 // 工具菜单中的界面插件项
 // ============================================================================
 
-void UiMissionAnalysisWindow::setupPluginToolsMenu(QMenu* menu)
+void UiToolkitWindow::setupPluginToolsMenu(QMenu* menu)
 {
     toolsMenu_ = menu;
 
@@ -148,7 +148,7 @@ void UiMissionAnalysisWindow::setupPluginToolsMenu(QMenu* menu)
                      this, [this](const QString&, bool) { rebuildPluginToolsMenu(); });
 }
 
-void UiMissionAnalysisWindow::rebuildPluginToolsMenu()
+void UiToolkitWindow::rebuildPluginToolsMenu()
 {
     if (!toolsMenu_)
         return;
@@ -199,7 +199,7 @@ void UiMissionAnalysisWindow::rebuildPluginToolsMenu()
     }
 }
 
-void UiMissionAnalysisWindow::syncPluginToolActions()
+void UiToolkitWindow::syncPluginToolActions()
 {
     UiToolPluginManager& manager = UiToolPluginManager::Instance();
     for (QAction* action : pluginToolActions_)
@@ -227,7 +227,7 @@ void UiMissionAnalysisWindow::syncPluginToolActions()
 // 顶部工具栏（多个可拖动工具组）
 // ============================================================================
 
-void UiMissionAnalysisWindow::setupToolBar()
+void UiToolkitWindow::setupToolBar()
 {
     // 每个工具组都是独立的 QToolBar：可整体拖动（drag 手柄）、停靠到上/下/左/右、
     // 或拖出成浮动窗口，对应主窗口内可自由排列的工具组。
@@ -287,7 +287,7 @@ void UiMissionAnalysisWindow::setupToolBar()
 // 左侧对象树 Dock
 // ============================================================================
 
-void UiMissionAnalysisWindow::setupObjectDock()
+void UiToolkitWindow::setupObjectDock()
 {
     objectDock_ = new QDockWidget(tr("对象浏览"), this);
     objectDock_->setObjectName(QStringLiteral("ObjectBrowserDock"));
@@ -322,7 +322,7 @@ void UiMissionAnalysisWindow::setupObjectDock()
 // 中央多标签工作区（3D / 2D / 报告 占位）
 // ============================================================================
 
-void UiMissionAnalysisWindow::setupCentral()
+void UiToolkitWindow::setupCentral()
 {
     centralTabs_ = new QTabWidget(this);
     centralTabs_->setTabsClosable(true);
@@ -357,7 +357,7 @@ void UiMissionAnalysisWindow::setupCentral()
 // 底部时间轴 Dock
 // ============================================================================
 
-void UiMissionAnalysisWindow::setupTimelineDock()
+void UiToolkitWindow::setupTimelineDock()
 {
     timelineDock_ = new QDockWidget(tr("时间轴视图"), this);
     timelineDock_->setObjectName(QStringLiteral("TimelineViewDock"));
@@ -414,7 +414,7 @@ void UiMissionAnalysisWindow::setupTimelineDock()
 // 底部状态栏
 // ============================================================================
 
-void UiMissionAnalysisWindow::setupStatusBar()
+void UiToolkitWindow::setupStatusBar()
 {
     statusReadyLabel_ = new QLabel(tr("就绪"), this);
     statusBar()->addWidget(statusReadyLabel_);
@@ -452,7 +452,7 @@ void UiMissionAnalysisWindow::setupStatusBar()
 // 新建场景
 // ============================================================================
 
-void UiMissionAnalysisWindow::createScenario()
+void UiToolkitWindow::createScenario()
 {
     UiScenarioWizard dlg(this);
     if (dlg.exec() != QDialog::Accepted)
@@ -499,7 +499,7 @@ void UiMissionAnalysisWindow::createScenario()
 // 插入对象
 // ============================================================================
 
-void UiMissionAnalysisWindow::insertObject()
+void UiToolkitWindow::insertObject()
 {
     UiInsertObjectDialog dlg(this);
     connect(&dlg, &UiInsertObjectDialog::objectInsertRequested, this,

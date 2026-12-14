@@ -1,5 +1,6 @@
 // AstTest 工程聚合头文件
 #include "AstTest/AstTestMacro.h"
+#include "AstTest/FuzzTest.hpp"
 #include "AstTest/Test.h"
 #include "AstTest/Test.hpp"
 #include "AstTest/TestConfig.hpp"

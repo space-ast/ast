@@ -1,5 +1,5 @@
 ///
-/// @file      UiMissionAnalysisWindow.hpp
+/// @file      UiToolkitWindow.hpp
 /// @brief     航天任务分析主窗口
 /// @details   任务分析顶层界面：顶部标准菜单栏 + 工具栏 + 左侧对象树 Dock
 ///            + 中央多标签工作区（3D/2D/报告占位）+ 底部时间轴 Dock + 状态栏。
@@ -51,16 +51,16 @@ class UiTimelineView;
 /// - 中央多标签工作区（3D 窗口、2D 地图窗口、报告）
 /// - 底部时间轴 Dock（Timeline View，含时间段选择 + 小时刻度轴 + 区间条）
 /// - 状态栏（就绪提示、对象信息、坐标、时间步长）
-class AST_UICORE_API UiMissionAnalysisWindow : public QMainWindow
+class AST_UICORE_API UiToolkitWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    explicit UiMissionAnalysisWindow(QWidget* parent = nullptr);
-    ~UiMissionAnalysisWindow() override;
+    explicit UiToolkitWindow(QWidget* parent = nullptr);
+    ~UiToolkitWindow() override;
 
-    UiMissionAnalysisWindow(const UiMissionAnalysisWindow&) = delete;
-    UiMissionAnalysisWindow& operator=(const UiMissionAnalysisWindow&) = delete;
+    UiToolkitWindow(const UiToolkitWindow&) = delete;
+    UiToolkitWindow& operator=(const UiToolkitWindow&) = delete;
 
 private:
     void setupUi();
