@@ -221,6 +221,35 @@ TEST(UiToolPluginManager, LanguageOverride)
     EXPECT_FALSE(aUiCurrentLanguage().empty());
 }
 
+TEST(UiToolPluginManager, SetToolEnabled)
+{
+    UiToolPluginManager& manager = UiToolPluginManager::Instance();
+    manager.refresh();
+
+    // 未构建示例插件时没有工具可测，跳过
+    if (manager.tools().empty())
+        return;
+
+    const std::string id = manager.tools().front().id();
+    const bool original = manager.tool(id)->enabled();
+
+    // 不存在的 id 应返回未找到，而不是静默成功
+    EXPECT_EQ(manager.setToolEnabled("__missing__", true), eErrorNotFound);
+
+    EXPECT_EQ(manager.setToolEnabled(id, false), eNoError);
+    const UiToolPluginEntry* info = manager.tool(id);
+    ASSERT_TRUE(info != nullptr);
+    EXPECT_FALSE(info->enabled());
+
+    // 禁用的工具不会加载插件动态库，调用直接被拒绝
+    EXPECT_FALSE(manager.invoke(id, nullptr));
+
+    // 恢复原状态，避免影响后续用例
+    EXPECT_EQ(manager.setToolEnabled(id, original), eNoError);
+    ASSERT_TRUE(manager.tool(id) != nullptr);
+    EXPECT_EQ(manager.tool(id)->enabled(), original);
+}
+
 TEST(UiToolPluginManager, DiscoverExamplePluginWithoutLoading)
 {
     // 示例插件与本测试位于同一输出目录；未构建示例插件时跳过本用例

@@ -137,8 +137,15 @@ void UiMissionAnalysisWindow::setupPluginToolsMenu(QMenu* menu)
     QObject::connect(toolsMenu_, &QMenu::aboutToShow, this, [this]() { syncPluginToolActions(); });
 
     // 只读插件元数据，不加载动态库
-    UiToolPluginManager::Instance().refresh();
+    UiToolPluginManager& toolManager = UiToolPluginManager::Instance();
+    toolManager.refresh();
     rebuildPluginToolsMenu();
+
+    // 启用/禁用或清单变化后立即同步菜单与工具栏里的插件动作
+    QObject::connect(&toolManager, &UiToolPluginManager::toolsChanged,
+                     this, [this]() { rebuildPluginToolsMenu(); });
+    QObject::connect(&toolManager, &UiToolPluginManager::toolEnabledChanged,
+                     this, [this](const QString&, bool) { rebuildPluginToolsMenu(); });
 }
 
 void UiMissionAnalysisWindow::rebuildPluginToolsMenu()
@@ -162,12 +169,15 @@ void UiMissionAnalysisWindow::rebuildPluginToolsMenu()
 
     for (const UiToolPluginEntry& info : tools)
     {
+        // 禁用的工具不出现在菜单里，只在管理面板中显示以便重新启用
+        if (!info.enabled())
+            continue;
+
         const QString id = QString::fromStdString(info.id());
 
         auto* action = toolsMenu_->addAction(QString::fromStdString(info.title()));
         action->setObjectName(QStringLiteral("PluginTool_%1").arg(id));
         action->setData(QString::fromStdString(info.id()));
-        action->setEnabled(info.enabled());
         if (!info.tooltip().empty())
             action->setToolTip(QString::fromStdString(info.tooltip()));
         if (!info.iconPath().empty())
@@ -203,7 +213,13 @@ void UiMissionAnalysisWindow::syncPluginToolActions()
             continue;
 
         const UiToolPluginEntry* info = manager.tool(toolId.toString().toStdString());
-        action->setEnabled(info != nullptr && info->enabled());
+        if (!info || !info->enabled())
+        {
+            // 禁用的工具不应出现在菜单里，重建一次把它移除
+            rebuildPluginToolsMenu();
+            return;
+        }
+        action->setEnabled(true);
     }
 }
 

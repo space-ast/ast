@@ -21,6 +21,7 @@
 #include "UiLanguage.hpp"
 #include "UiToolProvider.hpp"
 #include "AstUtil/FileSystem.hpp"
+#include "AstUtil/IO.hpp"
 #include "AstUtil/LibraryLoader.hpp"
 #include "AstUtil/Logger.hpp"
 #include "AstUtil/PluginLoader.hpp"
@@ -29,6 +30,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <map>
 #include <utility>
 
@@ -92,6 +94,12 @@ std::string resolveIconPath(const std::string& pluginPath, const std::string& ic
 
     const fs::path full = fs::path(pluginPath).parent_path() / iconPath;
     return fs::exists(full) ? full.string() : std::string();
+}
+
+/// @brief 默认配置文件路径：<libdir>/config/uitoolplugin.json
+std::string defaultConfigPath()
+{
+    return (fs::path(aLibDir()) / "config" / "uitoolplugin.json").string();
 }
 
 } // namespace
@@ -163,6 +171,10 @@ void UiToolPluginManager::ParseTools(const std::string& pluginPath,
         if (const JsonValue* node = findMember(object, "order"))
             order = node->toInt(100);
 
+        bool required = false;
+        if (const JsonValue* node = findMember(object, "required"))
+            required = node->toBool(false);
+
         std::string iconPath;
         if (const JsonValue* node = findMember(object, "icon"))
             iconPath = resolveIconPath(pluginPath, node->toString());
@@ -170,7 +182,7 @@ void UiToolPluginManager::ParseTools(const std::string& pluginPath,
         // 构造函数是私有的，只能在这里构造后移动进容器
         // （emplace_back 由 allocator 直接构造，访问不到私有构造）
         UiToolPluginEntry entry(id, *titleNode, std::move(tooltip),
-                                std::move(iconPath), order, api);
+                                std::move(iconPath), order, api, required);
         if (!apiCompatible)
         {
             entry.state_ = EUiToolState::eIncompatible;
@@ -186,13 +198,15 @@ UiToolPluginEntry::UiToolPluginEntry(std::string id,
                                      JsonValue tooltip,
                                      std::string iconPath,
                                      int order,
-                                     int api)
+                                     int api,
+                                     bool required)
     : id_(std::move(id))
     , title_(std::move(title))
     , tooltip_(std::move(tooltip))
     , iconPath_(std::move(iconPath))
     , order_(order)
     , api_(api)
+    , required_(required)
 {
 }
 
@@ -234,7 +248,7 @@ UiToolPluginManager& UiToolPluginManager::Instance()
 }
 
 
-errc_t UiToolPluginManager::refresh()
+errc_t UiToolPluginManager::scanPlugins()
 {
     aEnsurePluginsScanned();
 
@@ -284,7 +298,17 @@ errc_t UiToolPluginManager::refresh()
                          return lhs.id() < rhs.id();
                      });
 
+    emit toolsChanged();
     return eNoError;
+}
+
+
+errc_t UiToolPluginManager::refresh()
+{
+    errc_t rc = scanPlugins();
+    if (rc != eNoError)
+        return rc;
+    return load();
 }
 
 
@@ -317,6 +341,138 @@ const UiToolPluginEntry* UiToolPluginManager::tool(StringView id) const
     return findTool(id);
 }
 
+
+errc_t UiToolPluginManager::setToolEnabled(StringView id, bool enabled)
+{
+    UiToolPluginEntry* info = findTool(id);
+    if (!info)
+        return eErrorNotFound;
+
+    if (info->required_ && !enabled)
+        return eErrorReadonly;
+
+    if (info->enabled_ != enabled)
+    {
+        info->enabled_ = enabled;
+        emit toolEnabledChanged(QString::fromStdString(info->id()), enabled);
+    }
+    return eNoError;
+}
+
+
+errc_t UiToolPluginManager::save(JsonValue& json) const
+{
+    json.clear();
+    json.setObject();
+    for (const UiToolPluginEntry& info : tools_)
+    {
+        JsonValue item;
+        item["enabled"] = JsonValue(info.enabled());
+        json[info.id()] = std::move(item);
+    }
+    return eNoError;
+}
+
+
+errc_t UiToolPluginManager::load(const JsonValue& json)
+{
+    if (!json.isObject())
+    {
+        aWarning(_("工具插件启用状态不是 JSON 对象，已忽略"));
+        return eErrorInvalidType;
+    }
+
+    // 只更新 JSON 中列出的工具，其余工具保持原状态
+    for (UiToolPluginEntry& info : tools_)
+    {
+        if (info.required_)
+            continue;
+        const JsonValue& state = json[info.id()];
+        if (state.isNull())
+            continue;
+        // 必需工具始终保持启用，配置里的禁用项无效
+        const bool enabled = info.required_ ? true : state["enabled"].toBool();
+        if (info.enabled_ != enabled)
+        {
+            info.enabled_ = enabled;
+            emit toolEnabledChanged(QString::fromStdString(info.id()), enabled);
+        }
+    }
+    return eNoError;
+}
+
+
+errc_t UiToolPluginManager::save(StringView path) const
+{
+    if (path.empty())
+        return eErrorInvalidParam;
+
+    const std::string filepath(path);
+
+    // 父目录不存在时自动创建，方便宿主直接写到配置目录
+    std::error_code ec;
+    const fs::path file(filepath);
+    const fs::path parent = file.parent_path();
+    if (!parent.empty())
+        fs::create_directories(parent, ec);
+
+    FILE* fp = ast_fopen(filepath.c_str(), "wb");
+    if (!fp)
+    {
+        aWarning(_("无法写入工具插件启用状态文件：'%s'"), filepath.c_str());
+        return eErrorInvalidFile;
+    }
+
+    JsonValue json;
+    save(json);
+    const std::string text = json.toJsonString(2);
+    const size_t written = std::fwrite(text.data(), 1, text.size(), fp);
+    std::fclose(fp);
+
+    if (written != text.size())
+    {
+        aWarning(_("工具插件启用状态文件写入不完整：'%s'"), filepath.c_str());
+        return eErrorInvalidFile;
+    }
+    return eNoError;
+}
+
+
+errc_t UiToolPluginManager::load(StringView path)
+{
+    if (path.empty())
+        return eErrorInvalidParam;
+
+    const std::string filepath(path);
+
+    std::error_code ec;
+    if (!fs::exists(filepath, ec) || ec)
+    {
+        aWarning(_("工具插件启用状态文件不存在：'%s'"), filepath.c_str());
+        return eErrorInvalidFile;
+    }
+
+    const JsonValue json = JsonValue::FromFile(filepath);
+    return load(json);
+}
+
+
+errc_t UiToolPluginManager::save() const
+{
+    return save(defaultConfigPath());
+}
+
+
+errc_t UiToolPluginManager::load()
+{
+    const std::string path = defaultConfigPath();
+
+    std::error_code ec;
+    if (!fs::exists(path, ec) || ec)
+        return eNoError;  // 没有默认配置时保持默认状态
+
+    return load(path);
+}
 
 
 bool UiToolPluginManager::invoke(StringView key, QWidget* parent)
