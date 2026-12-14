@@ -1,5 +1,5 @@
 ///
-/// @file      testPlotLines.cpp
+/// @file      guiChartPlot1.cpp
 /// @brief     
 /// @details   
 /// @author    axel

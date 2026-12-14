@@ -1,5 +1,5 @@
 ///
-/// @file      testUiCommandEditor.cpp
+/// @file      guiCommandEditor.cpp
 /// @brief     测试 UiCommandEditor — RTTI 类型切换、编辑页面匹配
 /// @author    axel
 /// @date      2026-05-17
@@ -57,7 +57,7 @@ int main(int argc, char* argv[])
 
     // 1. InitialState
     {
-        auto* obj = aNewObject<InitialState>();
+        SharedPtr<InitialState> obj = aNewObject<InitialState>();
         obj->setName("TestInit");
         editor.editCommand(obj);
 
@@ -69,7 +69,7 @@ int main(int argc, char* argv[])
 
     // 2. Propagate
     {
-        auto* obj = aNewObject<Propagate>();
+        SharedPtr<Propagate> obj = aNewObject<Propagate>();
         obj->setName("TestProp");
         obj->setMaxPropTime(12345);
         editor.editCommand(obj);
@@ -81,7 +81,7 @@ int main(int argc, char* argv[])
 
     // 3. Maneuver
     {
-        auto* obj = aNewObject<Maneuver>();
+        SharedPtr<Maneuver> obj = aNewObject<Maneuver>();
         obj->setName("TestManeuver");
         editor.editCommand(obj);
 
@@ -92,7 +92,7 @@ int main(int argc, char* argv[])
 
     // 4. Sequence
     {
-        auto* obj = aNewObject<Sequence>();
+        SharedPtr<Sequence> obj = aNewObject<Sequence>();
         obj->setName("TestSequence");
         obj->setRepeatCount(3);
         editor.editCommand(obj);
@@ -104,14 +104,14 @@ int main(int argc, char* argv[])
 
     // 5. TargeterSequence — IS-A Sequence，必须匹配子类
     {
-        auto* obj = aNewObject<TargeterSequence>();
+        SharedPtr<TargeterSequence> obj = aNewObject<TargeterSequence>();
         obj->setName("TestTargeter");
         obj->setRepeatCount(5);
         editor.editCommand(obj);
 
         int tgtIdx = editor.currentIndex();
         int seqIdx = [&]() {
-            auto* seq = aNewObject<Sequence>();
+            SharedPtr<Sequence> seq = aNewObject<Sequence>();
             editor.editCommand(seq);
             return editor.currentIndex();
         }();
@@ -133,7 +133,7 @@ int main(int argc, char* argv[])
 
     // 7. clear() after editing
     {
-        auto* obj = aNewObject<Propagate>();
+        SharedPtr<Propagate> obj = aNewObject<Propagate>();
         editor.editCommand(obj);
         CHECK(editor.currentIndex() != placeholderIdx,
               "clear(): 先切换到 Propagate");

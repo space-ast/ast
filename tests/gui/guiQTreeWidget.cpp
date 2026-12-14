@@ -1,5 +1,5 @@
 ///
-/// @file      testQTreeWidget.cpp
+/// @file      guiQTreeWidget.cpp
 /// @brief     QTreeWidget 基础用法示例
 /// @author    Aist
 /// @date      2026-05-28
@@ -23,7 +23,7 @@
 
 int main(int argc, char* argv[])
 {
-    printf("testQTreeWidget.cpp\n");
+    printf("guiQTreeWidget.cpp\n");
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QApplication app(argc, argv);
     qDebug() << QStyleFactory::keys();

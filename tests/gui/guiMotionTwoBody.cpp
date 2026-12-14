@@ -1,5 +1,5 @@
 ///
-/// @file      testUiMotionTwoBody.cpp
+/// @file      guiMotionTwoBody.cpp
 /// @brief     测试二体运动模型UI组件
 /// @author    axel
 /// @date      2026-03-31
@@ -29,13 +29,16 @@
 
 AST_NAMESPACE_BEGIN
 
-int testUiMotionTwoBody()
+int guiMotionTwoBody()
 {
-    aInitialize();
     int argc = 0;
     char** argv = nullptr;
     QApplication app(argc, argv);
-    
+    aInitialize();
+
+    SharedPtr<MotionTwoBody> motionTwoBody = MotionTwoBody::New();
+    SharedPtr<StateCartesian> stateCartesian = StateCartesian::New();
+
     // 创建主窗口
     QMainWindow mainWindow;
     mainWindow.setWindowTitle("测试二体运动模型UI组件");
@@ -49,17 +52,11 @@ int testUiMotionTwoBody()
     UiMotionTwoBody* uiMotionTwoBody = new UiMotionTwoBody(centralWidget);
     mainLayout->addWidget(uiMotionTwoBody);
     
-    // 创建MotionTwoBody对象
-    MotionTwoBody* motionTwoBody = MotionTwoBody::New();
-    
     // 设置给UI组件
     uiMotionTwoBody->setMotionTwoBody(motionTwoBody);
     
     auto earth = aGetEarth();
 
-    // 创建StateCartesian对象
-    StateCartesian* stateCartesian = StateCartesian::New();
-    
     // 设置初始状态
     stateCartesian->setX(6678137.0);
     stateCartesian->setY(0.0);
@@ -89,7 +86,7 @@ AST_NAMESPACE_END
 
 int main()
 {
-    return _AST testUiMotionTwoBody();
+    return _AST guiMotionTwoBody();
 }
 #else
 #include <stdio.h>

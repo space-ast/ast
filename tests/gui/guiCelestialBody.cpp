@@ -1,5 +1,5 @@
 ///
-/// @file      testUiCelestialBody.cpp
+/// @file      guiCelestialBody.cpp
 /// @brief     测试 UiCelestialBody 类
 /// @author    Aist
 /// @date      2026-04-10
@@ -19,7 +19,7 @@ AST_USING_NAMESPACE
 
 int main(int argc, char* argv[])
 {
-    printf("testUiCelestialBody.cpp\n");
+    printf("guiCelestialBody.cpp\n");
     QApplication app(argc, argv);
     
     QMainWindow window;
@@ -38,7 +38,7 @@ int main(int argc, char* argv[])
     layout->addLayout(buttonLayout);
     
     // 创建天体
-    auto* body = new CelestialBody();
+    SharedPtr<CelestialBody> body = new CelestialBody();
     body->setName("Earth");
     body->setJplSpiceId(399);
     uiCelestialBody->setCelestialBody(body);

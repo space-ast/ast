@@ -1,5 +1,5 @@
 ///
-/// @file      testUiVariableList.cpp
+/// @file      guiVariableList.cpp
 /// @brief     UiVariableList 交互式测试
 /// @details   ~
 /// @author    axel

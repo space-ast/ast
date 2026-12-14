@@ -89,6 +89,9 @@ end
 -- 添加包含目录
 add_includedirs("include")
 
+-- 添加编译宏定义
+add_defines("AST_BUILD")
+
 -- 添加编译规则
 -- 内置规则
 add_rules(
@@ -242,7 +245,11 @@ else
     --   >=4.4.1 修复了 4.4.0 的问题：AstPy.i 限定了 Py_LIMITED_API=3.5，而 4.4.0 只按 Python 头文件
     --         版本判断能否直接调用 3.13 新增 API（PyImport_AddModuleRef、PyType_GetFullyQualifiedName 等），
     --         这些 API 在 Py_LIMITED_API=3.5 下不会被声明，导致生成的 AstPy.cpp 编译失败。
-    add_requires("gtest <=1.12.1", {optional = true, configs = {cmake = false}})    -- 可选的gtest库，用于单元测试，gtest v1.12.1 for c++11
+    add_requires("gtest", {optional = true})                                        -- 可选的gtest库，用于单元测试
+    add_requires("fuzztest", {optional = true})                                     -- 可选的fuzztest库，用于模糊测试，需要 C++17
+    add_requireconfs("gtest", {override  = true, version = "v1.12.1"})              -- gtest <= v1.12.1 for c++11
+    add_requireconfs("**.gtest", {override  = true, version = "v1.12.1"})           -- gtest <= v1.12.1 for c++11
+    add_requireconfs("**.abseil", {override  = true, version = "latest"})           -- latest abseil for header "absl/random/mocking_access.h"
     add_requires("benchmark", {optional = true})                                    -- 可选的benchmark库，用于性能测试
     add_requires("replxx", {optional = true})                                       -- 可选的replxx库，用于命令行交互
     -- add_requires("openscenegraph", {optional = true, configs = {shared = true}})    -- 可选的OpenSceneGraph库，共享库版本，用于图形渲染

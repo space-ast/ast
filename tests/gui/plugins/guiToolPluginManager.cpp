@@ -1,5 +1,5 @@
 ///
-/// @file      testUiToolPluginManager.cpp
+/// @file      guiToolPluginManager.cpp
 /// @brief     界面工具插件管理器测试
 /// @details   验证元数据解析（多语言、字段校验、坏条目跳过）与刷新接口的幂等性
 /// @author    axel

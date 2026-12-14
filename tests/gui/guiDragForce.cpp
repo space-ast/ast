@@ -11,18 +11,13 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     
     // 创建大气阻力模型对象
-    auto dragForce = new DragForce();
+    SharedPtr<DragForce> dragForce = new DragForce();
     
     // 创建界面
-    UiDragForce ui(dragForce);
+    UiDragForce ui(dragForce.get());
     ui.show();
     
-    int result = app.exec();
-    
-    // 清理内存
-    dragForce->destruct();
-    
-    return result;
+    return app.exec();
 }
 #else
 #include <stdio.h>

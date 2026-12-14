@@ -1,5 +1,5 @@
 ///
-/// @file      testUiSTKEphemerisFileWriter.cpp
+/// @file      guiSTKEphemerisFileWriter.cpp
 /// @brief     测试 STK 星历文件导出界面
 /// @details   构造样例星历并绑定到 UiSTKEphemerisFileWriter，
 ///            调用 exportTo 以 STK .e 格式导出临时文件并校验文件内容。
@@ -92,9 +92,11 @@ bool verifyStkFile(const QString& filepath)
 
 int main(int argc, char* argv[])
 {
-    printf("testUiSTKEphemerisFileWriter.cpp\n");
+    printf("guiSTKEphemerisFileWriter.cpp\n");
     aInitialize();   // 初始化运行环境（天体、坐标系等），供 STK 导出解析中心天体
     aQAppInit(argc, argv);
+
+    SharedPtr<EphemerisLagrangeVar> ephemeris = makeSampleEphemeris();
 
     QMainWindow window;
     QWidget* central = new QWidget(&window);
@@ -102,7 +104,7 @@ int main(int argc, char* argv[])
 
     // 创建导出界面并绑定样例星历
     auto* form = new UiSTKEphemerisFileWriter(central);
-    form->setEphemeris(makeSampleEphemeris());
+    form->setEphemeris(ephemeris);
     layout->addWidget(form);
 
     // 手动导出 + 校验按钮

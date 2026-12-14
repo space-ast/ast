@@ -1,5 +1,5 @@
 ///
-/// @file      testUiInitialState.cpp
+/// @file      guiInitialState.cpp
 /// @brief     交互式测试 UiInitialState — 状态类型切换、笛卡尔/开普勒编辑
 /// @author    axel
 /// @date      2026-05-17
@@ -40,10 +40,10 @@ int main(int argc, char* argv[])
     QApplication app(argc, argv);
 
     // ---- 构造测试数据 ----
-    auto* init = aNewObject<InitialState>();
+    SharedPtr<InitialState> init = aNewObject<InitialState>();
     init->setName("TestInitialState");
 
-    auto* scState = SpacecraftState::NewDefault();
+    SharedPtr<SpacecraftState> scState = SpacecraftState::NewDefault();
     // SpacecraftState::NewDefault 创建 Keplerian 状态
 
     // ---- 主窗口 ----
@@ -115,7 +115,7 @@ int main(int argc, char* argv[])
 
     QObject::connect(verifyBtn, &QPushButton::clicked, [editor, init, infoLabel]() {
         auto* got = editor->getInitialState();
-        if (got == init)
+        if (got == init.get())
             infoLabel->setText(QString::fromUtf8("✓ getInitialState() 返回正确对象"));
         else
             infoLabel->setText(QString::fromUtf8("✗ getInitialState() 返回错误对象"));
