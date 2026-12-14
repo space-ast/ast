@@ -20,6 +20,7 @@
 #include "UiLanguage.hpp"
 
 #include <QLocale>
+#include <QDebug>
 
 #include <cctype>
 #include <cstdlib>
@@ -60,8 +61,9 @@ std::string aUiCurrentLanguage()
         if (*env)
             return normalizeLanguage(env);
     }
-
-    return normalizeLanguage(QLocale::system().name().toStdString());
+    g_requestedLanguage = normalizeLanguage(QLocale::system().name().toStdString());
+    qDebug() << "AST_UI_LANG not set, using system locale:" << QLocale::system().name();
+    return g_requestedLanguage;
 }
 
 
