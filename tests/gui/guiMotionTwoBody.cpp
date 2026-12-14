@@ -31,10 +31,10 @@ AST_NAMESPACE_BEGIN
 
 int guiMotionTwoBody()
 {
-    aInitialize();
     int argc = 0;
     char** argv = nullptr;
     QApplication app(argc, argv);
+    aInitialize();
 
     SharedPtr<MotionTwoBody> motionTwoBody = MotionTwoBody::New();
     SharedPtr<StateCartesian> stateCartesian = StateCartesian::New();

@@ -34,9 +34,10 @@ AST_USING_NAMESPACE
 
 int main(int argc, char* argv[])
 {
-    aInitialize();
     printf("guiStateKeplerian.cpp\n");
+
     QApplication app(argc, argv);
+    aInitialize();
     
     QMainWindow window;
     QWidget* centralWidget = new QWidget(&window);

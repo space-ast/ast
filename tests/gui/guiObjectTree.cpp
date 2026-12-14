@@ -51,9 +51,10 @@ AST_USING_NAMESPACE
 
 int main(int argc, char* argv[])
 {
-    aInitialize();
     printf("guiObjectTree.cpp\n");
+
     QApplication app(argc, argv);
+    aInitialize();
 
     // 创建原有通用对象树并注册到 ObjectManager
     auto* rootObj = StateCartesian::New();
