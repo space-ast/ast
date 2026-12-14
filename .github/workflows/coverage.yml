@@ -76,13 +76,13 @@ jobs:
 
       - name: 准备超长数据目录
         timeout-minutes: 15
-        run: xmake run PrepareLongPathData
+        run: xmake run prepare-longpath-data
 
       # 先跑一次 --check，确认 aDataDir 等没有静默回退到默认目录
       - name: 执行超长数据目录测试
         timeout-minutes: 90
         run: |
-          xmake run PrepareLongPathData --check
+          xmake run prepare-longpath-data --check
           xmake test --output-on-failure
 
       - name: 收集覆盖率信息
