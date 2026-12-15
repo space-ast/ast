@@ -201,7 +201,10 @@ void UiToolPluginManagerPanel::setupUi()
     toolsView_->setColumnCount(4);
     toolsView_->setHeaderLabels({ tr("工具"), tr("ID"), tr("插件"), tr("状态") });
     toolsView_->setRootIsDecorated(false);
-    toolsView_->setAlternatingRowColors(true);
+    // 避免 QSS 没有定义 QTreeWidget 的 alternate-background-color 的情况下
+    // 交替行默认使用系统调色板的浅色背景，在深色皮肤下与文字颜色冲突
+    // 这里保持单色背景，让程序 QSS 的 QTreeWidget 规则统一控制
+    toolsView_->setAlternatingRowColors(false);
     toolsView_->setUniformRowHeights(true);
     toolsView_->setIconSize(QSize(16, 16));
     toolsView_->setSelectionMode(QAbstractItemView::SingleSelection);
