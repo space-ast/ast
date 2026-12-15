@@ -51,8 +51,16 @@ AST_PLUGIN_METADATA_JSON(IUiToolProvider, R"json(
   "api": 1,
   "tools": {
     "data_update": {
-      "title":   { "zh": "动态数据更新", "en": "Data Update" },
-      "tooltip": { "zh": "查看数据文件状态并更新动态数据", "en": "View data file status and update dynamic data" },
+      "title": { 
+        "zh": "动态数据更新", 
+        "en": "Data Update", 
+        "es": "Actualización de datos" 
+      },
+      "tooltip": { 
+        "zh": "查看数据文件状态并更新动态数据", 
+        "en": "View data file status and update dynamic data", 
+        "es": "Ver el estado de los archivos de datos y actualizar los datos dinámicos" 
+      },
       "order": 20
     }
   }

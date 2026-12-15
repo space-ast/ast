@@ -80,9 +80,17 @@ AST_PLUGIN_METADATA_JSON(IUiToolProvider, R"json(
   "api": 1,
   "tools": {
     "plugin-manager": {
-      "title":   { "zh": "插件管理", "en": "Plugin Manager" },
-      "tooltip": { "zh": "查看、启用或禁用已安装的工具插件", "en": "View, enable or disable installed tool plugins" },
-      "order": 999,
+      "title": { 
+        "zh": "插件管理", 
+        "en": "Plugin Manager", 
+        "es": "Administrador de complementos" 
+      },
+      "tooltip": { 
+        "zh": "查看、启用或禁用已安装的工具插件", 
+        "en": "View, enable or disable installed tool plugins", 
+        "es": "Ver, habilitar o deshabilitar los complementos de herramientas instalados" 
+      },
+      "order": -999,
       "required": true
     }
   }
