@@ -61,12 +61,10 @@ errc_t PluginRegistry::scanDirectory(StringView dir, Span<const StringView> name
 
     for (const fs::directory_entry& entry : fs::directory_iterator(dirPath))
     {
+        if (!aIsLibrary(entry.path().string()))
+            continue;
         if (!fs::is_regular_file(entry.status()))
             continue;
-        fs::path filename = entry.path().filename();
-        if (!aIsLibrary(filename.string()))
-            continue;
-
         #ifdef _WIN32
         {
             // windows 下，release 和 debug 版本不能混用
@@ -87,11 +85,11 @@ errc_t PluginRegistry::scanDirectory(StringView dir, Span<const StringView> name
 
         if (!namePrefixes.empty())
         {
-            const std::string& filenameString = filename.string();
+            const fs::path filename = entry.path().filename();
             bool prefixMatched = false;
             for (const StringView& prefix : namePrefixes)
             {
-                if (StringView(filenameString).starts_with(prefix))
+                if (StringView(filename.string()).starts_with(prefix))
                 {
                     prefixMatched = true;
                     break;

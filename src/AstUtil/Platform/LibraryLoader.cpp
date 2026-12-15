@@ -362,14 +362,14 @@ std::string aGetModuleFilePath(void* lib)
 }
 
 
-bool aIsLibrary(StringView fileName)
+bool aIsLibrary(StringView filepath)
 {
 #if defined(_WIN32) || defined(_WIN64)
-    return fileName.ends_with(".dll");
+    return filepath.ends_with(".dll");
 #elif defined(__linux__)
-    return fileName.ends_with(".so");
+    return filepath.ends_with(".so");
 #elif defined(__APPLE__)
-    return fileName.ends_with(".dylib");
+    return filepath.ends_with(".dylib");
 #else
     aWarning(_("未知平台或该平台不支持动态库"));
     return false;
