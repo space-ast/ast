@@ -201,6 +201,7 @@ errc_t aScanPlugins()
     const std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
 #endif
 
+#if defined(_AST_ENABLE_PLUGINS_DIRECTORY)
     bool foundPluginsDir = false;
 
     const std::string bases[] = { aExeDir(), aLibDir() };
@@ -218,6 +219,7 @@ errc_t aScanPlugins()
     }
 
     if (!foundPluginsDir)
+#endif
     {
         // 回退到库目录，按产物的命名习惯搜索名称以 AstPlugin 开头的库：
         //   MSVC 产物没有 lib 前缀，形如 AstPluginXXX.dll
