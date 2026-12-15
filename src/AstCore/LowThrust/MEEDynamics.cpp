@@ -24,37 +24,106 @@
 AST_NAMESPACE_BEGIN
 
 
-void mee_dynamics(const double mee[6], double acc_rtn[3], double gm, double mee_dot[6])
+namespace {
+
+/// @brief MEE Gauss 变分方程中与推力加速度相关的系数，以及二体引起的 L 变化率
+struct MEEThrustTerms
+{
+	double D6{};		///< 二体引起的 L 变化率
+	double B[6][3]{};	///< 推力加速度系数矩阵
+};
+
+/// @brief 由 MEE 状态计算 Gauss 变分方程中与推力加速度相关的系数
+static MEEThrustTerms mee_thrust_terms(const double mee[6], double gm)
 {
 	const double p = mee[0], f = mee[1], g = mee[2], h = mee[3], k = mee[4], L = mee[5]; //, m = x[6];
 
-	double cl = cos(L);
-	double sl = sin(L);
-	double w = 1.0 + f * cl + g * sl;
-	double s2 = 1.0 + h * h + k * k;
-	double aa = sqrt(p / gm);
-	double aaw = aa / w;
-	double s3c4 = h * sl - k * cl;
+	const double cl = cos(L);
+	const double sl = sin(L);
+	const double w = 1.0 + f * cl + g * sl;
+	const double s2 = 1.0 + h * h + k * k;
+	const double aa = sqrt(p / gm);
+	const double aaw = aa / w;
+	const double s3c4 = h * sl - k * cl;
 
-	double D6 = sqrt(gm * p) * w * w / p / p;
+	MEEThrustTerms terms{};
+	terms.D6 = sqrt(gm * p) * w * w / p / p;
+	terms.B[0][1] = aaw * 2.0 * p;
+	terms.B[1][0] = aa * sl;
+	terms.B[1][1] = aaw * ((1.0 + w) * cl + f);
+	terms.B[2][0] = -aa * cl;
+	terms.B[2][1] = aaw * ((1.0 + w) * sl + g);
+	terms.B[3][2] = aaw * s2 * cl / 2.0;
+	terms.B[4][2] = aaw * s2 * sl / 2.0;
+	terms.B[5][2] = aaw * s3c4;
+	terms.B[2][2] = terms.B[5][2] * f;
+	terms.B[1][2] = -terms.B[5][2] * g;
+	return terms;
+}
 
-	double M12 = aaw * 2.0 * p;
-	double M21 = aa * sl;
-	double M22 = aaw * ((1.0 + w) * cl + f);
-	double M31 = -aa * cl;
-	double M32 = aaw * ((1.0 + w) * sl + g);
-	double M43 = aaw * s2 * cl / 2.0;
-	double M53 = aaw * s2 * sl / 2.0;
-	double M63 = aaw * s3c4;
-	double M33 = M63 * f;
-	double M23 = -M63 * g;
+} // namespace
 
-	mee_dot[0] = M12 * acc_rtn[1];
-	mee_dot[1] = M21 * acc_rtn[0] + M22 * acc_rtn[1] + M23 * acc_rtn[2];
-	mee_dot[2] = M31 * acc_rtn[0] + M32 * acc_rtn[1] + M33 * acc_rtn[2];
-	mee_dot[3] = M43 * acc_rtn[2];
-	mee_dot[4] = M53 * acc_rtn[2];
-	mee_dot[5] = M63 * acc_rtn[2] + D6;
+
+void mee_dynamics(const double mee[6], double acc_rtn[3], double gm, double mee_dot[6])
+{
+	const MEEThrustTerms terms = mee_thrust_terms(mee, gm);
+
+	mee_dot[0] = terms.B[0][1] * acc_rtn[1];
+	mee_dot[1] = terms.B[1][0] * acc_rtn[0] + terms.B[1][1] * acc_rtn[1] + terms.B[1][2] * acc_rtn[2];
+	mee_dot[2] = terms.B[2][0] * acc_rtn[0] + terms.B[2][1] * acc_rtn[1] + terms.B[2][2] * acc_rtn[2];
+	mee_dot[3] = terms.B[3][2] * acc_rtn[2];
+	mee_dot[4] = terms.B[4][2] * acc_rtn[2];
+	mee_dot[5] = terms.B[5][2] * acc_rtn[2] + terms.D6;
+}
+
+
+void mee_thrust_matrix(const double mee[6], double gm, double mat_b[6][3])
+{
+	const MEEThrustTerms terms = mee_thrust_terms(mee, gm);
+
+	mat_b[0][0] = terms.B[0][0];	mat_b[0][1] = terms.B[0][1];	mat_b[0][2] = terms.B[0][2];
+	mat_b[1][0] = terms.B[1][0];	mat_b[1][1] = terms.B[1][1];	mat_b[1][2] = terms.B[1][2];
+	mat_b[2][0] = terms.B[2][0];	mat_b[2][1] = terms.B[2][1];	mat_b[2][2] = terms.B[2][2];
+	mat_b[3][0] = terms.B[3][0];	mat_b[3][1] = terms.B[3][1];	mat_b[3][2] = terms.B[3][2];
+	mat_b[4][0] = terms.B[4][0];	mat_b[4][1] = terms.B[4][1];	mat_b[4][2] = terms.B[4][2];
+	mat_b[5][0] = terms.B[5][0];	mat_b[5][1] = terms.B[5][1];	mat_b[5][2] = terms.B[5][2];
+}
+
+
+double mee_switch_function(const double mee[6], const double costate[6], double gm, double switch_rtn[3])
+{
+	double mat_b[6][3];
+	mee_thrust_matrix(mee, gm, mat_b);
+
+	// s = Bᵀ·λ
+	switch_rtn[0] = mat_b[1][0] * costate[1] + mat_b[2][0] * costate[2];
+	switch_rtn[1] = mat_b[0][1] * costate[0] + mat_b[1][1] * costate[1] + mat_b[2][1] * costate[2];
+	switch_rtn[2] = mat_b[1][2] * costate[1] + mat_b[2][2] * costate[2] + mat_b[3][2] * costate[3] + mat_b[4][2] * costate[4] + mat_b[5][2] * costate[5];
+
+	return sqrt(switch_rtn[0] * switch_rtn[0] + switch_rtn[1] * switch_rtn[1] + switch_rtn[2] * switch_rtn[2]);
+}
+
+
+void mee_time_optimal_acceleration(const double mee[6], const double costate[6], double gm, double acc_max, double acc_rtn[3])
+{
+	double switch_rtn[3];
+	const double switch_norm = mee_switch_function(mee, costate, gm, switch_rtn);
+
+	if (switch_norm > 0.0)
+	{
+		// u* = -acc_max·s/‖s‖，即推力以最大幅值沿开关函数反方向施加
+		const double k = -acc_max / switch_norm;
+		acc_rtn[0] = k * switch_rtn[0];
+		acc_rtn[1] = k * switch_rtn[1];
+		acc_rtn[2] = k * switch_rtn[2];
+	}
+	else
+	{
+		// 奇异弧：开关函数为零，推力方向不定
+		acc_rtn[0] = 0.0;
+		acc_rtn[1] = 0.0;
+		acc_rtn[2] = 0.0;
+	}
 }
 
 
