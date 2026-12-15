@@ -29,6 +29,7 @@
 #include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPalette>
 #include <QPushButton>
 #include <QSignalBlocker>
@@ -531,6 +532,7 @@ void UiToolPluginManagerPanel::onRunClicked()
                                    ? toQString(info->error())
                                    : tr("工具未能运行（可能已被禁用或接口不兼容）。");
         detailLabel_->setText(reason);
+        QMessageBox::warning(this, tr("插件工具"), reason);
     }
 
     emit toolInvoked(toQString(id), ok);
