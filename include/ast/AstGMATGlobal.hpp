@@ -1,0 +1,1 @@
+#include "AstGMAT/AstGMATGlobal.hpp"

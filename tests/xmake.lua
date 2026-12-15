@@ -10,6 +10,7 @@ add_deps(
     "AstSPICE",
     "AstSim",
     "AstLoader",
+    "AstGMAT",
     "AstHarness",
     "AstAgent",
     "AstCmd",
