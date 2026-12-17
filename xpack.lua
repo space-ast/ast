@@ -11,7 +11,7 @@ xpack("ast")
         "srczip", "srctargz", "runself", "srpm", "deb"  -- 源文件包格式
     )
     -- 添加工程目标
-    add_targets("ascript", "AppCLI", "AppMissionAnalysis")
+    add_targets("script", "cli", "toolkit")
     -- 源文件安装包的文件
     add_sourcefiles("(src/**)")
     add_sourcefiles("(plugins/**)")

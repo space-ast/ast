@@ -35,6 +35,9 @@ namespace
 /// @note 只由 aUiSetLanguage() 写入、aUiCurrentLanguage() 读取，约定仅在主线程使用
 std::string g_requestedLanguage;
 
+/// @brief 系统区域回退缓存，与显式设置/环境变量分开保存
+std::string g_systemLanguage;
+
 /// @brief 归一化语言码：截断到第一个 '-' 或 '_' 之前，并转小写
 /// @details "zh_CN"、"zh-CN"、"ZH" 都会归一化成 "zh"
 std::string normalizeLanguage(StringView lang)
@@ -61,9 +64,12 @@ std::string aUiCurrentLanguage()
         if (*env)
             return normalizeLanguage(env);
     }
-    g_requestedLanguage = normalizeLanguage(QLocale::system().name().toStdString());
-    qDebug() << "AST_UI_LANG not set, using system locale:" << QLocale::system().name();
-    return g_requestedLanguage;
+    if (g_systemLanguage.empty())
+    {
+        g_systemLanguage = normalizeLanguage(QLocale::system().name().toStdString());
+        qDebug() << "AST_UI_LANG not set, using system locale:" << QLocale::system().name();
+    }
+    return g_systemLanguage;
 }
 
 

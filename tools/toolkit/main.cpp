@@ -20,6 +20,7 @@
 
 #include "AstUiCore/UiToolkitWindow.hpp"
 #include "AstUiUtil/UiLanguage.hpp"
+#include "AstUtil/StartupExtension.hpp"
 
 #include <QApplication>
 
@@ -39,6 +40,9 @@ int main(int argc, char *argv[])
 
     // 显示主窗口
     mainWindow.showMaximized();
+
+    // 主窗口已显示，运行已注册的启动扩展
+    aRunStartupExtensions();
 
     // 运行应用程序事件循环
     return app.exec();

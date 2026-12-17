@@ -71,7 +71,6 @@ public:
     /// @param id 工具 id
     /// @param enabled 是否启用
     /// @return 成功返回 true；工具不存在返回 false
-    /// @note 只影响运行期状态，不写入配置文件
     bool setToolEnabled(StringView id, bool enabled);
 
 Q_SIGNALS:

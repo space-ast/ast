@@ -191,6 +191,8 @@ for _, file in ipairs(asc_files) do
                     end
                 end
                 return ok == 0
+            else
+                print("target 'script' not found, skip")
             end
         end
         on_test(run)

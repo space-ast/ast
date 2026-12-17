@@ -35,24 +35,24 @@ errc_t aRunStartupExtensions()
         if (!loader)
             continue;
 
-        PluginInstance* instance = loader->instance();
-        if (!instance)
-        {
-            aWarning(_("启动扩展加载失败：'%s'"), loader->filepath().c_str());
-            ret = eError;
-            continue;
-        }
-
-        IStartupExtension* extension = aPluginCast<IStartupExtension>(instance);
-        if (!extension)
-        {
-            aError(_("启动扩展接口类型不匹配：期望 IStartupExtension：'%s'"), loader->filepath().c_str());
-            ret = eError;
-            continue;
-        }
-
         try
         {
+            PluginInstance* instance = loader->instance();
+            if (!instance)
+            {
+                aWarning(_("启动扩展加载失败：'%s'"), loader->filepath().c_str());
+                ret = eError;
+                continue;
+            }
+
+            IStartupExtension* extension = aPluginCast<IStartupExtension>(instance);
+            if (!extension)
+            {
+                aError(_("启动扩展接口类型不匹配：期望 IStartupExtension：'%s'"), loader->filepath().c_str());
+                ret = eError;
+                continue;
+            }
+
             extension->onStartup();
         }
         catch (...)

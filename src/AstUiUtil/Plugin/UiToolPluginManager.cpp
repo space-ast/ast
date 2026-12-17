@@ -282,7 +282,8 @@ errc_t UiToolPluginManager::scanPlugins()
             {
                 if (old.id() == info.id())
                 {
-                    info.enabled_ = old.enabled_;
+                    // 必需工具始终保持启用；即使同 id 的旧条目是可选的且已被禁用
+                    info.enabled_ = info.required_ ? true : old.enabled_;
                     break;
                 }
             }
@@ -381,7 +382,7 @@ errc_t UiToolPluginManager::load(const JsonValue& json)
         aWarning(_("工具插件启用状态不是 JSON 对象，已忽略"));
         return eErrorInvalidType;
     }
-
+    bool changed = false;
     // 只更新 JSON 中列出的工具，其余工具保持原状态
     for (UiToolPluginEntry& info : tools_)
     {
@@ -391,13 +392,15 @@ errc_t UiToolPluginManager::load(const JsonValue& json)
         if (state.isNull())
             continue;
         // 必需工具始终保持启用，配置里的禁用项无效
-        const bool enabled = info.required_ ? true : state["enabled"].toBool();
+        const bool enabled = state["enabled"].toBool();
         if (info.enabled_ != enabled)
         {
             info.enabled_ = enabled;
-            emit toolEnabledChanged(QString::fromStdString(info.id()), enabled);
+            changed = true;
         }
     }
+    if(changed)
+        emit toolsChanged();
     return eNoError;
 }
 
