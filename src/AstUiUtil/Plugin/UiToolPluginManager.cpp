@@ -419,7 +419,9 @@ errc_t UiToolPluginManager::save(StringView path) const
     if (!parent.empty())
         fs::create_directories(parent, ec);
 
-    FILE* fp = ast_fopen(filepath.c_str(), "wb");
+    // 先写同目录临时文件，完整写入后再替换目标，避免并发读取到半写的 JSON
+    const fs::path temp(filepath + ".tmp");
+    FILE* fp = ast_fopen(temp.string().c_str(), "wb");
     if (!fp)
     {
         aWarning(_("无法写入工具插件启用状态文件：'%s'"), filepath.c_str());
@@ -430,11 +432,20 @@ errc_t UiToolPluginManager::save(StringView path) const
     save(json);
     const std::string text = json.toJsonString(2);
     const size_t written = std::fwrite(text.data(), 1, text.size(), fp);
-    std::fclose(fp);
+    const bool writeOk = (written == text.size());
+    const bool closeOk = (std::fclose(fp) == 0);
 
-    if (written != text.size())
+    if (!writeOk || !closeOk)
     {
         aWarning(_("工具插件启用状态文件写入不完整：'%s'"), filepath.c_str());
+        fs::remove(temp);
+        return eErrorInvalidFile;
+    }
+
+    if (!fs::rename(temp, file))
+    {
+        aWarning(_("无法替换工具插件启用状态文件：'%s'"), filepath.c_str());
+        fs::remove(temp);
         return eErrorInvalidFile;
     }
     return eNoError;
