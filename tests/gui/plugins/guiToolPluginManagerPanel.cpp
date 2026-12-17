@@ -54,11 +54,21 @@ TEST(UiToolPluginManagerPanel, ToggleToolEnabled)
     UiToolPluginManager& manager = UiToolPluginManager::Instance();
     manager.refresh();
 
-    // 未构建示例插件时没有工具可测，跳过
-    if (manager.tools().empty())
+    // 必需工具不能被禁用，必须选择可选工具来测试禁用
+    std::string id;
+    for (const UiToolPluginEntry& tool : manager.tools())
+    {
+        if (!tool.required())
+        {
+            id = tool.id();
+            break;
+        }
+    }
+
+    // 未构建示例插件时没有可选工具可测，跳过
+    if (id.empty())
         return;
 
-    const std::string id = manager.tools().front().id();
     const bool original = manager.tool(id)->enabled();
 
     UiToolPluginManagerPanel panel;
@@ -71,8 +81,9 @@ TEST(UiToolPluginManagerPanel, ToggleToolEnabled)
 
     QTreeWidget* view = panel.findChild<QTreeWidget*>(QStringLiteral("ToolPluginList"));
     ASSERT_TRUE(view != nullptr);
-    ASSERT_TRUE(view->topLevelItemCount() > 0);
-    EXPECT_TRUE(view->topLevelItem(0)->checkState(0) == Qt::Unchecked);
+    const QList<QTreeWidgetItem*> rows = view->findItems(QString::fromStdString(id), Qt::MatchExactly, 1);
+    ASSERT_TRUE(rows.size() == 1);
+    EXPECT_TRUE(rows.first()->checkState(0) == Qt::Unchecked);
 
     // 不存在的工具不能改状态，面板也不应误报成功
     EXPECT_FALSE(panel.setToolEnabled("__missing__", true));
@@ -88,10 +99,18 @@ TEST(UiToolPluginManagerPanel, RefreshKeepsEnabledState)
     UiToolPluginManager& manager = UiToolPluginManager::Instance();
     manager.refresh();
 
-    if (manager.tools().empty())
+    std::string id;
+    for (const UiToolPluginEntry& tool : manager.tools())
+    {
+        if (!tool.required())
+        {
+            id = tool.id();
+            break;
+        }
+    }
+    if (id.empty())
         return;  // 未构建示例插件时跳过
 
-    const std::string id = manager.tools().front().id();
     const bool original = manager.tool(id)->enabled();
 
     UiToolPluginManagerPanel panel;
@@ -105,8 +124,9 @@ TEST(UiToolPluginManagerPanel, RefreshKeepsEnabledState)
 
     QTreeWidget* view = panel.findChild<QTreeWidget*>(QStringLiteral("ToolPluginList"));
     ASSERT_TRUE(view != nullptr);
-    ASSERT_TRUE(view->topLevelItemCount() > 0);
-    EXPECT_TRUE(view->topLevelItem(0)->checkState(0) == Qt::Unchecked);
+    const QList<QTreeWidgetItem*> rows = view->findItems(QString::fromStdString(id), Qt::MatchExactly, 1);
+    ASSERT_TRUE(rows.size() == 1);
+    EXPECT_TRUE(rows.first()->checkState(0) == Qt::Unchecked);
 
     EXPECT_TRUE(panel.setToolEnabled(id, original));
 }

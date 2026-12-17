@@ -226,18 +226,31 @@ TEST(UiToolPluginManager, SetToolEnabled)
     UiToolPluginManager& manager = UiToolPluginManager::Instance();
     manager.refresh();
 
-    // 未构建示例插件时没有工具可测，跳过
-    if (manager.tools().empty())
-        return;
-
-    const std::string id = manager.tools().front().id();
-    const bool original = manager.tool(id)->enabled();
-
     // 不存在的 id 应返回未找到，而不是静默成功
     EXPECT_EQ(manager.setToolEnabled("__missing__", true), eErrorNotFound);
 
-    EXPECT_EQ(manager.setToolEnabled(id, false), eNoError);
+    // 必需工具不能被禁用，必须选择可选工具来测试禁用
+    std::string id;
+    for (const UiToolPluginEntry& tool : manager.tools())
+    {
+        if (!tool.required())
+        {
+            id = tool.id();
+            break;
+        }
+    }
+
+    // 未构建示例插件时没有可选工具可测，跳过
+    if (id.empty())
+        return;
+
     const UiToolPluginEntry* info = manager.tool(id);
+    ASSERT_TRUE(info != nullptr);
+    const bool original = info->enabled();
+
+    EXPECT_EQ(manager.setToolEnabled(id, true), eNoError);
+    EXPECT_EQ(manager.setToolEnabled(id, false), eNoError);
+    info = manager.tool(id);
     ASSERT_TRUE(info != nullptr);
     EXPECT_FALSE(info->enabled());
 
