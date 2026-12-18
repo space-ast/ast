@@ -1,1 +1,0 @@
-#include "AstUiCore/UiMissionAnalysisWindow.hpp"

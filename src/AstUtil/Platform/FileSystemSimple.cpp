@@ -727,7 +727,9 @@ namespace fs_simple
     #ifdef _WIN32
         std::wstring wide_old = aMakeWin32Path(old_p.string());
         std::wstring wide_new = aMakeWin32Path(new_p.string());
-        return MoveFileW(wide_old.c_str(), wide_new.c_str()) != 0;
+        // 与 std::filesystem::rename 一致：覆盖已存在的目标文件
+        return MoveFileExW(wide_old.c_str(), wide_new.c_str(),
+                           MOVEFILE_COPY_ALLOWED | MOVEFILE_REPLACE_EXISTING) != 0;
     #else
         return ::rename(old_p.c_str(), new_p.c_str()) == 0;
     #endif

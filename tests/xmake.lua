@@ -47,10 +47,6 @@ if is_plat("windows") and has_config("with_com") then
     add_deps("AstCOM")
 end
 
-if is_plat("windows") then
-    add_cxflags("/utf-8")
-end
-
 
 set_warnings("more")
 
@@ -159,13 +155,13 @@ for _, file in ipairs(asc_files) do
     target(basename)
         -- add_files(file)
         set_kind("phony")
-        add_deps("ascript")
+        add_deps("script")
         add_tests("script")
         local run = function(target, opt)
             import("core.project.project")
             import("private.action.run.runenvs")
 
-            local target = project.target("ascript")
+            local target = project.target("script")
             if target then
                 local outfile
                 local errfile
@@ -195,6 +191,8 @@ for _, file in ipairs(asc_files) do
                     end
                 end
                 return ok == 0
+            else
+                print("target 'script' not found, skip")
             end
         end
         on_test(run)

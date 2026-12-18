@@ -19,7 +19,7 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #include "AstUiCore/AstGUIAPI.hpp"
-#include "AstUiCore/UiMissionAnalysisWindow.hpp"
+#include "AstUiCore/UiToolkitWindow.hpp"
 #include "AstUtil/GUI.hpp"
 #include "AstUtil/FileSystem.hpp"
 #include "AstCore/RunTime.hpp"
@@ -340,7 +340,7 @@ QMainWindow *aUiNewMainWindow()
         aError(_("当前环境没有可用的 GUI（缺少显示设备或 Qt 平台插件），无法创建主窗口"));
         return nullptr;
     }
-    return new UiMissionAnalysisWindow();
+    return new UiToolkitWindow();
 }
 
 AST_NAMESPACE_END

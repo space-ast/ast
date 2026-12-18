@@ -28,6 +28,7 @@ rule("ast")
             target:add("ldflags", "-s INITIAL_MEMORY=33554432")  -- This option was formerly called TOTAL_MEMORY
             target:add("ldflags", "-s TOTAL_MEMORY=33554432")    -- 为了兼容老版本的emscripten
         elseif target:plat() == "windows" then
+            target:add("cxflags", "/utf-8")
             -- 去除 __FILE__ 宏中的项目目录前缀
             -- 但是这个编译选项容易导致部分调试器无法正常工作
             -- target:add("cxflags", "/d1trimfile:" .. os.projectdir() .. "\\")

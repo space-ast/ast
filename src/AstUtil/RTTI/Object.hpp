@@ -134,7 +134,7 @@ public:
 
     /// @brief 设置对象的名称
     /// @param name 对象名称
-    virtual void setName(StringView name) = 0;
+    virtual void setName(StringView name) {};
 
     /// @brief 获取对象的名称
     const std::string& name() const {return this->getName();}
@@ -349,10 +349,10 @@ protected:
     }
 #ifdef AST_ENABLE_DYNAMIX
 public:
-    Referenced* dynamix() const {return dynamix_.get();}
+    Referenced* dynamix() const {return dynamix_;}
     void setDynamix(Referenced* dynamix) {dynamix_ = dynamix;}
 private:
-    SharedPtr<Referenced>    dynamix_{};                                ///< 对象的 DynaMix 扩展槽，可用于动态扩展和替换对象的多态行为，或者作为 userdata 存储额外数据
+    Referenced*              dynamix_{};                                ///< 对象的 DynaMix 扩展槽，可用于动态扩展和替换对象的多态行为，或者作为 userdata 存储额外数据
 #endif
 private:
     // Class*                type_;                                     ///< 类型元信息，同时用于标识对象是否被析构(废弃，采用虚函数`getType()`实现)
