@@ -37,6 +37,10 @@
  * 前缀 AST_HAS_    ：是否具有某个特定功能，通常是指示标准库是否有某功能，例如是否有某个函数、是否有某个类型
  * */
 
+// 是否启用项目级全局强制包含头文件（由 _AST_FORCE_INCLUDE 指定）
+#ifdef _AST_FORCE_INCLUDE
+#   include _AST_FORCE_INCLUDE
+#endif
 
 #include "AstCompiler.h"    // 通用宏
 #include "AstConfig.h"      // 编译期配置宏
