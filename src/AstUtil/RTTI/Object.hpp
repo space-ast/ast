@@ -134,7 +134,7 @@ public:
 
     /// @brief 设置对象的名称
     /// @param name 对象名称
-    virtual void setName(StringView name) {};
+    virtual void setName(StringView) {};
 
     /// @brief 获取对象的名称
     const std::string& name() const {return this->getName();}
