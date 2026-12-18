@@ -20,6 +20,7 @@
 #include "UiToolPluginManager.hpp"
 #include "UiLanguage.hpp"
 #include "UiToolProvider.hpp"
+#include "AstUtil/FileLock.hpp"
 #include "AstUtil/FileSystem.hpp"
 #include "AstUtil/IO.hpp"
 #include "AstUtil/LibraryLoader.hpp"
@@ -419,7 +420,15 @@ errc_t UiToolPluginManager::save(StringView path) const
     if (!parent.empty())
         fs::create_directories(parent, ec);
 
-    // 先写同目录临时文件，完整写入后再替换目标，避免并发读取到半写的 JSON
+    // 用跨进程文件锁串行化保存，避免多个进程同时写入文件
+    FileLock lock(filepath + ".lock");
+    if (lock.lock() != eNoError)
+    {
+        aWarning(_("无法锁定工具插件启用状态文件：'%s'"), filepath.c_str());
+        return eErrorInvalidFile;
+    }
+
+    // 先写同目录下的临时文件，完整写入后再替换目标，避免并发读取到半写的 JSON
     const fs::path temp(filepath + ".tmp");
     FILE* fp = ast_fopen(temp.string().c_str(), "wb");
     if (!fp)
