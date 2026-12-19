@@ -1,4 +1,5 @@
-﻿add_defines("AST_BUILD_LIB")
+add_defines("AST_BUILD_LIB")
+set_values("ast.forwarding_headers", true)
 includes("*/xmake.lua")
 
 if is_plat("windows") and is_mode("debug") then

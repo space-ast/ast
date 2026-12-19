@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 
 
-def find_forward_header_files(include_dir, project_name):
+def find_forwarding_header_files(include_dir, project_name):
     """查找include目录下该工程的所有转发头文件"""
     project_include_dir = include_dir / project_name
     if not project_include_dir.exists():
@@ -49,7 +49,7 @@ def main():
         print(f"处理工程: {project_name}")
         
         # 查找include目录下该工程的所有转发头文件
-        header_files = find_forward_header_files(include_dir, project_name)
+        header_files = find_forwarding_header_files(include_dir, project_name)
         
         if not header_files:
             print(f"  在include/{project_name}/目录下没有找到转发头文件，跳过...")

@@ -46,7 +46,7 @@ def clean_dir(incroot):
     # 模块目录下出现的子目录都是历史残留，直接删掉；空目录也一并清理
     for dirname in os.listdir(incroot):
         modpath = os.path.join(incroot, dirname)
-        # 跳过 ast/ 目录，该目录由 gen_ast_forward.py 管理
+        # 跳过 ast/ 目录，该目录由 gen_ast_forwarding_headers.py 管理
         if not os.path.isdir(modpath) or dirname == "ast":
             continue
         for sub in os.listdir(modpath):
@@ -60,7 +60,7 @@ def clean_dir(incroot):
 
 def clean_header(incroot):
     for root, dirnames, filenames in os.walk(incroot):
-        # 跳过 ast/ 目录，该目录由 gen_ast_forward.py 管理
+        # 跳过 ast/ 目录，该目录由 gen_ast_forwarding_headers.py 管理
         if "ast" in dirnames:
             dirnames.remove("ast")
         for file in filenames:
@@ -102,6 +102,4 @@ if __name__ == "__main__":
         gen_plugin_header(os.path.join(rootdir, "plugins"), incroot)
     except:
         traceback.print_exc()
-
-
 

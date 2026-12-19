@@ -22,18 +22,18 @@ def filter_func_for_swig(header):
 
 
 
-def resolve_forward_header(forward_header_path):
+def resolve_forwarding_header(forwarding_header_path):
     """
     解析转发头文件，返回其实际指向的目标文件路径
     
     Args:
-        forward_header_path (Path): 转发头文件路径
+        forwarding_header_path (Path): 转发头文件路径
     
     Returns:
         Path: 实际的目标文件路径，如果解析失败则返回原路径
     """
     try:
-        with open(forward_header_path, 'r', encoding='utf-8') as f:
+        with open(forwarding_header_path, 'r', encoding='utf-8') as f:
             content = f.read().strip()
         
         line_count = len(content.strip().splitlines())
@@ -44,27 +44,27 @@ def resolve_forward_header(forward_header_path):
         matches = re.findall(pattern, content)
 
         if line_count > 1 or not matches:
-            if not forward_header_path.exists():
-                raise FileNotFoundError(f"Forward header does not exist: {forward_header_path}")
+            if not forwarding_header_path.exists():
+                raise FileNotFoundError(f"Forwarding header does not exist: {forwarding_header_path}")
             else:
-                return forward_header_path
+                return forwarding_header_path
         
         if matches:
             # 获取第一个包含的路径
             relative_path = matches[0]
             # 将相对路径转换为实际路径
-            actual_path = (forward_header_path.parent / relative_path).resolve()
+            actual_path = (forwarding_header_path.parent / relative_path).resolve()
             
             if not actual_path.exists():
-                raise FileNotFoundError(f"Forward header points to non-existent file: {actual_path}")
+                raise FileNotFoundError(f"Forwarding header points to non-existent file: {actual_path}")
             
-            return resolve_forward_header(actual_path)
+            return resolve_forwarding_header(actual_path)
         else:
             # 如果没有找到 #include 语句，返回原路径
-            return forward_header_path
+            return forwarding_header_path
     except Exception:
         # 如果解析过程中出现错误，返回原路径
-        return forward_header_path
+        return forwarding_header_path
 
 
 def analyze_header_dependencies(header_path, project_include_dir=None):
@@ -113,13 +113,13 @@ def analyze_header_dependencies(header_path, project_include_dir=None):
         
         # 检查依赖文件是否存在
         if dep_path.exists():
-            forward_header_path = resolve_forward_header(dep_path)
-            dependencies.append(str(forward_header_path))
+            forwarding_header_path = resolve_forwarding_header(dep_path)
+            dependencies.append(str(forwarding_header_path))
         elif project_include_dir:  # 如果在同目录找不到，尝试在项目include目录中查找
             include_dep_path = (project_include_dir / dep).resolve()
             if include_dep_path.exists():
-                forward_header_path = resolve_forward_header(include_dep_path)
-                dependencies.append(str(forward_header_path))
+                forwarding_header_path = resolve_forwarding_header(include_dep_path)
+                dependencies.append(str(forwarding_header_path))
 
     return dependencies
 

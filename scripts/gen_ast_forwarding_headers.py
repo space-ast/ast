@@ -18,7 +18,7 @@ def is_header(filename):
     return filename.endswith((".hpp", ".h", ".inl"))
 
 
-def gen_ast_forward_headers(incroot):
+def gen_ast_forwarding_headers(incroot):
     """在 include/ast/ 中生成转发头文件"""
     outdir = os.path.join(incroot, "ast")
 
@@ -100,7 +100,7 @@ if __name__ == "__main__":
         incroot = os.path.join(rootdir, "include")
         print(f"rootdir: {rootdir}")
         os.chdir(rootdir)
-        gen_ast_forward_headers(incroot)
+        gen_ast_forwarding_headers(incroot)
     except Exception:
         traceback.print_exc()
         raise SystemExit(1)

@@ -2,6 +2,7 @@ includes("rules")
 add_rules("platform.windows.idl.check")
 
 target("AstCOM")
+    set_values("ast.forwarding_headers", false)
     add_files("**.cpp")
     add_files("**.idl")
     add_files("**.rc")
