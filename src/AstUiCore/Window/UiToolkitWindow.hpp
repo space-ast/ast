@@ -35,6 +35,8 @@ class QLabel;
 
 AST_NAMESPACE_BEGIN
 
+class UiToolkitWindowPrivate;
+
 /// @brief 任务分析主窗口
 ///
 /// 界面布局：
@@ -52,26 +54,13 @@ public:
     UiToolkitWindow(const UiToolkitWindow&) = delete;
     UiToolkitWindow& operator=(const UiToolkitWindow&) = delete;
 
+    using Private = UiToolkitWindowPrivate;
 private:
     void setupUi();
 
     void setupMenuBar();
-    void setupPluginToolsMenu(QMenu* menu);
-    void rebuildPluginToolsMenu();
-    /// @brief 菜单弹出前按管理器里的最新启用状态同步插件动作
-    void syncPluginToolActions();
     void setupCentral();
     void setupStatusBar();
-
-    /// @brief 打开"新建场景向导"并应用新场景（刷新时刻显示）
-    void createScenario();
-
-    /// @brief 打开"插入对象"对话框，并将插入结果反映到状态栏
-    void insertObject();
-
-    // 工具菜单中的插件项
-    QMenu*             toolsMenu_ = nullptr;      ///< “工具”菜单（插件项挂在这里）
-    QList<QAction*>    pluginToolActions_{};        ///< 由插件清单生成的动作，重建时整体替换
 
     // 中央多标签工作区
     QTabWidget* centralTabs_ = nullptr;

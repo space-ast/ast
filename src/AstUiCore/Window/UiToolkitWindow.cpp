@@ -18,11 +18,11 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #include "UiToolkitWindow.hpp"
+#include "UiToolkitWindowPrivate.hpp"
 #include "AstUiCore/UiScenarioWizard.hpp"
 #include "AstUiCore/UiInsertObjectDialog.hpp"
 #include "AstCore/TimePoint.hpp"
 #include "AstCore/DateTime.hpp"
-#include "AstUiUtil/UiToolPluginManager.hpp"
 
 #include <QAction>
 #include <QHBoxLayout>
@@ -87,126 +87,7 @@ void UiToolkitWindow::setupUi()
 
 void UiToolkitWindow::setupMenuBar()
 {
-    auto* fileMenu = menuBar()->addMenu(tr("文件(&F)"));
-    auto* newAction = fileMenu->addAction(tr("新建"));
-    newAction->setShortcut(QKeySequence::New);
-    fileMenu->addAction(tr("打开"))->setShortcut(QKeySequence::Open);
-    fileMenu->addAction(tr("保存"))->setShortcut(QKeySequence::Save);
-    fileMenu->addSeparator();
-    fileMenu->addAction(tr("退出"))->setShortcut(QKeySequence::Quit);
-    QObject::connect(newAction, &QAction::triggered, this, [this]() {
-        createScenario();
-    });
-
-    menuBar()->addMenu(tr("编辑(&E)"));
-    menuBar()->addMenu(tr("视图(&V)"));
-    auto* insertMenu = menuBar()->addMenu(tr("插入(&I)"));
-    auto* insertObjectAction = insertMenu->addAction(tr("对象(&O)..."));
-    QObject::connect(insertObjectAction, &QAction::triggered, this, [this]() { insertObject(); });
-    menuBar()->addMenu(tr("分析(&A)"));
-    menuBar()->addMenu(tr("卫星(&S)"));
-    auto* toolsMenu = menuBar()->addMenu(tr("工具(&T)"));
-    setupPluginToolsMenu(toolsMenu);
-    menuBar()->addMenu(tr("窗口(&W)"));
-    menuBar()->addMenu(tr("帮助(&H)"));
-}
-
-// ============================================================================
-// 工具菜单中的界面插件项
-// ============================================================================
-
-void UiToolkitWindow::setupPluginToolsMenu(QMenu* menu)
-{
-    toolsMenu_ = menu;
-
-    // 菜单每次弹出前，按管理器里的最新状态同步动作可用性
-    QObject::connect(toolsMenu_, &QMenu::aboutToShow, this, [this]() { syncPluginToolActions(); });
-
-    // 只读插件元数据，不加载动态库
-    UiToolPluginManager& toolManager = UiToolPluginManager::Instance();
-    toolManager.refresh();
-    rebuildPluginToolsMenu();
-
-    // 启用/禁用或清单变化后立即同步菜单里的插件动作
-    QObject::connect(&toolManager, &UiToolPluginManager::toolsChanged,
-                     this, [this]() { rebuildPluginToolsMenu(); });
-    QObject::connect(&toolManager, &UiToolPluginManager::toolEnabledChanged,
-                     this, [this](const QString&, bool) { rebuildPluginToolsMenu(); });
-}
-
-void UiToolkitWindow::rebuildPluginToolsMenu()
-{
-    if (!toolsMenu_)
-        return;
-
-    // 先整体撤掉上一次生成的插件项（包括分隔线）
-    for (QAction* action : pluginToolActions_)
-    {
-        toolsMenu_->removeAction(action);
-        action->deleteLater();
-    }
-    pluginToolActions_.clear();
-
-    const std::vector<UiToolPluginEntry>& tools = UiToolPluginManager::Instance().tools();
-    if (tools.empty())
-        return;
-
-    pluginToolActions_.append(toolsMenu_->addSeparator());
-
-    for (const UiToolPluginEntry& info : tools)
-    {
-        // 禁用的工具不出现在菜单里，只在管理面板中显示以便重新启用
-        if (!info.enabled())
-            continue;
-
-        const QString id = QString::fromStdString(info.id());
-
-        auto* action = toolsMenu_->addAction(QString::fromStdString(info.title()));
-        action->setObjectName(QStringLiteral("PluginTool_%1").arg(id));
-        action->setData(QString::fromStdString(info.id()));
-        if (!info.tooltip().empty())
-            action->setToolTip(QString::fromStdString(info.tooltip()));
-        if (!info.iconPath().empty())
-            action->setIcon(QIcon(QString::fromStdString(info.iconPath())));
-
-        pluginToolActions_.append(action);
-
-        // 只有真正被点击时才加载插件动态库
-        QObject::connect(action, &QAction::triggered, this, [this, id]() {
-            UiToolPluginManager& toolManager = UiToolPluginManager::Instance();
-            if (toolManager.invoke(id.toStdString(), this))
-                return;
-
-            QMessageBox::warning(
-                this,
-                tr("插件工具"),
-                tr("无法运行工具'%1'").arg(id));
-        });
-    }
-}
-
-void UiToolkitWindow::syncPluginToolActions()
-{
-    UiToolPluginManager& manager = UiToolPluginManager::Instance();
-    for (QAction* action : pluginToolActions_)
-    {
-        if (!action)
-            continue;
-
-        // 分隔线没有 data，跳过
-        const QVariant toolId = action->data();
-        if (!toolId.isValid())
-            continue;
-
-        const UiToolPluginEntry* info = manager.tool(toolId.toString().toStdString());
-        if (!info || !info->enabled())
-        {
-            // 禁用的工具不应出现在菜单里，重建一次把它移除
-            rebuildPluginToolsMenu();
-            return;
-        }
-        action->setEnabled(true);
-    }
+    Private::setupMenuBar(*menuBar());
 }
 
 // ============================================================================
@@ -268,39 +149,6 @@ void UiToolkitWindow::setupStatusBar()
     statusBar()->addPermanentWidget(statusTimeStepLabel_);
 }
 
-// ============================================================================
-// 新建场景
-// ============================================================================
 
-void UiToolkitWindow::createScenario()
-{
-    UiScenarioWizard dlg(this);
-    if (dlg.exec() != QDialog::Accepted)
-        return;
-
-    const QString  name  = dlg.scenarioName();
-    const TimePoint start = dlg.startTime();
-    const QString  startStr = formatWallTime(start);
-
-    // 刷新当前模拟时刻显示（状态栏）
-    statusTimeLabel_->setText(startStr);
-
-    statusReadyLabel_->setText(tr("场景已创建: %1").arg(name));
-}
-
-// ============================================================================
-// 插入对象
-// ============================================================================
-
-void UiToolkitWindow::insertObject()
-{
-    UiInsertObjectDialog dlg(this);
-    connect(&dlg, &UiInsertObjectDialog::objectInsertRequested, this,
-            [this](const QString& objectType, const QString& method, const QString& centralBody) {
-                statusBar()->showMessage(tr("以“%1”方式插入 %2（中心天体 %3）")
-                                             .arg(method, objectType, centralBody));
-            });
-    dlg.exec();
-}
 
 AST_NAMESPACE_END
