@@ -81,7 +81,6 @@
 #include "AstUiCore/UiTimePoint.hpp"
 #include "AstUiCore/UiTimelineView.hpp"
 #include "AstUiCore/UiToolkitWindow.hpp"
-#include "AstUiCore/UiToolkitWindowPrivate.hpp"
 #include "AstUiCore/UiValueEdit.hpp"
 #include "AstUiCore/UiVariableList.hpp"
 #include "AstUiCore/UiWidget.hpp"

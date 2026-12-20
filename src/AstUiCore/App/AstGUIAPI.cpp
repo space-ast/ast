@@ -20,6 +20,7 @@
 
 #include "AstUiCore/AstGUIAPI.hpp"
 #include "AstUiCore/UiToolkitWindow.hpp"
+#include "AstUiUtil/UiTranslator.hpp"
 #include "AstUtil/GUI.hpp"
 #include "AstUtil/FileSystem.hpp"
 #include "AstCore/RunTime.hpp"
@@ -27,7 +28,6 @@
 #include <QGuiApplication>
 #include <QFontDatabase>
 #include <QStyleFactory>
-#include <QTranslator>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -279,20 +279,8 @@ errc_t aQAppInit(int& argc, char *argv[])
     }
 
     {
-        // 加载翻译文件
-        {
-            auto translator = new QTranslator(QCoreApplication::instance());
-            QString qmPath = QCoreApplication::applicationDirPath() + "/Ast_zh.qm";
-            if (!translator->load(qmPath)) {
-                qmPath = QString::fromStdString(aDataDir()) + "/Ast_zh.qm";
-                bool loaded = translator->load(qmPath);
-                if (!loaded)
-                {
-                    aDebug(_("加载翻译文件失败: '%s'"), qmPath.toStdString().c_str());
-                }
-            }
-            QCoreApplication::installTranslator(translator);
-        }
+        // 按 AST_UI_LANG / 系统区域初始化界面语言
+        UiTranslator::Instance().initialize();
         if (QGuiApplication* guiApp = qobject_cast<QGuiApplication *>(QCoreApplication::instance()))
         {
             // 加载自带的中文字体（桌面平台作为备选，WASM 平台必需）
@@ -344,4 +332,3 @@ QMainWindow *aUiNewMainWindow()
 }
 
 AST_NAMESPACE_END
-
