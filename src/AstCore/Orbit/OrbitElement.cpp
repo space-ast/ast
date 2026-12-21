@@ -71,7 +71,7 @@ std::string CartState::toString() const
         "}");
 }
 
-errc_t coe2rv(const double* coe, double gm, double* pos, double* vel)
+errc_t coe2rv(const double coe[6], double gm, double pos[3], double vel[3])
 {
     double sma = coe[0], ecc = coe[1], inc = coe[2], raan = coe[3], argper = coe[4], tanom = coe[5];
     double slr = sma * (1 - ecc * ecc);         // p  semi-latus rectum
@@ -106,7 +106,7 @@ errc_t coe2rv(const double* coe, double gm, double* pos, double* vel)
     return eNoError;
 }
 
-errc_t coe2mee(const double* coe, double* mee)
+errc_t coe2mee(const double coe[6], double mee[6])
 {
     double a = coe[0], e = coe[1], i = coe[2], raan = coe[3], argper = coe[4], trueAnom = coe[5];
     double& p = mee[0], & f = mee[1], & g = mee[2], & h = mee[3], & k = mee[4], & L = mee[5];
@@ -129,7 +129,7 @@ errc_t coe2mee(const double* coe, double* mee)
     }
     return eNoError;
 }
-void ee2rv(const double* ee, double gm, double* pos, double* vel)
+void ee2rv(const double ee[6], double gm, double pos[3], double vel[3])
 {
     /*
      // ee
@@ -183,7 +183,7 @@ void ee2rv(const double* ee, double gm, double* pos, double* vel)
     vel[2] = 2.0 * smovrp / s2 * (h * cosL + k * sinL + f * h + g * k);
 }
 
-void mee2rv(const double* mee, double gm, double* pos, double* vel)
+void mee2rv(const double mee[6], double gm, double pos[3], double vel[3])
 {
     double p = mee[0], f = mee[1], g = mee[2], h = mee[3], k = mee[4], L = mee[5];  // 取值防止覆盖
 
@@ -206,10 +206,10 @@ void mee2rv(const double* mee, double gm, double* pos, double* vel)
     vel[2] = 2.0 * smovrp / s2 * (h * cosL + k * sinL + f * h + g * k);
 }
 
-errc_t rv2mee(const double* pos_, const double* vel_, double gm, double* mee)
+errc_t rv2mee(const double posIn[3], const double velIn[3], double gm, double mee[6])
 {
-    const array3d& vel = *reinterpret_cast<const array3d*>(vel_);
-    const array3d& pos = *reinterpret_cast<const array3d*>(pos_);
+    const array3d& vel = *reinterpret_cast<const array3d*>(velIn);
+    const array3d& pos = *reinterpret_cast<const array3d*>(posIn);
 
 
     double& p = mee[0], & f = mee[1], & g = mee[2], & h_ = mee[3], & k = mee[4], & L = mee[5];
@@ -269,7 +269,7 @@ errc_t rv2mee(const double* pos_, const double* vel_, double gm, double* mee)
     return eNoError;
 }
 
-errc_t mee2coe(const double* mee, double* coe)
+errc_t mee2coe(const double mee[6], double coe[6])
 {
     double& a = coe[0], & e = coe[1], & i = coe[2], & raan = coe[3], & argper = coe[4], & trueAnom = coe[5];
     double p = mee[0], f = mee[1], g = mee[2], h = mee[3], k = mee[4], L = mee[5];
@@ -331,7 +331,7 @@ errc_t mee2coe(const double* mee, double* coe)
     return eNoError;
 }
 
-void rv2ee(const double* pos, const double* vel, double gm, double* ee)
+void rv2ee(const double pos[3], const double vel[3], double gm, double ee[6])
 {
     //double& sma = coe[0], & eccm = coe[1], & inc = coe[2], & raan = coe[3], & argper = coe[4], & tanom = coe[5];
     double& sma = ee[0], & h = ee[1], & xk = ee[2], & p = ee[3], & q = ee[4], & meanlon = ee[5];
@@ -399,7 +399,7 @@ void rv2ee(const double* pos, const double* vel, double gm, double* ee)
     meanlon = mod(manom + argper + raan, PI2);
 }
 
-errc_t rv2moe(const double* pos, const double* vel, double gm, double* moe)
+errc_t rv2moe(const double pos[3], const double vel[3], double gm, double moe[6])
 {
     double& perirad = moe[0], & eccm = moe[1], & inc = moe[2], & raan = moe[3], & argper = moe[4], & tanom = moe[5];
     const array3d& r = *reinterpret_cast<const array3d*>(pos);
@@ -463,7 +463,7 @@ errc_t rv2moe(const double* pos, const double* vel, double gm, double* moe)
     return eNoError;
 }
 
-errc_t rv2coe(const double* pos, const double* vel, double gm, double* coe)
+errc_t rv2coe(const double pos[3], const double vel[3], double gm, double coe[6])
 {
 
     /*
@@ -547,7 +547,7 @@ errc_t rv2coe(const double* pos, const double* vel, double gm, double* coe)
     return eNoError;
 }
 
-errc_t ee2moe(const double* ee, double* moe)
+errc_t ee2moe(const double ee[6], double moe[6])
 {
     double& perirad = moe[0], & ecc = moe[1], & inc = moe[2], & raan = moe[3], & argper = moe[4], & tanom = moe[5];
     double sma = ee[0], h = ee[1], k = ee[2], p = ee[3], q = ee[4], meanlon = ee[5];
@@ -624,7 +624,7 @@ errc_t ee2moe(const double* ee, double* moe)
     return eNoError;
 }
 
-errc_t moe2ee(const double* moe, double* ee)
+errc_t moe2ee(const double moe[6], double ee[6])
 {
     /*
      double	SMajAx;	    ///< semimajor axis length
@@ -658,10 +658,10 @@ errc_t moe2ee(const double* moe, double* ee)
     meanlon = mod(raan + argper + manom, PI2);
     return eNoError;
 }
-errc_t moe2coe(const double* moe_, double* coe_)
+errc_t moe2coe(const double moeIn[6], double coeOut[6])
 {
-    const array6d& moe = (const array6d&) *moe_;
-    array6d& coe = (array6d&)*coe_;
+    const array6d& moe = (const array6d&)*moeIn;
+    array6d& coe = (array6d&)*coeOut;
 
     double perirad = moe[0], ecc = moe[1]/*, inc = moe[2], raan = moe[3], argper = moe[4], tanom = moe[5]*/;
     double& a = coe[0];
@@ -671,10 +671,10 @@ errc_t moe2coe(const double* moe_, double* coe_)
     a = perirad / (1 - ecc);
     return eNoError;
 }
-void coe2moe(const double* coe_, double* moe_)
+void coe2moe(const double coeIn[6], double moeOut[6])
 {
-    array6d& moe = (array6d&)*moe_;
-    const array6d& coe = (const array6d&)*coe_;
+    array6d& moe = (array6d&)*moeOut;
+    const array6d& coe = (const array6d&)*coeIn;
 
     const double a = coe[0], e = coe[1]/*, i = coe[2], raan = coe[3], argper = coe[4], trueAnom = coe[5]*/;
     double& perirad = moe[0];
@@ -682,7 +682,7 @@ void coe2moe(const double* coe_, double* moe_)
     perirad = a * (1 - e);
 }
 
-errc_t moe2rv(const double* moe, double gm, double* pos, double* vel)
+errc_t moe2rv(const double moe[6], double gm, double pos[3], double vel[3])
 {
     double perirad = moe[0], ecc = moe[1], inc = moe[2], raan = moe[3], argper = moe[4], tanom = moe[5];
 
@@ -715,7 +715,7 @@ errc_t moe2rv(const double* moe, double gm, double* pos, double* vel)
     vel[2] = c4 * c5 * sinc;
     return eNoError;
 }
-void moe2mee(const double* moe, double* mee)
+void moe2mee(const double moe[6], double mee[6])
 {
     const double perirad = moe[0], ecc = moe[1], inc = moe[2], raan = moe[3], argper = moe[4], tanom = moe[5];
     double& p = mee[0], & f = mee[1], & g = mee[2], & h = mee[3], & k = mee[4], & L = mee[5];
@@ -732,7 +732,7 @@ void moe2mee(const double* moe, double* mee)
     k = temp * sin(raan);              // k
     L = mod(raan + argper + tanom, PI2);
 }
-void coe2ee(const double* coe, double* ee)
+void coe2ee(const double coe[6], double ee[6])
 {
     double a = coe[0], e = coe[1], i = coe[2], raan = coe[3], argper = coe[4], trueAnom = coe[5];
     double& sma = ee[0], & h = ee[1], & k = ee[2], & p = ee[3], & q = ee[4], & meanlon = ee[5];
@@ -750,7 +750,7 @@ void coe2ee(const double* coe, double* ee)
     meanlon = mod(raan + argper + manom, PI2);
 }
 
-void ee2coe(const double* ee, double* coe)
+void ee2coe(const double ee[6], double coe[6])
 {
     double& a = coe[0], & ecc = coe[1], & inc = coe[2], & raan = coe[3], & argper = coe[4], & tanom = coe[5];
     double sma = ee[0], h = ee[1], k = ee[2], p = ee[3], q = ee[4], meanlon = ee[5];
@@ -823,7 +823,7 @@ void ee2coe(const double* ee, double* coe)
     }
 }
 
-void ee2mee(const double* ee, double* mee)
+void ee2mee(const double ee[6], double mee[6])
 {
     const double sma = ee[0], ee_h = ee[1], ee_k = ee[2], ee_p = ee[3], ee_q = ee[4], meanlon = ee[5];
     double& mee_p = mee[0], & mee_f = mee[1], & mee_g = mee[2], & mee_h = mee[3], & mee_k = mee[4], & L = mee[5];
@@ -859,7 +859,7 @@ void ee2mee(const double* ee, double* mee)
     }
 }
 
-void mee2ee(const double* mee, double* ee)
+void mee2ee(const double mee[6], double ee[6])
 {
     const double mee_p = mee[0], mee_f = mee[1], mee_g = mee[2], mee_h = mee[3], mee_k = mee[4], L = mee[5];
     double& sma = ee[0], & ee_h = ee[1], & ee_k = ee[2], & ee_p = ee[3], & ee_q = ee[4], & meanlon = ee[5];
@@ -878,7 +878,7 @@ void mee2ee(const double* mee, double* ee)
     }
 }
 
-void mee2moe(const double* mee, double* moe)
+void mee2moe(const double mee[6], double moe[6])
 {
     const double p = mee[0], f = mee[1], g = mee[2], h = mee[3], k = mee[4], L = mee[5];
     double& perirad = moe[0], & eccm = moe[1], & inc = moe[2], & raan = moe[3], & argper = moe[4], & tanom = moe[5];
@@ -933,7 +933,7 @@ void mee2moe(const double* mee, double* moe)
     }
 }
 
-errc_t coe2dela(const double *coeIn, double gm, double *delaOut)
+errc_t coe2dela(const double coeIn[6], double gm, double delaOut[6])
 {
     const OrbElem* keplerian = (const OrbElem*)coeIn;
     DelaunayElem* dela = (DelaunayElem*)delaOut;
@@ -987,7 +987,7 @@ errc_t coe2dela(const double *coeIn, double gm, double *delaOut)
     return eNoError;
 }
 
-errc_t dela2coe(const double *delaIn, double gm, double *coeOut)
+errc_t dela2coe(const double delaIn[6], double gm, double coeOut[6])
 {
     const DelaunayElem* dela = (const DelaunayElem*)delaIn;
     OrbElem* coe = (OrbElem*) coeOut;
