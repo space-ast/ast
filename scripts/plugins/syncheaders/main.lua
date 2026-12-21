@@ -66,7 +66,7 @@ function _sync_target_aggregate_header(target, includedir)
     return 1, _writefile_if_changed(path.join(targetdir, aggregateheader), table.concat(lines))
 end
 
--- 遍历所有 library target：生成模块转发头和聚合头，随后清理
+-- 遍历所有 library target：生成模块聚合头和转发头，随后清理
 -- include/ 下其他目录中指向不存在文件的单行转发头
 function _sync_targets_forwarding_headers(includedir)
     local count, updated, removed = 0, 0, 0
@@ -76,13 +76,14 @@ function _sync_targets_forwarding_headers(includedir)
         if target:is_library() then
             -- 记录已由单个 target 处理的目录名，避免后面重复扫描
             targetnames[target:name()] = true
+            -- 生成聚合头，确保后续头文件枚举能发现它并生成对应的转发头
+            local aggregate, aggregate_change = _sync_target_aggregate_header(target, includedir)
+            aggregate_count = aggregate_count + aggregate
+            aggregate_updated = aggregate_updated + aggregate_change
             local target_count, target_updated, target_removed = _sync_target_forwarding_headers(target, includedir)
             count = count + target_count
             updated = updated + target_updated
             removed = removed + target_removed
-            local aggregate, aggregate_change = _sync_target_aggregate_header(target, includedir)
-            aggregate_count = aggregate_count + aggregate
-            aggregate_updated = aggregate_updated + aggregate_change
         end
     end
     -- 当前未加载 target 遗留的目录只做保守清理：仅删除转发目标已不存在的头文件
@@ -154,7 +155,7 @@ end
 function main()
     config.load()
     local includedir = path.join(project.directory(), "include")
-    -- 先更新模块转发头与聚合头，再基于它们生成 ast 聚合转发头
+    -- 生成聚合头并更新模块转发头，再基于它们生成 ast 聚合转发头
     _sync_targets_forwarding_headers(includedir)
     _sync_ast_forwarding_headers(includedir)
 end
