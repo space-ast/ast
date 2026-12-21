@@ -78,8 +78,8 @@ private:
     UiTranslator();
     ~UiTranslator() override;
 
-    std::vector<QTranslator*> translators_;
-    std::string language_;
+    std::vector<QTranslator*> translators_{};
+    std::string language_{};
 };
 
 /*! @} */
