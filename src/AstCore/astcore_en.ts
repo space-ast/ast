@@ -1348,7 +1348,7 @@
     <name>CelestialBody</name>
     <message>
         <source>Earth</source>
-        <translation>地球</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>SolarSystemBarycenter</source>
