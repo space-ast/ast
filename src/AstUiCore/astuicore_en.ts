@@ -2,6 +2,57 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name></name>
+    <message id="已通过 QT_QPA_PLATFORM 指定 Qt 平台 '%s'，但未在插件目录中找到对应插件">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="按指定的 Qt 平台插件 '%s' 创建 GUI 应用">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="检测到GUI环境">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="未找到可用的 Qt 平台插件，请将平台插件部署到 '%s'">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="未检测到 GUI 环境，界面功能不可用，日志、翻译等功能仍可用">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="加载字体文件失败: '%s'">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="UI环境初始化完成">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="当前环境没有可用的 GUI（缺少显示设备或 Qt 平台插件），无法创建主窗口">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="当前环境没有可用的 GUI（缺少 Qt 平台插件），无法弹出坐标系选择对话框">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="当前环境没有可用的 GUI（缺少显示设备或 Qt 平台插件），无法编辑对象">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="当前环境没有可用的 GUI（缺少 Qt 平台插件），无法创建编辑控件">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="当前环境没有可用的 GUI（缺少 Qt 平台插件），无法弹出导出对话框">
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <source>选择坐标系</source>
@@ -31,50 +82,12 @@
         <source>&lt;空&gt;</source>
         <translation type="unfinished"></translation>
     </message>
-</context>
-<context>
-    <name>UiAnalyzerMainWindow</name>
     <message>
-        <source>参数研究</source>
+        <source>导出 STK 星历文件</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>地毯图研究</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>区间分析</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>优化打靶</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>不确定性分析</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>类型管理</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>对象管理</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>组件管理</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UiAttributeTree</name>
-    <message>
-        <source>属性</source>
-        <translation type="unfinished">Properties</translation>
-    </message>
-    <message>
-        <source>值</source>
+        <source>STK 星历文件 (*.e);;所有文件 (*.*)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -109,21 +122,67 @@
     </message>
 </context>
 <context>
-    <name>UiBurnEditor</name>
+    <name>ast::UiAnalyzerMainWindow</name>
+    <message>
+        <source>参数研究</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>地毯图研究</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>区间分析</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>优化打靶</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>不确定性分析</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>类型管理</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>对象管理</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>组件管理</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ast::UiAttributeTree</name>
+    <message>
+        <source>属性</source>
+        <translation type="unfinished">Properties</translation>
+    </message>
+    <message>
+        <source>值</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ast::UiBurnEditor</name>
     <message>
         <source>选择发动机类型以编辑参数</source>
         <translation>Select engine type to edit parameters</translation>
     </message>
 </context>
 <context>
-    <name>UiBurnImpulsive</name>
+    <name>ast::UiBurnImpulsive</name>
     <message>
         <source>推力轴</source>
         <translation>Thrust Axes</translation>
     </message>
 </context>
 <context>
-    <name>UiCelestialBody</name>
+    <name>ast::UiCelestialBody</name>
     <message>
         <source>基本信息</source>
         <translation>Basic Information</translation>
@@ -230,14 +289,14 @@
     </message>
 </context>
 <context>
-    <name>UiCommandEditor</name>
+    <name>ast::UiCommandEditor</name>
     <message>
         <source>在任务树中选择一个段以编辑其属性</source>
         <translation>Select a segment in the mission tree to edit its properties</translation>
     </message>
 </context>
 <context>
-    <name>UiCommandSummary</name>
+    <name>ast::UiCommandSummary</name>
     <message>
         <source>(无命令)</source>
         <translation type="unfinished"></translation>
@@ -268,7 +327,7 @@
     </message>
 </context>
 <context>
-    <name>UiCommandTree</name>
+    <name>ast::UiCommandTree</name>
     <message>
         <source>删除</source>
         <translation type="unfinished">Delete</translation>
@@ -319,14 +378,14 @@
     </message>
 </context>
 <context>
-    <name>UiDouble</name>
+    <name>ast::UiDouble</name>
     <message>
         <source>请输入正确的浮点数</source>
         <translation>Please enter a valid floating-point number</translation>
     </message>
 </context>
 <context>
-    <name>UiDragForce</name>
+    <name>ast::UiDragForce</name>
     <message>
         <source>模型</source>
         <translation>Model</translation>
@@ -441,7 +500,7 @@
     </message>
 </context>
 <context>
-    <name>UiEventDetector</name>
+    <name>ast::UiEventDetector</name>
     <message>
         <source>任意</source>
         <translation>Any</translation>
@@ -472,14 +531,14 @@
     </message>
 </context>
 <context>
-    <name>UiEventDetectorEditor</name>
+    <name>ast::UiEventDetectorEditor</name>
     <message>
         <source>选择事件检测器以编辑属性</source>
         <translation>Select event detector to edit properties</translation>
     </message>
 </context>
 <context>
-    <name>UiEventDetectorList</name>
+    <name>ast::UiEventDetectorList</name>
     <message>
         <source>激活</source>
         <translation>Active</translation>
@@ -502,7 +561,7 @@
     </message>
 </context>
 <context>
-    <name>UiExpressionBrowser</name>
+    <name>ast::UiExpressionBrowser</name>
     <message>
         <source>对象</source>
         <translation>Objects</translation>
@@ -525,7 +584,7 @@
     </message>
 </context>
 <context>
-    <name>UiFeasibleRegionStudy</name>
+    <name>ast::UiFeasibleRegionStudy</name>
     <message>
         <source>变量</source>
         <translation type="unfinished"></translation>
@@ -647,7 +706,7 @@
     </message>
 </context>
 <context>
-    <name>UiFilePath</name>
+    <name>ast::UiFilePath</name>
     <message>
         <source>浏览</source>
         <translation>Browse</translation>
@@ -662,7 +721,7 @@
     </message>
 </context>
 <context>
-    <name>UiFuelTank</name>
+    <name>ast::UiFuelTank</name>
     <message>
         <source>储罐压力</source>
         <translation>Tank Pressure</translation>
@@ -681,7 +740,7 @@
     </message>
 </context>
 <context>
-    <name>UiGravityForce</name>
+    <name>ast::UiGravityForce</name>
     <message>
         <source>中心天体重力场</source>
         <translation>Central Body Gravity Field</translation>
@@ -748,7 +807,7 @@
     </message>
 </context>
 <context>
-    <name>UiInitialState</name>
+    <name>ast::UiInitialState</name>
     <message>
         <source>轨道参数</source>
         <translation>Orbit Elements</translation>
@@ -775,77 +834,49 @@
     </message>
 </context>
 <context>
-    <name>UiInteger</name>
+    <name>ast::UiInsertObjectDialog</name>
+    <message>
+        <source>插入对象</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>选择要插入的对象:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>场景对象</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>附加对象</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>中心天体:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>选择插入方法:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>插入...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ast::UiInteger</name>
     <message>
         <source>请输入正确的整数值</source>
         <translation>Please enter a valid integer</translation>
     </message>
 </context>
 <context>
-    <name>UiMainWindow</name>
-    <message>
-        <source>就绪</source>
-        <translation>Ready</translation>
-    </message>
-    <message>
-        <source>航天仿真</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>对象</source>
-        <translation type="unfinished">Objects</translation>
-    </message>
-    <message>
-        <source>类型管理</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>对象管理</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>组件管理</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>参数研究</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>地毯图研究</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>区间分析</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>优化打靶</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>不确定性分析</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>新建</source>
-        <translation type="unfinished">New</translation>
-    </message>
-    <message>
-        <source>已创建: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>AI 助手</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>数据更新</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UiMotionTwoBody</name>
+    <name>ast::UiMotionTwoBody</name>
     <message>
         <source>时间区间</source>
         <translation>Time Interval</translation>
@@ -872,7 +903,7 @@
     </message>
 </context>
 <context>
-    <name>UiNewObjectDialog</name>
+    <name>ast::UiNewObjectDialog</name>
     <message>
         <source>新建对象</source>
         <translation type="unfinished"></translation>
@@ -907,7 +938,7 @@
     </message>
 </context>
 <context>
-    <name>UiNewObjectQuickDialog</name>
+    <name>ast::UiNewObjectQuickDialog</name>
     <message>
         <source>新建对象</source>
         <translation type="unfinished"></translation>
@@ -966,7 +997,7 @@
     </message>
 </context>
 <context>
-    <name>UiODEIntegratorEditor</name>
+    <name>ast::UiODEIntegratorEditor</name>
     <message>
         <source>选择积分器以编辑参数</source>
         <translation>Select integrator to edit parameters</translation>
@@ -977,7 +1008,7 @@
     </message>
 </context>
 <context>
-    <name>UiODEVarStepIntegrator</name>
+    <name>ast::UiODEVarStepIntegrator</name>
     <message>
         <source>初始步长:</source>
         <translation>Initial Step:</translation>
@@ -1032,7 +1063,7 @@
     </message>
 </context>
 <context>
-    <name>UiPointMassForce</name>
+    <name>ast::UiPointMassForce</name>
     <message>
         <source>引力常数来源:</source>
         <translation>GM Source:</translation>
@@ -1055,7 +1086,7 @@
     </message>
 </context>
 <context>
-    <name>UiPropagate</name>
+    <name>ast::UiPropagate</name>
     <message>
         <source>轨道预报器</source>
         <translation>Orbit Propagator</translation>
@@ -1102,7 +1133,7 @@
     </message>
 </context>
 <context>
-    <name>UiQuantity</name>
+    <name>ast::UiQuantity</name>
     <message>
         <source>切换单位</source>
         <translation>Switch Unit</translation>
@@ -1121,7 +1152,7 @@
     </message>
 </context>
 <context>
-    <name>UiResultView</name>
+    <name>ast::UiResultView</name>
     <message>
         <source>运行 %1 / %2</source>
         <translation>Run %1 / %2</translation>
@@ -1136,7 +1167,137 @@
     </message>
 </context>
 <context>
-    <name>UiSelectFrame</name>
+    <name>ast::UiSTKEphemerisFileWriter</name>
+    <message>
+        <source>参考系</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>中心天体</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>坐标系</source>
+        <translation type="unfinished">Coordinate System</translation>
+    </message>
+    <message>
+        <source>自动</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ICRF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>J2000</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>天体惯性系</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>天体固连系</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>时间区间</source>
+        <translation type="unfinished">Time Interval</translation>
+    </message>
+    <message>
+        <source>使用整个星历</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>指定时间区间</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>开始:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>停止:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>步长</source>
+        <translation type="unfinished">Step Size</translation>
+    </message>
+    <message>
+        <source>使用星历步长</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>使用步长:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ast::UiScenarioWizard</name>
+    <message>
+        <source>新建场景向导</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>名称:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>场景 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>描述:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;输入场景描述&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>位置:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>起始:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>终止:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>中心天体:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>确定</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>提示</source>
+        <translation type="unfinished">Notice</translation>
+    </message>
+    <message>
+        <source>请输入场景名称。</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>终止时间必须晚于起始时间。</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>选择场景目录</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ast::UiSelectFrame</name>
     <message>
         <source>天体</source>
         <translation>Celestial Body</translation>
@@ -1147,14 +1308,14 @@
     </message>
 </context>
 <context>
-    <name>UiSequence</name>
+    <name>ast::UiSequence</name>
     <message>
         <source>重复次数</source>
         <translation>Repeat Count</translation>
     </message>
 </context>
 <context>
-    <name>UiSequenceWorkbench</name>
+    <name>ast::UiSequenceWorkbench</name>
     <message>
         <source>输出信息...</source>
         <translation>Output messages...</translation>
@@ -1327,7 +1488,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiSolarRadiationPressure</name>
+    <name>ast::UiSolarRadiationPressure</name>
     <message>
         <source>模型</source>
         <translation>Model</translation>
@@ -1434,7 +1595,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiSpacecraftParams</name>
+    <name>ast::UiSpacecraftParams</name>
     <message>
         <source>干重</source>
         <translation>Dry Mass</translation>
@@ -1481,7 +1642,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiStartPage</name>
+    <name>ast::UiStartPage</name>
     <message>
         <source>启动时显示此页面</source>
         <translation>Show this page on startup</translation>
@@ -1532,7 +1693,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiStateCartesian</name>
+    <name>ast::UiStateCartesian</name>
     <message>
         <source>轨道历元</source>
         <translation>Orbit Epoch</translation>
@@ -1571,14 +1732,14 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiStateEditor</name>
+    <name>ast::UiStateEditor</name>
     <message>
         <source>无状态数据</source>
         <translation>No state data</translation>
     </message>
 </context>
 <context>
-    <name>UiStateKeplerian</name>
+    <name>ast::UiStateKeplerian</name>
     <message>
         <source>轨道历元</source>
         <translation>Orbit Epoch</translation>
@@ -1681,7 +1842,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiStudyWorkbench</name>
+    <name>ast::UiStudyWorkbench</name>
     <message>
         <source>输入变量</source>
         <translation type="unfinished"></translation>
@@ -1704,7 +1865,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiSweepOutputList</name>
+    <name>ast::UiSweepOutputList</name>
     <message>
         <source>添加约束</source>
         <translation>Add Constraint</translation>
@@ -1743,7 +1904,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiSweepStudy</name>
+    <name>ast::UiSweepStudy</name>
     <message>
         <source>未关联任务模型</source>
         <translation type="unfinished"></translation>
@@ -1774,7 +1935,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiSweepVariableList</name>
+    <name>ast::UiSweepVariableList</name>
     <message>
         <source>添加变量</source>
         <translation>Add Variable</translation>
@@ -1825,14 +1986,14 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiTargeterSequence</name>
+    <name>ast::UiTargeterSequence</name>
     <message>
         <source>重复次数</source>
         <translation>Repeat Count</translation>
     </message>
 </context>
 <context>
-    <name>UiThirdBodyForce</name>
+    <name>ast::UiThirdBodyForce</name>
     <message>
         <source>三体:</source>
         <translation>Third Body:</translation>
@@ -1863,7 +2024,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiThirdBodyForceList</name>
+    <name>ast::UiThirdBodyForceList</name>
     <message>
         <source>添加</source>
         <translation>Add</translation>
@@ -1886,14 +2047,97 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiTimePoint</name>
+    <name>ast::UiTimePoint</name>
     <message>
         <source>时间格式错误，请输入正确的时间格式</source>
         <translation>time format error, please input correct time format</translation>
     </message>
 </context>
 <context>
-    <name>UiVariableList</name>
+    <name>ast::UiToolkitWindow</name>
+    <message>
+        <source>任务分析</source>
+        <translation>Mission Analysis</translation>
+    </message>
+    <message>
+        <source>就绪</source>
+        <translation>Ready</translation>
+    </message>
+    <message>
+        <source>文件(&amp;F)</source>
+        <translation>&amp;File</translation>
+    </message>
+    <message>
+        <source>编辑(&amp;E)</source>
+        <translation>&amp;Edit</translation>
+    </message>
+    <message>
+        <source>视图(&amp;V)</source>
+        <translation>&amp;View</translation>
+    </message>
+    <message>
+        <source>插入(&amp;I)</source>
+        <translation>&amp;Insert</translation>
+    </message>
+    <message>
+        <source>分析(&amp;A)</source>
+        <translation>&amp;Analysis</translation>
+    </message>
+    <message>
+        <source>工具(&amp;T)</source>
+        <translation>&amp;Tools</translation>
+    </message>
+    <message>
+        <source>窗口(&amp;W)</source>
+        <translation>&amp;Window</translation>
+    </message>
+    <message>
+        <source>帮助(&amp;H)</source>
+        <translation>&amp;Help</translation>
+    </message>
+    <message>
+        <source>新建</source>
+        <translation>New</translation>
+    </message>
+    <message>
+        <source>打开</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>退出</source>
+        <translation>Exit</translation>
+    </message>
+    <message>
+        <source>对象(&amp;O)...</source>
+        <translation>&amp;Object...</translation>
+    </message>
+    <message>
+        <source>语言(&amp;L)</source>
+        <translation>&amp;Language</translation>
+    </message>
+    <message>
+        <source>Satellite1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(-77.14286, -177.85714)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>7 Sep 2026 04:00:00.000</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time Step: 10.00 sec</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ast::UiVariableList</name>
     <message>
         <source>名称</source>
         <translation>Name</translation>
@@ -1956,7 +2200,7 @@ Error code: %2</translation>
     </message>
 </context>
 <context>
-    <name>UiWorkbenchExprPicker</name>
+    <name>ast::UiWorkbenchExprPicker</name>
     <message>
         <source>选择变量</source>
         <translation type="unfinished"></translation>

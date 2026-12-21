@@ -1,6 +1,7 @@
 target("AstScript")
     set_kind("shared")
     add_files("**.cpp")
+    add_files("**.ts")
     add_files("**.cxx")
     add_headerfiles("**.hpp", {prefixdir="AstScript"})
     add_headerfiles("**.h", {prefixdir="AstScript"})

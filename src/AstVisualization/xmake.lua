@@ -1,6 +1,7 @@
 target("AstVisualization")
     set_kind("shared")
     add_files("**.cpp")
+    add_files("**.ts")
     add_deps("AstUtil", "AstCore", "AstSim")
     add_headerfiles("**.hpp", {prefixdir="AstVisualization"})
     add_headerfiles("**.h", {prefixdir="AstVisualization"})
