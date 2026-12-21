@@ -1,8 +1,8 @@
 -- 更新每个 target 的 Qt .ts 翻译源文件
 -- 改写自 xmake 官方 rules/qt/ts/xmake.lua 的 on_config
--- 1. 构建期不执行，只在 `xmake lupdate` 时更新 .ts；
--- 2. lupdate 5.15 不展开 AST_NAMESPACE_BEGIN/END 宏，这里先把源码复制到构建目录并展开宏；
--- 3. 支持 target 值 qt.ts.lupdate.flags 追加 lupdate 参数。
+-- 1. 构建期不执行，只在 `xmake lupdate` 时更新 .ts 文件
+-- 2. 展开 AST_NAMESPACE_BEGIN/END 宏，并将 _()/N_() 改写为等价的 Qt 写法
+-- 3. 支持 target 值 qt.ts.lupdate.flags 追加 lupdate 参数
 
 import("core.project.project")
 import("core.base.task")
@@ -47,17 +47,21 @@ local function _prepare_source_file(target, sourcefile)
     if not content then
         return sourcefile
     end
-    if not content:find("AST_NAMESPACE_BEGIN", 1, true)
-        and not content:find("AST_NAMESPACE_END", 1, true) then
+    local prepared = content
+    -- lupdate 不会展开宏，故这里在源码副本中展开宏，让 lupdate 能识别命名空间
+    prepared = prepared:gsub("AST_NAMESPACE_BEGIN", "namespace ast {")
+    prepared = prepared:gsub("AST_NAMESPACE_END", "}")
+    -- 在源码副本中将 _()/N_() 改写为等价的 Qt 调用，让 lupdate 能识别
+    prepared = prepared:gsub('%f[%w_]_%s*%(%s*"', 'QCoreApplication::translate("", "')
+    prepared = prepared:gsub('%f[%w_]N_%s*%(%s*"', 'QT_TRANSLATE_NOOP("", "')
+    if prepared == content then
         return sourcefile
     end
-    content = content:gsub("AST_NAMESPACE_BEGIN", "namespace ast {")
-    content = content:gsub("AST_NAMESPACE_END", "}")
     local projectdir = os.projectdir()
     local relpath = path.relative(path.absolute(sourcefile), projectdir)
     local dstfile = path.join(target:autogendir(), "rules", "qt", "ts", "sources", relpath)
     os.mkdir(path.directory(dstfile))
-    io.writefile(dstfile, content)
+    io.writefile(dstfile, prepared)
     return path.relative(path.absolute(dstfile), projectdir)
 end
 
@@ -100,7 +104,7 @@ function _update_target(target)
     local lupdate_argv = {
         "-no-obsolete",
         "-tr-function-alias",
-        "qtTrId+=_,QT_TRID_NOOP+=N_,QT_TRANSLATE_NOOP+=NC_,QT_TRANSLATE_NOOP+=AST_TRANSLATE_NOOP,QT_TR_NOOP+=AST_TR_NOOP"
+        "QT_TRANSLATE_NOOP+=NC_,QT_TRANSLATE_NOOP+=AST_TRANSLATE_NOOP,QT_TR_NOOP+=AST_TR_NOOP"
     }
     table.join2(lupdate_argv, _get_flags(target, "qt.ts.lupdate.flags"))
 

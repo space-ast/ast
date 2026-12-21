@@ -3,28 +3,28 @@
 <TS version="2.1" language="en_US">
 <context>
     <name></name>
-    <message id="无效的轴: %d">
-        <source></source>
+    <message>
+        <source>无效的轴: %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的旋转序列: %d">
-        <source></source>
+    <message>
+        <source>无效的旋转序列: %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="积分器自适应步长迭代达到最大次数">
-        <source></source>
+    <message>
+        <source>积分器自适应步长迭代达到最大次数</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="达到最大迭代次数">
-        <source></source>
+    <message>
+        <source>达到最大迭代次数</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="定位事件时间失败">
-        <source></source>
+    <message>
+        <source>定位事件时间失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="求解事件时间失败">
-        <source></source>
+    <message>
+        <source>求解事件时间失败</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

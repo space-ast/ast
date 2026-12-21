@@ -3,52 +3,52 @@
 <TS version="2.1" language="en_US">
 <context>
     <name></name>
-    <message id="已通过 QT_QPA_PLATFORM 指定 Qt 平台 '%s'，但未在插件目录中找到对应插件">
-        <source></source>
+    <message>
+        <source>已通过 QT_QPA_PLATFORM 指定 Qt 平台 &apos;%s&apos;，但未在插件目录中找到对应插件</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="按指定的 Qt 平台插件 '%s' 创建 GUI 应用">
-        <source></source>
+    <message>
+        <source>按指定的 Qt 平台插件 &apos;%s&apos; 创建 GUI 应用</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="检测到GUI环境">
-        <source></source>
+    <message>
+        <source>检测到GUI环境</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未找到可用的 Qt 平台插件，请将平台插件部署到 '%s'">
-        <source></source>
+    <message>
+        <source>未找到可用的 Qt 平台插件，请将平台插件部署到 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未检测到 GUI 环境，界面功能不可用，日志、翻译等功能仍可用">
-        <source></source>
+    <message>
+        <source>未检测到 GUI 环境，界面功能不可用，日志、翻译等功能仍可用</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载字体文件失败: '%s'">
-        <source></source>
+    <message>
+        <source>加载字体文件失败: &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="UI环境初始化完成">
-        <source></source>
+    <message>
+        <source>UI环境初始化完成</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="当前环境没有可用的 GUI（缺少显示设备或 Qt 平台插件），无法创建主窗口">
-        <source></source>
+    <message>
+        <source>当前环境没有可用的 GUI（缺少显示设备或 Qt 平台插件），无法创建主窗口</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="当前环境没有可用的 GUI（缺少 Qt 平台插件），无法弹出坐标系选择对话框">
-        <source></source>
+    <message>
+        <source>当前环境没有可用的 GUI（缺少 Qt 平台插件），无法弹出坐标系选择对话框</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="当前环境没有可用的 GUI（缺少显示设备或 Qt 平台插件），无法编辑对象">
-        <source></source>
+    <message>
+        <source>当前环境没有可用的 GUI（缺少显示设备或 Qt 平台插件），无法编辑对象</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="当前环境没有可用的 GUI（缺少 Qt 平台插件），无法创建编辑控件">
-        <source></source>
+    <message>
+        <source>当前环境没有可用的 GUI（缺少 Qt 平台插件），无法创建编辑控件</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="当前环境没有可用的 GUI（缺少 Qt 平台插件），无法弹出导出对话框">
-        <source></source>
+    <message>
+        <source>当前环境没有可用的 GUI（缺少 Qt 平台插件），无法弹出导出对话框</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

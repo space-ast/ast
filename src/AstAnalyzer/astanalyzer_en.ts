@@ -3,40 +3,40 @@
 <TS version="2.1" language="en_US">
 <context>
     <name></name>
-    <message id="总运行次数超过 INT_MAX">
-        <source></source>
+    <message>
+        <source>总运行次数超过 INT_MAX</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="变量列表为空">
-        <source></source>
+    <message>
+        <source>变量列表为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="变量下界必须严格小于上界">
-        <source></source>
+    <message>
+        <source>变量下界必须严格小于上界</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="变量采样点数必须大于 0">
-        <source></source>
+    <message>
+        <source>变量采样点数必须大于 0</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未找到任何可行点">
-        <source></source>
+    <message>
+        <source>未找到任何可行点</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="尚未实现">
-        <source></source>
+    <message>
+        <source>尚未实现</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="分析器为空">
-        <source></source>
+    <message>
+        <source>分析器为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="变量数量过大，限制为 1000000">
-        <source></source>
+    <message>
+        <source>变量数量过大，限制为 1000000</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="命令为空">
-        <source></source>
+    <message>
+        <source>命令为空</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

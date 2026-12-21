@@ -3,8 +3,8 @@
 <TS version="2.1" language="zh_CN">
 <context>
     <name></name>
-    <message id="创建类型为 '%.*s' 的对象失败">
-        <source></source>
+    <message>
+        <source>创建类型为 &apos;%.*s&apos; 的对象失败</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

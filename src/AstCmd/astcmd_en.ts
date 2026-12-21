@@ -3,16 +3,16 @@
 <TS version="2.1" language="en_US">
 <context>
     <name></name>
-    <message id="未找到匹配输入命令的处理函数: '%.*s'">
-        <source></source>
+    <message>
+        <source>未找到匹配输入命令的处理函数: &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="参数数量不一致: %d vs %d">
-        <source></source>
+    <message>
+        <source>参数数量不一致: %d vs %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="参数不足">
-        <source></source>
+    <message>
+        <source>参数不足</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -3,1344 +3,1346 @@
 <TS version="2.1" language="zh_CN">
 <context>
     <name></name>
-    <message id="计算可见性失败，区间：%s">
-        <source></source>
+    <message>
+        <source>计算可见性失败，区间：%s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无约束，返回输入区间：%s">
-        <source></source>
+    <message>
+        <source>无约束，返回输入区间：%s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="将默认使用坐标系对应天体的形状">
-        <source></source>
+    <message>
+        <source>将默认使用坐标系对应天体的形状</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="将默认使用 WGS84 形状">
-        <source></source>
+    <message>
+        <source>将默认使用 WGS84 形状</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="打开系数文件 '%s' 失败">
-        <source></source>
+    <message>
+        <source>打开系数文件 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="系数文件 '%s' 有 %d 个参数，期望 %d 个，文件可能来自不同版本的 DTM">
-        <source></source>
+    <message>
+        <source>系数文件 &apos;%s&apos; 有 %d 个参数，期望 %d 个，文件可能来自不同版本的 DTM</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="系数文件 '%s' 格式不匹配">
-        <source></source>
+    <message>
+        <source>系数文件 &apos;%s&apos; 格式不匹配</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="系数文件未加载，返回零密度">
-        <source></source>
+    <message>
+        <source>系数文件未加载，返回零密度</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="计算太阳位置失败">
-        <source></source>
+    <message>
+        <source>计算太阳位置失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未设置空间天气数据源，返回零值">
-        <source></source>
+    <message>
+        <source>未设置空间天气数据源，返回零值</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析轴系 '%s' 失败，对象类型 '%s'">
-        <source></source>
+    <message>
+        <source>解析轴系 &apos;%s&apos; 失败，对象类型 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="达到最大迭代次数">
-        <source></source>
+    <message>
+        <source>达到最大迭代次数</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="大地纬度超出范围, 无法确定位置和速度">
-        <source></source>
+    <message>
+        <source>大地纬度超出范围, 无法确定位置和速度</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="位置为零矢量, 无法确定大地坐标的变化率">
-        <source></source>
+    <message>
+        <source>位置为零矢量, 无法确定大地坐标的变化率</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="位置退化到参考椭球中心附近, 无法确定大地坐标的变化率">
-        <source></source>
+    <message>
+        <source>位置退化到参考椭球中心附近, 无法确定大地坐标的变化率</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未指定天体形状，默认使用 WGS84 椭球体">
-        <source></source>
+    <message>
+        <source>未指定天体形状，默认使用 WGS84 椭球体</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="JPL DE 星历版本 %d 不受支持">
-        <source></source>
+    <message>
+        <source>JPL DE 星历版本 %d 不受支持</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载 X 系数文件失败: '%.*s'">
-        <source></source>
+    <message>
+        <source>加载 X 系数文件失败: &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载 Y 系数文件失败: '%.*s'">
-        <source></source>
+    <message>
+        <source>加载 Y 系数文件失败: &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载 S+XY/2 系数文件失败: '%.*s'">
-        <source></source>
+    <message>
+        <source>加载 S+XY/2 系数文件失败: &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="打开文件 '%.*s' 失败">
-        <source></source>
+    <message>
+        <source>打开文件 &apos;%.*s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="期望有 3 个值，但实际内容为 '%.*s'">
-        <source></source>
+    <message>
+        <source>期望有 3 个值，但实际内容为 &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的章动系数数据，项数: %zu，jlist 数: %zu\n">
-        <source></source>
+    <message>
+        <source>无效的章动系数数据，项数: %zu，jlist 数: %zu
+</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的章动系数数据，项数: %zu，jlist 数: %zu，jlist 之和: %d\n">
-        <source></source>
+    <message>
+        <source>无效的章动系数数据，项数: %zu，jlist 数: %zu，jlist 之和: %d
+</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="打开文件 %.*s 失败">
-        <source></source>
+    <message>
+        <source>打开文件 %.*s 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="章动系数数据为空，请先调用 `aInitialize()` 函数完成初始化">
-        <source></source>
+    <message>
+        <source>章动系数数据为空，请先调用 `aInitialize()` 函数完成初始化</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="期望浮点数，实际为 '%.*s'">
-        <source></source>
+    <message>
+        <source>期望浮点数，实际为 &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="期望整数，实际为 '%.*s'">
-        <source></source>
+    <message>
+        <source>期望整数，实际为 &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="期望 17 项数据，实际为 '%.*s'">
-        <source></source>
+    <message>
+        <source>期望 17 项数据，实际为 &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法从 JPL DE 星历获取章动数据，回退到 IAU1980 模型">
-        <source></source>
+    <message>
+        <source>无法从 JPL DE 星历获取章动数据，回退到 IAU1980 模型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="天体形状为空，使用球体近似">
-        <source></source>
+    <message>
+        <source>天体形状为空，使用球体近似</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="目录 '%s' 没有父目录">
-        <source></source>
+    <message>
+        <source>目录 &apos;%s&apos; 没有父目录</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="其他进程正在下载数据，等待完成">
-        <source></source>
+    <message>
+        <source>其他进程正在下载数据，等待完成</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法获取数据锁 '%s'">
-        <source></source>
+    <message>
+        <source>无法获取数据锁 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="下载数据文件: %s">
-        <source></source>
+    <message>
+        <source>下载数据文件: %s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="下载的文件不是压缩文件，无法解压">
-        <source></source>
+    <message>
+        <source>下载的文件不是压缩文件，无法解压</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法从 %s 下载数据 (err=%d)">
-        <source></source>
+    <message>
+        <source>无法从 %s 下载数据 (err=%d)</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="所有下载源均失败 (err=%d)">
-        <source></source>
+    <message>
+        <source>所有下载源均失败 (err=%d)</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="已下载到 %s">
-        <source></source>
+    <message>
+        <source>已下载到 %s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解压失败 (err=%d)">
-        <source></source>
+    <message>
+        <source>解压失败 (err=%d)</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="目录 '%s' 下没有数据">
-        <source></source>
+    <message>
+        <source>目录 &apos;%s&apos; 下没有数据</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="备份已有数据目录 '%s' 失败">
-        <source></source>
+    <message>
+        <source>备份已有数据目录 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="安装数据到 '%s' 失败">
-        <source></source>
+    <message>
+        <source>安装数据到 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="数据已安装到 %s">
-        <source></source>
+    <message>
+        <source>数据已安装到 %s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从默认数据文件加载闰秒失败：'%s'">
-        <source></source>
+    <message>
+        <source>从默认数据文件加载闰秒失败：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从默认数据文件加载 JPL DE 星历失败：'%s'">
-        <source></source>
+    <message>
+        <source>从默认数据文件加载 JPL DE 星历失败：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从默认数据文件加载 EOP 失败：'%s'">
-        <source></source>
+    <message>
+        <source>从默认数据文件加载 EOP 失败：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从默认数据文件加载空间天气失败：'%s'">
-        <source></source>
+    <message>
+        <source>从默认数据文件加载空间天气失败：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从默认数据文件加载 IAU-XYS 系数失败：'%s'">
-        <source></source>
+    <message>
+        <source>从默认数据文件加载 IAU-XYS 系数失败：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从默认数据文件加载预计算的 IAU-XYS 数据失败：'%s'">
-        <source></source>
+    <message>
+        <source>从默认数据文件加载预计算的 IAU-XYS 数据失败：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从默认数据目录加载太阳系失败：'%s'">
-        <source></source>
+    <message>
+        <source>从默认数据目录加载太阳系失败：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的 SPK 星历文件 '%s'">
-        <source></source>
+    <message>
+        <source>无效的 SPK 星历文件 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="初始化失败，有部分数据文件加载失败">
-        <source></source>
+    <message>
+        <source>初始化失败，有部分数据文件加载失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="数据文件夹 '%s' 为空或不存在">
-        <source></source>
+    <message>
+        <source>数据文件夹 &apos;%s&apos; 为空或不存在</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="所指定的闰秒数据文件中, 数据项数量不为标准的28个">
-        <source></source>
+    <message>
+        <source>所指定的闰秒数据文件中, 数据项数量不为标准的28个</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="输入的路径 '%.*s' 不是目录">
-        <source></source>
+    <message>
+        <source>输入的路径 &apos;%.*s&apos; 不是目录</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="数据上下文尚未初始化">
-        <source></source>
+    <message>
+        <source>数据上下文尚未初始化</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析EOP表格数据的第 %d 行时失败，实际内容为 '%.*s'">
-        <source></source>
+    <message>
+        <source>解析EOP表格数据的第 %d 行时失败，实际内容为 &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析错误：星历数据的第 %d 行为空">
-        <source></source>
+    <message>
+        <source>解析错误：星历数据的第 %d 行为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析错误：星历数据的第 %d 行格式错误">
-        <source></source>
+    <message>
+        <source>解析错误：星历数据的第 %d 行格式错误</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="NumberOfEphemerisPoints 必须大于 0">
-        <source></source>
+    <message>
+        <source>NumberOfEphemerisPoints 必须大于 0</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的插值方法：'%.*s'">
-        <source></source>
+    <message>
+        <source>不支持的插值方法：&apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未找到天体 '%.*s'，请检查天体名称并确认已调用 `aInitialize` 函数完成初始化">
-        <source></source>
+    <message>
+        <source>未找到天体 &apos;%.*s&apos;，请检查天体名称并确认已调用 `aInitialize` 函数完成初始化</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未指定天体，默认使用地球">
-        <source></source>
+    <message>
+        <source>未指定天体，默认使用地球</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的坐标系：'%.*s'">
-        <source></source>
+    <message>
+        <source>不支持的坐标系：&apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析 EphemerisTimePosVel 内的星历数据失败">
-        <source></source>
+    <message>
+        <source>解析 EphemerisTimePosVel 内的星历数据失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析 EphemerisEciTimePosVel 内的星历数据失败">
-        <source></source>
+    <message>
+        <source>解析 EphemerisEciTimePosVel 内的星历数据失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析错误">
-        <source></source>
+    <message>
+        <source>解析错误</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="时间序列、位置序列 和速度序列的大小必须相同">
-        <source></source>
+    <message>
+        <source>时间序列、位置序列 和速度序列的大小必须相同</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="时间区间为空或无穷">
-        <source></source>
+    <message>
+        <source>时间区间为空或无穷</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取时间 '%s' 的位置速度失败">
-        <source></source>
+    <message>
+        <source>获取时间 &apos;%s&apos; 的位置速度失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="目标数据类型(ntarg)超出范围，必须不大于 eDeTT_TDB(14)">
-        <source></source>
+    <message>
+        <source>目标数据类型(ntarg)超出范围，必须不大于 eDeTT_TDB(14)</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="打开 SPK 星历文件 '%.*s' 失败">
-        <source></source>
+    <message>
+        <source>打开 SPK 星历文件 &apos;%.*s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析 SPK 星历文件 '%.*s' 失败">
-        <source></source>
+    <message>
+        <source>解析 SPK 星历文件 &apos;%.*s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="SPK 星历文件中目标体 %d 存在不相交的时间段">
-        <source></source>
+    <message>
+        <source>SPK 星历文件中目标体 %d 存在不相交的时间段</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="SPK 星历文件 '%.*s' 没有目标体 %d 的数据">
-        <source></source>
+    <message>
+        <source>SPK 星历文件 &apos;%.*s&apos; 没有目标体 %d 的数据</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="文件的行数 %d 过大">
-        <source></source>
+    <message>
+        <source>文件的行数 %d 过大</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载闰秒文件失败，日期对应的简约儒略日不正确">
-        <source></source>
+    <message>
+        <source>加载闰秒文件失败，日期对应的简约儒略日不正确</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载闰秒文件失败，格式为 hpiers">
-        <source></source>
+    <message>
+        <source>加载闰秒文件失败，格式为 hpiers</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析日期字符串 '%.*s' 失败">
-        <source></source>
+    <message>
+        <source>解析日期字符串 &apos;%.*s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载闰秒文件失败，格式为 spice">
-        <source></source>
+    <message>
+        <source>加载闰秒文件失败，格式为 spice</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载闰秒文件失败，不支持的文件格式">
-        <source></source>
+    <message>
+        <source>加载闰秒文件失败，不支持的文件格式</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="设置闰秒数据时，mjd 与 taiMinusUTC 数组的大小不一致">
-        <source></source>
+    <message>
+        <source>设置闰秒数据时，mjd 与 taiMinusUTC 数组的大小不一致</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的 DATATYPE 字段值，预期为 CssiSpaceWeather">
-        <source></source>
+    <message>
+        <source>无效的 DATATYPE 字段值，预期为 CssiSpaceWeather</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="路径超过 CSPICE 的长度限制且无法映射到短路径，CSPICE 将拒绝该文件 '%s'">
-        <source></source>
+    <message>
+        <source>路径超过 CSPICE 的长度限制且无法映射到短路径，CSPICE 将拒绝该文件 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法加载全部 %d 个函数，仅加载了 %d 个">
-        <source></source>
+    <message>
+        <source>无法加载全部 %d 个函数，仅加载了 %d 个</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="SPICE 库未加载，请先调用 `SpiceAPI::load`">
-        <source></source>
+    <message>
+        <source>SPICE 库未加载，请先调用 `SpiceAPI::load`</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="f10p7 小于 40, 将使用 40 作为默认值">
-        <source></source>
+    <message>
+        <source>f10p7 小于 40, 将使用 40 作为默认值</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="f10p7 大于 10000, 将使用 10000 作为默认值">
-        <source></source>
+    <message>
+        <source>f10p7 大于 10000, 将使用 10000 作为默认值</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="重力场的阶数或次数无效">
-        <source></source>
+    <message>
+        <source>重力场的阶数或次数无效</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="尚未实现">
-        <source></source>
+    <message>
+        <source>尚未实现</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="已经是零潮汐模型，无需修正">
-        <source></source>
+    <message>
+        <source>已经是零潮汐模型，无需修正</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="阶数至少需要到2，当前阶数为 %d">
-        <source></source>
+    <message>
+        <source>阶数至少需要到2，当前阶数为 %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="当前仅支持地球, 天体 '%s' 的永久潮汐修正已跳过">
-        <source></source>
+    <message>
+        <source>当前仅支持地球, 天体 &apos;%s&apos; 的永久潮汐修正已跳过</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法找到重力场 '%.*s' 的系数文件">
-        <source></source>
+    <message>
+        <source>无法找到重力场 &apos;%.*s&apos; 的系数文件</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的重力场系数文件格式">
-        <source></source>
+    <message>
+        <source>不支持的重力场系数文件格式</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="读取重力场头失败">
-        <source></source>
+    <message>
+        <source>读取重力场头失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载重力场系数失败">
-        <source></source>
+    <message>
+        <source>加载重力场系数失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的线性变化率格式">
-        <source></source>
+    <message>
+        <source>无效的线性变化率格式</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="忽略超出最大阶数的系数，当前阶数和次数为: %d %d, 最大阶数和次数为 %d %d">
-        <source></source>
+    <message>
+        <source>忽略超出最大阶数的系数，当前阶数和次数为: %d %d, 最大阶数和次数为 %d %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在 .gfc 文件中缺少 'product_type' 关键字">
-        <source></source>
+    <message>
+        <source>在 .gfc 文件中缺少 &apos;product_type&apos; 关键字</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的'product_type'字段值: '%.*s', 应为 'gravity_field'">
-        <source></source>
+    <message>
+        <source>不支持的&apos;product_type&apos;字段值: &apos;%.*s&apos;, 应为 &apos;gravity_field&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的 gfc 行: '%.*s'">
-        <source></source>
+    <message>
+        <source>无效的 gfc 行: &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="gfc 阶数或次数超出范围: %d %d">
-        <source></source>
+    <message>
+        <source>gfc 阶数或次数超出范围: %d %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的系数行: %s">
-        <source></source>
+    <message>
+        <source>无效的系数行: %s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的阶数或次数: %d %d, 最大阶数为 %d, 最大次数为 %d">
-        <source></source>
+    <message>
+        <source>无效的阶数或次数: %d %d, 最大阶数为 %d, 最大次数为 %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="天体为空">
-        <source></source>
+    <message>
+        <source>天体为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法从 JPL DE 星历中读取天体 '%s' 的引力常数">
-        <source></source>
+    <message>
+        <source>无法从 JPL DE 星历中读取天体 &apos;%s&apos; 的引力常数</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的引力常数源类型: %d">
-        <source></source>
+    <message>
+        <source>不支持的引力常数源类型: %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="遮挡体和光源相同">
-        <source></source>
+    <message>
+        <source>遮挡体和光源相同</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="lightSource 或 occultingBody 为空">
-        <source></source>
+    <message>
+        <source>lightSource 或 occultingBody 为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="光源、遮挡体或观测点为空">
-        <source></source>
+    <message>
+        <source>光源、遮挡体或观测点为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="光源或遮挡体为空">
-        <source></source>
+    <message>
+        <source>光源或遮挡体为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="求解最深遮蔽点失败，使用最佳近似值">
-        <source></source>
+    <message>
+        <source>求解最深遮蔽点失败，使用最佳近似值</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="点为空">
-        <source></source>
+    <message>
+        <source>点为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无光源">
-        <source></source>
+    <message>
+        <source>无光源</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无遮挡天体，默认使用地球和月球">
-        <source></source>
+    <message>
+        <source>无遮挡天体，默认使用地球和月球</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无遮挡天体">
-        <source></source>
+    <message>
+        <source>无遮挡天体</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的步长或区间为空">
-        <source></source>
+    <message>
+        <source>无效的步长或区间为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="遮挡天体为空或与光源相同">
-        <source></source>
+    <message>
+        <source>遮挡天体为空或与光源相同</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="该天体形状不支持大地坐标与天体固连系速度的相互转换">
-        <source></source>
+    <message>
+        <source>该天体形状不支持大地坐标与天体固连系速度的相互转换</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="用于占位的空类, 不执行任何转换">
-        <source></source>
+    <message>
+        <source>用于占位的空类, 不执行任何转换</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="长半轴小于短半轴">
-        <source></source>
+    <message>
+        <source>长半轴小于短半轴</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取时间失败">
-        <source></source>
+    <message>
+        <source>获取时间失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取点位置失败">
-        <source></source>
+    <message>
+        <source>获取点位置失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未配置中心天体">
-        <source></source>
+    <message>
+        <source>未配置中心天体</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未配置参考系">
-        <source></source>
+    <message>
+        <source>未配置参考系</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="轨道根数无效：半长轴 %.6g m，偏心率 %.6g">
-        <source></source>
+    <message>
+        <source>轨道根数无效：半长轴 %.6g m，偏心率 %.6g</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="天体 '%s' 缺少姿态模型，无法确定自转角速率">
-        <source></source>
+    <message>
+        <source>天体 &apos;%s&apos; 缺少姿态模型，无法确定自转角速率</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="创建脚本执行器失败">
-        <source></source>
+    <message>
+        <source>创建脚本执行器失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="计算变量 '%s' 失败">
-        <source></source>
+    <message>
+        <source>计算变量 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="设置变量 '%s' 失败">
-        <source></source>
+    <message>
+        <source>设置变量 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="表达式求值失败: '%s'">
-        <source></source>
+    <message>
+        <source>表达式求值失败: &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="向量未配置">
-        <source></source>
+    <message>
+        <source>向量未配置</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="向量 '%s' 缺少参考轴系">
-        <source></source>
+    <message>
+        <source>向量 &apos;%s&apos; 缺少参考轴系</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="段类型不是 'LandingSite'">
-        <source></source>
+    <message>
+        <source>段类型不是 &apos;LandingSite&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="点火机动配置为空">
-        <source></source>
+    <message>
+        <source>点火机动配置为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="推力轴配置为空">
-        <source></source>
+    <message>
+        <source>推力轴配置为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取天体惯性系中的状态失败">
-        <source></source>
+    <message>
+        <source>获取天体惯性系中的状态失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持该推力轴类型">
-        <source></source>
+    <message>
+        <source>不支持该推力轴类型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持该点火机动类型">
-        <source></source>
+    <message>
+        <source>不支持该点火机动类型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="没有激活的控制变量和结果变量">
-        <source></source>
+    <message>
+        <source>没有激活的控制变量和结果变量</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="控制变量数量 (%zu) 必须等于结果变量数量 (%zu)">
-        <source></source>
+    <message>
+        <source>控制变量数量 (%zu) 必须等于结果变量数量 (%zu)</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="为基准状态执行相关命令失败">
-        <source></source>
+    <message>
+        <source>为基准状态执行相关命令失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取 '%.*s' 的基准结果值失败">
-        <source></source>
+    <message>
+        <source>获取 &apos;%.*s&apos; 的基准结果值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在迭代 %d 开始时执行相关命令失败">
-        <source></source>
+    <message>
+        <source>在迭代 %d 开始时执行相关命令失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在迭代开始时获取 '%.*s' 的结果值失败">
-        <source></source>
+    <message>
+        <source>在迭代开始时获取 &apos;%.*s&apos; 的结果值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取 '%.*s' 的结果值失败">
-        <source></source>
+    <message>
+        <source>获取 &apos;%.*s&apos; 的结果值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="结果 '%.*s' 的缩放因子不大于 0，使用 1.0">
-        <source></source>
+    <message>
+        <source>结果 &apos;%.*s&apos; 的缩放因子不大于 0，使用 1.0</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="微分校正器在 %d 次迭代后收敛">
-        <source></source>
+    <message>
+        <source>微分校正器在 %d 次迭代后收敛</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="迭代 %d: 最大残差 = %.6e">
-        <source></source>
+    <message>
+        <source>迭代 %d: 最大残差 = %.6e</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取 '%.*s' 的控制值失败">
-        <source></source>
+    <message>
+        <source>获取 &apos;%.*s&apos; 的控制值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="控制 '%.*s' 的扰动量不大于 0，使用 %.6e">
-        <source></source>
+    <message>
+        <source>控制 &apos;%.*s&apos; 的扰动量不大于 0，使用 %.6e</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="控制 '%.*s' 的缩放因子不大于 0，使用 1.0">
-        <source></source>
+    <message>
+        <source>控制 &apos;%.*s&apos; 的缩放因子不大于 0，使用 1.0</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在前向差分期间执行相关命令失败">
-        <source></source>
+    <message>
+        <source>在前向差分期间执行相关命令失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在前向差分期间获取结果值失败">
-        <source></source>
+    <message>
+        <source>在前向差分期间获取结果值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="恢复 '%.*s' 的控制值失败">
-        <source></source>
+    <message>
+        <source>恢复 &apos;%.*s&apos; 的控制值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="为反向差分设置控制值失败">
-        <source></source>
+    <message>
+        <source>为反向差分设置控制值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在反向差分期间执行相关命令失败">
-        <source></source>
+    <message>
+        <source>在反向差分期间执行相关命令失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在反向差分期间获取结果值失败">
-        <source></source>
+    <message>
+        <source>在反向差分期间获取结果值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未知的有限差分方法: %d">
-        <source></source>
+    <message>
+        <source>未知的有限差分方法: %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="求解线性系统失败，可能是奇异矩阵">
-        <source></source>
+    <message>
+        <source>求解线性系统失败，可能是奇异矩阵</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在修正期间控制 '%.*s' 的缩放因子不大于 0，使用 1.0">
-        <source></source>
+    <message>
+        <source>在修正期间控制 &apos;%.*s&apos; 的缩放因子不大于 0，使用 1.0</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="设置控制变量 '%.*s' 的值失败">
-        <source></source>
+    <message>
+        <source>设置控制变量 &apos;%.*s&apos; 的值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="微分校正器在 %d 次迭代后未能收敛">
-        <source></source>
+    <message>
+        <source>微分校正器在 %d 次迭代后未能收敛</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未找到相关命令">
-        <source></source>
+    <message>
+        <source>未找到相关命令</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取变量 '%s' 失败">
-        <source></source>
+    <message>
+        <source>获取变量 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="为语言 '%s' 创建脚本执行器失败">
-        <source></source>
+    <message>
+        <source>为语言 &apos;%s&apos; 创建脚本执行器失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="初始化脚本执行器失败">
-        <source></source>
+    <message>
+        <source>初始化脚本执行器失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="执行脚本失败: %s">
-        <source></source>
+    <message>
+        <source>执行脚本失败: %s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="执行脚本工具 %s 失败">
-        <source></source>
+    <message>
+        <source>执行脚本工具 %s 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="执行命令失败: %s(%s)">
-        <source></source>
+    <message>
+        <source>执行命令失败: %s(%s)</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="执行瞄准序列段 '%s' 失败">
-        <source></source>
+    <message>
+        <source>执行瞄准序列段 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="太阳同步临界倾角轨道设计器仅支持地球。">
-        <source></source>
+    <message>
+        <source>太阳同步临界倾角轨道设计器仅支持地球。</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="求解偏心率失败">
-        <source></source>
+    <message>
+        <source>求解偏心率失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="根据给定参数未找到莫尼亚轨道 (求解器错误码 %d, 迭代 %d 次)">
-        <source></source>
+    <message>
+        <source>根据给定参数未找到莫尼亚轨道 (求解器错误码 %d, 迭代 %d 次)</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="求解太阳同步轨道倾角失败">
-        <source></source>
+    <message>
+        <source>求解太阳同步轨道倾角失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="求解太阳同步轨道半长轴失败">
-        <source></source>
+    <message>
+        <source>求解太阳同步轨道半长轴失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="根据给定参数未找到回归轨道">
-        <source></source>
+    <message>
+        <source>根据给定参数未找到回归轨道</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的高度值: '%lf m'">
-        <source></source>
+    <message>
+        <source>无效的高度值: &apos;%lf m&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的每天圈数: %f">
-        <source></source>
+    <message>
+        <source>无效的每天圈数: %f</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的每天圈数: '%lf'">
-        <source></source>
+    <message>
+        <source>无效的每天圈数: &apos;%lf&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="静止轨道设计器目前仅支持地球。">
-        <source></source>
+    <message>
+        <source>静止轨道设计器目前仅支持地球。</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="求解半长轴失败">
-        <source></source>
+    <message>
+        <source>求解半长轴失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="太阳同步轨道设计器目前仅支持地球。">
-        <source></source>
+    <message>
+        <source>太阳同步轨道设计器目前仅支持地球。</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="偏心率为1">
-        <source></source>
+    <message>
+        <source>偏心率为1</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="轨道倾角接近180度，不适合用春分点轨道根数描述.">
-        <source></source>
+    <message>
+        <source>轨道倾角接近180度，不适合用春分点轨道根数描述.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="ecc 小于 0.0，不支持">
-        <source></source>
+    <message>
+        <source>ecc 小于 0.0，不支持</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="sma 大于 0 而 ecc 大于 1.0，不支持">
-        <source></source>
+    <message>
+        <source>sma 大于 0 而 ecc 大于 1.0，不支持</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="sma 小于 0 而 ecc 小于 1.0，不支持">
-        <source></source>
+    <message>
+        <source>sma 小于 0 而 ecc 小于 1.0，不支持</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="引力常数 (gm=%e) 太小，无法从 Keplerian 转换到 Delaunay">
-        <source></source>
+    <message>
+        <source>引力常数 (gm=%e) 太小，无法从 Keplerian 转换到 Delaunay</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="ecc 不小于 1.0，不支持">
-        <source></source>
+    <message>
+        <source>ecc 不小于 1.0，不支持</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="DelaunayH 的模必须小于或等于 DelaunayG 的模">
-        <source></source>
+    <message>
+        <source>DelaunayH 的模必须小于或等于 DelaunayG 的模</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="要求 (DelaunayG / DelaunayL) 不大于 1">
-        <source></source>
+    <message>
+        <source>要求 (DelaunayG / DelaunayL) 不大于 1</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法确定与轨道面法向垂直的矢量">
-        <source></source>
+    <message>
+        <source>无法确定与轨道面法向垂直的矢量</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="参考向量与入渐近线平行, 无法确定B平面的R、T轴">
-        <source></source>
+    <message>
+        <source>参考向量与入渐近线平行, 无法确定B平面的R、T轴</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="角动量为零, 无法确定轨道面">
-        <source></source>
+    <message>
+        <source>角动量为零, 无法确定轨道面</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="B矢量模大于半长轴, 参数不合法">
-        <source></source>
+    <message>
+        <source>B矢量模大于半长轴, 参数不合法</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="B矢量为零, 无法确定轨道面">
-        <source></source>
+    <message>
+        <source>B矢量为零, 无法确定轨道面</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="位置或速度为零矢量, 无法确定赤经、赤纬、航迹角与航迹方位角">
-        <source></source>
+    <message>
+        <source>位置或速度为零矢量, 无法确定赤经、赤纬、航迹角与航迹方位角</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="地心距或速度大小为负, 无法确定位置和速度">
-        <source></source>
+    <message>
+        <source>地心距或速度大小为负, 无法确定位置和速度</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="位置或速度为零矢量, 无法确定经度、纬度、航迹角与航迹方位角">
-        <source></source>
+    <message>
+        <source>位置或速度为零矢量, 无法确定经度、纬度、航迹角与航迹方位角</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="速度大小为负, 无法确定位置和速度">
-        <source></source>
+    <message>
+        <source>速度大小为负, 无法确定位置和速度</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="位置退化到参考椭球中心, 无法确定航迹角与航迹方位角">
-        <source></source>
+    <message>
+        <source>位置退化到参考椭球中心, 无法确定航迹角与航迹方位角</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="点火位置不是近心点也不是远心点，真近点角 = %.16g">
-        <source></source>
+    <message>
+        <source>点火位置不是近心点也不是远心点，真近点角 = %.16g</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="尚不支持抛物线轨道">
-        <source></source>
+    <message>
+        <source>尚不支持抛物线轨道</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="迭代不收敛，请降低精度epsilon或增加迭代次数限制">
-        <source></source>
+    <message>
+        <source>迭代不收敛，请降低精度epsilon或增加迭代次数限制</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不可能达到的双曲轨道">
-        <source></source>
+    <message>
+        <source>不可能达到的双曲轨道</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未知的状态类型">
-        <source></source>
+    <message>
+        <source>未知的状态类型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析参考系 '%s' 失败">
-        <source></source>
+    <message>
+        <source>解析参考系 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取状态历元失败">
-        <source></source>
+    <message>
+        <source>获取状态历元失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取天体半径失败">
-        <source></source>
+    <message>
+        <source>获取天体半径失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="由状态构造B平面状态失败">
-        <source></source>
+    <message>
+        <source>由状态构造B平面状态失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未设置状态历元, 无法获取天体轨道法向">
-        <source></source>
+    <message>
+        <source>未设置状态历元, 无法获取天体轨道法向</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="缺少直角坐标状态, 无法确定航天器轨道法向">
-        <source></source>
+    <message>
+        <source>缺少直角坐标状态, 无法确定航天器轨道法向</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="角动量为零, 无法确定航天器轨道法向">
-        <source></source>
+    <message>
+        <source>角动量为零, 无法确定航天器轨道法向</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未设置中心天体, 无法获取天体极轴">
-        <source></source>
+    <message>
+        <source>未设置中心天体, 无法获取天体极轴</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="缺少天体固连轴系, 无法获取天体极轴">
-        <source></source>
+    <message>
+        <source>缺少天体固连轴系, 无法获取天体极轴</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未设置状态历元, 无法获取天体极轴">
-        <source></source>
+    <message>
+        <source>未设置状态历元, 无法获取天体极轴</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="计算天体轴系转换失败">
-        <source></source>
+    <message>
+        <source>计算天体轴系转换失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未知的B平面参考向量类型">
-        <source></source>
+    <message>
+        <source>未知的B平面参考向量类型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="由状态构造大地坐标状态失败">
-        <source></source>
+    <message>
+        <source>由状态构造大地坐标状态失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="中心天体未提供固连坐标系">
-        <source></source>
+    <message>
+        <source>中心天体未提供固连坐标系</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未设置状态历元, 无法获取固连系变换">
-        <source></source>
+    <message>
+        <source>未设置状态历元, 无法获取固连系变换</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取固连系变换失败">
-        <source></source>
+    <message>
+        <source>获取固连系变换失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="中心天体未提供有效的参考椭球">
-        <source></source>
+    <message>
+        <source>中心天体未提供有效的参考椭球</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未知的轨道大小参数类型">
-        <source></source>
+    <message>
+        <source>未知的轨道大小参数类型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="轨道大小参数类型 %d 不支持轨道形状参数类型 %d">
-        <source></source>
+    <message>
+        <source>轨道大小参数类型 %d 不支持轨道形状参数类型 %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="轨道形状参数类型 %d 不支持轨道大小参数类型 %d">
-        <source></source>
+    <message>
+        <source>轨道形状参数类型 %d 不支持轨道大小参数类型 %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未知的轨道形状参数类型">
-        <source></source>
+    <message>
+        <source>未知的轨道形状参数类型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未知的轨道面方向参数类型">
-        <source></source>
+    <message>
+        <source>未知的轨道面方向参数类型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未知的轨道位置参数类型">
-        <source></source>
+    <message>
+        <source>未知的轨道位置参数类型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="半长轴不能大于远心点半径">
-        <source></source>
+    <message>
+        <source>半长轴不能大于远心点半径</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="半长轴不能小于近心点半径">
-        <source></source>
+    <message>
+        <source>半长轴不能小于近心点半径</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="轨道形状参数类型与轨道大小参数类型的组合无效">
-        <source></source>
+    <message>
+        <source>轨道形状参数类型与轨道大小参数类型的组合无效</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="近心点半径不能大于远心点半径">
-        <source></source>
+    <message>
+        <source>近心点半径不能大于远心点半径</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="远心点半径不能小于半长轴">
-        <source></source>
+    <message>
+        <source>远心点半径不能小于半长轴</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="近心点半径不能大于半长轴">
-        <source></source>
+    <message>
+        <source>近心点半径不能大于半长轴</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取天体失败">
-        <source></source>
+    <message>
+        <source>获取天体失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="由状态构造混合球坐标状态失败">
-        <source></source>
+    <message>
+        <source>由状态构造混合球坐标状态失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未设置状态历元, 无法获取固连系旋转">
-        <source></source>
+    <message>
+        <source>未设置状态历元, 无法获取固连系旋转</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取固连系旋转失败">
-        <source></source>
+    <message>
+        <source>获取固连系旋转失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="由状态构造球坐标状态失败">
-        <source></source>
+    <message>
+        <source>由状态构造球坐标状态失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取大地坐标失败">
-        <source></source>
+    <message>
+        <source>获取大地坐标失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取状态失败">
-        <source></source>
+    <message>
+        <source>获取状态失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未找到天体 '%s'">
-        <source></source>
+    <message>
+        <source>未找到天体 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未找到点 '%s'">
-        <source></source>
+    <message>
+        <source>未找到点 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取位置失败">
-        <source></source>
+    <message>
+        <source>获取位置失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="计算值失败">
-        <source></source>
+    <message>
+        <source>计算值失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="计算对象为空">
-        <source></source>
+    <message>
+        <source>计算对象为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="大气模型为空，无法计算大气阻力加速度">
-        <source></source>
+    <message>
+        <source>大气模型为空，无法计算大气阻力加速度</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="大气阻力计算, 时间: %s, 高度: %lf m, 大气密度: %lf kg/m^3">
-        <source></source>
+    <message>
+        <source>大气阻力计算, 时间: %s, 高度: %lf m, 大气密度: %lf kg/m^3</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="大气密度为无效值, 无法计算大气阻力加速度, r=%lf m">
-        <source></source>
+    <message>
+        <source>大气密度为无效值, 无法计算大气阻力加速度, r=%lf m</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="航天器质量为零或为负(%lf kg)，无法计算大气阻力加速度">
-        <source></source>
+    <message>
+        <source>航天器质量为零或为负(%lf kg)，无法计算大气阻力加速度</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="状态量 %s 的维度不一致">
-        <source></source>
+    <message>
+        <source>状态量 %s 的维度不一致</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="输入端口未找到状态量 '%s'">
-        <source></source>
+    <message>
+        <source>输入端口未找到状态量 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="函数块未找到导数 '%s'">
-        <source></source>
+    <message>
+        <source>函数块未找到导数 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从预报坐标系变换到重力坐标系失败">
-        <source></source>
+    <message>
+        <source>从预报坐标系变换到重力坐标系失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="航天器质量为零或为负(%lf kg)，无法计算太阳辐射压加速度">
-        <source></source>
+    <message>
+        <source>航天器质量为零或为负(%lf kg)，无法计算太阳辐射压加速度</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="阴影计算器或预报坐标系为空">
-        <source></source>
+    <message>
+        <source>阴影计算器或预报坐标系为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="光源为空">
-        <source></source>
+    <message>
+        <source>光源为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取三体位置失败">
-        <source></source>
+    <message>
+        <source>获取三体位置失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="方程维度不是 6">
-        <source></source>
+    <message>
+        <source>方程维度不是 6</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未在状态向量中找到位置或速度">
-        <source></source>
+    <message>
+        <source>未在状态向量中找到位置或速度</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="方程维度不是 42">
-        <source></source>
+    <message>
+        <source>方程维度不是 42</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未在状态向量中找到位置、速度或状态转换矩阵">
-        <source></source>
+    <message>
+        <source>未在状态向量中找到位置、速度或状态转换矩阵</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="维度不匹配：期望 %d，实际 %d">
-        <source></source>
+    <message>
+        <source>维度不匹配：期望 %d，实际 %d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未在状态向量中找到弹道系数的敏感度向量">
-        <source></source>
+    <message>
+        <source>未在状态向量中找到弹道系数的敏感度向量</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未在状态向量中找到SRP综合参数的敏感度向量">
-        <source></source>
+    <message>
+        <source>未在状态向量中找到SRP综合参数的敏感度向量</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未在天体 '%s' 中找到引力场参考系 '%s'">
-        <source></source>
+    <message>
+        <source>未在天体 &apos;%s&apos; 中找到引力场参考系 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未在天体 '%s' 中找到 PrincipalAxes">
-        <source></source>
+    <message>
+        <source>未在天体 &apos;%s&apos; 中找到 PrincipalAxes</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载重力场 '%s' 失败(天体 '%s')">
-        <source></source>
+    <message>
+        <source>加载重力场 &apos;%s&apos; 失败(天体 &apos;%s&apos;)</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载空间天气文件 '%s' 失败，将改用恒定空间天气参数">
-        <source></source>
+    <message>
+        <source>加载空间天气文件 &apos;%s&apos; 失败，将改用恒定空间天气参数</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="DTM2012 初始化失败">
-        <source></source>
+    <message>
+        <source>DTM2012 初始化失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="大气模型 '%s' 尚不支持或初始化失败，将默认使用 'NRLMSIS00' 模型">
-        <source></source>
+    <message>
+        <source>大气模型 &apos;%s&apos; 尚不支持或初始化失败，将默认使用 &apos;NRLMSIS00&apos; 模型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未设置中心天体，默认使用 'Earth' ">
-        <source></source>
+    <message>
+        <source>未设置中心天体，默认使用 &apos;Earth&apos; </source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="预报坐标系 '%s' 的原点不是中心天体 '%s'">
-        <source></source>
+    <message>
+        <source>预报坐标系 &apos;%s&apos; 的原点不是中心天体 &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的天体引力类型，将不添加中心天体引力">
-        <source></source>
+    <message>
+        <source>不支持的天体引力类型，将不添加中心天体引力</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="预报坐标系的原点不是天体，将不添加引力">
-        <source></source>
+    <message>
+        <source>预报坐标系的原点不是天体，将不添加引力</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法获取太阳，将不添加太阳辐射压">
-        <source></source>
+    <message>
+        <source>无法获取太阳，将不添加太阳辐射压</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="三体引力的天体配置为空">
-        <source></source>
+    <message>
+        <source>三体引力的天体配置为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="三体 '%s' 与中心天体相同，跳过该三体引力">
-        <source></source>
+    <message>
+        <source>三体 &apos;%s&apos; 与中心天体相同，跳过该三体引力</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="HPOP方程为空">
-        <source></source>
+    <message>
+        <source>HPOP方程为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="大气阻力块为空">
-        <source></source>
+    <message>
+        <source>大气阻力块为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="太阳光压块为空">
-        <source></source>
+    <message>
+        <source>太阳光压块为空</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="天体惯性坐标系不可用">
-        <source></source>
+    <message>
+        <source>天体惯性坐标系不可用</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="主天体段轨道远拱点低于卫星影响球，无法到达卫星">
-        <source></source>
+    <message>
+        <source>主天体段轨道远拱点低于卫星影响球，无法到达卫星</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="初始状态已在卫星影响球内，不适用于本前推模型">
-        <source></source>
+    <message>
+        <source>初始状态已在卫星影响球内，不适用于本前推模型</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在最大搜索时长内未进入卫星影响球">
-        <source></source>
+    <message>
+        <source>在最大搜索时长内未进入卫星影响球</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="卫星影响球穿越时刻求解不收敛">
-        <source></source>
+    <message>
+        <source>卫星影响球穿越时刻求解不收敛</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="卫星段到近拱点的时长超出合理范围，飞行器可能未被卫星俘获">
-        <source></source>
+    <message>
+        <source>卫星段到近拱点的时长超出合理范围，飞行器可能未被卫星俘获</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="太阳系数据未加载，请先调用 aInitialize()">
-        <source></source>
+    <message>
+        <source>太阳系数据未加载，请先调用 aInitialize()</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="初始状态已在卫星影响球外，本模型要求输入位于球内">
-        <source></source>
+    <message>
+        <source>初始状态已在卫星影响球外，本模型要求输入位于球内</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="在最大传播时长内未穿出卫星影响球">
-        <source></source>
+    <message>
+        <source>在最大传播时长内未穿出卫星影响球</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="卫星影响球穿出时刻求解不收敛">
-        <source></source>
+    <message>
+        <source>卫星影响球穿出时刻求解不收敛</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="主天体段轨道非椭圆，不存在后续近拱点">
-        <source></source>
+    <message>
+        <source>主天体段轨道非椭圆，不存在后续近拱点</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="主天体段到下一个近拱点的时长超出合理范围">
-        <source></source>
+    <message>
+        <source>主天体段到下一个近拱点的时长超出合理范围</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从 TLE 初始化失败">
-        <source></source>
+    <message>
+        <source>从 TLE 初始化失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="TLE 行长度不足 69 字符">
-        <source></source>
+    <message>
+        <source>TLE 行长度不足 69 字符</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="编号 %d 无法转换为 Alpha-5 编号">
-        <source></source>
+    <message>
+        <source>编号 %d 无法转换为 Alpha-5 编号</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="观测者速度不应大于光速">
-        <source></source>
+    <message>
+        <source>观测者速度不应大于光速</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="从文件加载重力场头失败：'%.*s'">
-        <source></source>
+    <message>
+        <source>从文件加载重力场头失败：&apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载重力场模型 '%.*s' 失败">
-        <source></source>
+    <message>
+        <source>加载重力场模型 &apos;%.*s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的行星历来源 %d，将使用天体的默认星历">
-        <source></source>
+    <message>
+        <source>不支持的行星历来源 %d，将使用天体的默认星历</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的轴系名称 '%.*s'">
-        <source></source>
+    <message>
+        <source>不支持的轴系名称 &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="未设置天体的父天体, 默认使用太阳作为其父天体">
-        <source></source>
+    <message>
+        <source>未设置天体的父天体, 默认使用太阳作为其父天体</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无法确定天体的中心天体, 无法计算轨道法向">
-        <source></source>
+    <message>
+        <source>无法确定天体的中心天体, 无法计算轨道法向</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="获取天体位置速度失败">
-        <source></source>
+    <message>
+        <source>获取天体位置速度失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="打开文件 %s 失败">
-        <source></source>
+    <message>
+        <source>打开文件 %s 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="天体的重力场模型配置不支持绝对路径或者路径遍历：'%s'">
-        <source></source>
+    <message>
+        <source>天体的重力场模型配置不支持绝对路径或者路径遍历：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的形状类型：'%s'">
-        <source></source>
+    <message>
+        <source>不支持的形状类型：&apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="打开 SPK 文件 '%s' 失败，'%s' 将使用 DE 星历">
-        <source></source>
+    <message>
+        <source>打开 SPK 文件 &apos;%s&apos; 失败，&apos;%s&apos; 将使用 DE 星历</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="打开 SPK 文件 '%s' 失败">
-        <source></source>
+    <message>
+        <source>打开 SPK 文件 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载 MoonAttitude2000.rot 文件 '%s' 失败">
-        <source></source>
+    <message>
+        <source>加载 MoonAttitude2000.rot 文件 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的 SPK 文件 '%.*s'">
-        <source></source>
+    <message>
+        <source>无效的 SPK 文件 &apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析 RotationEpoch 失败">
-        <source></source>
+    <message>
+        <source>解析 RotationEpoch 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载 SpinAxisRightAscension 失败">
-        <source></source>
+    <message>
+        <source>加载 SpinAxisRightAscension 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载 SpinAxisDeclination 失败">
-        <source></source>
+    <message>
+        <source>加载 SpinAxisDeclination 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载 Rotation 失败">
-        <source></source>
+    <message>
+        <source>加载 Rotation 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的键 '%.*s'，预期 'Type'">
-        <source></source>
+    <message>
+        <source>无效的键 &apos;%.*s&apos;，预期 &apos;Type&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="缺少 RotationElement，预期 SpinAxisRightAscension、SpinAxisDeclination、Rotation">
-        <source></source>
+    <message>
+        <source>缺少 RotationElement，预期 SpinAxisRightAscension、SpinAxisDeclination、Rotation</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="NumberOfTerms 不能小于 0.">
-        <source></source>
+    <message>
+        <source>NumberOfTerms 不能小于 0.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="SineOrCosine 必须是 Sin 或 Cos">
-        <source></source>
+    <message>
+        <source>SineOrCosine 必须是 Sin 或 Cos</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析系数行 %d 失败：%.*s">
-        <source></source>
+    <message>
+        <source>解析系数行 %d 失败：%.*s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="加载天体 %s 失败">
-        <source></source>
+    <message>
+        <source>加载天体 %s 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="文件或目录不存在：%s">
-        <source></source>
+    <message>
+        <source>文件或目录不存在：%s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的文件类型：%s">
-        <source></source>
+    <message>
+        <source>无效的文件类型：%s</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="意外情况：归一化日期失败：%s，达到最大迭代次数：%d">
-        <source></source>
+    <message>
+        <source>意外情况：归一化日期失败：%s，达到最大迭代次数：%d</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析日期时间字符串 '%s' 失败（格式 '%s'）">
-        <source></source>
+    <message>
+        <source>解析日期时间字符串 &apos;%s&apos; 失败（格式 &apos;%s&apos;）</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析日期时间字符串 '%s' 失败">
-        <source></source>
+    <message>
+        <source>解析日期时间字符串 &apos;%s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="primary 不能是自身">
-        <source></source>
+    <message>
+        <source>primary 不能是自身</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="fallback 不能是自身">
-        <source></source>
+    <message>
+        <source>fallback 不能是自身</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="无效的步长 (%f) 或空区间">
-        <source></source>
+    <message>
+        <source>无效的步长 (%f) 或空区间</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="不支持的时间系统：'%.*s'">
-        <source></source>
+    <message>
+        <source>不支持的时间系统：&apos;%.*s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="解析时间点 '%.*s' 失败">
-        <source></source>
+    <message>
+        <source>解析时间点 &apos;%.*s&apos; 失败</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

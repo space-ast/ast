@@ -3,8 +3,8 @@
 <TS version="2.1" language="en_US">
 <context>
     <name></name>
-    <message id="观测者速度不应大于光速">
-        <source></source>
+    <message>
+        <source>观测者速度不应大于光速</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -3,8 +3,8 @@
 <TS version="2.1" language="en_US">
 <context>
     <name></name>
-    <message id="执行命令失败">
-        <source></source>
+    <message>
+        <source>执行命令失败</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
