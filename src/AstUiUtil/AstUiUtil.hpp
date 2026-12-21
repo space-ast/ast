@@ -3,4 +3,5 @@
 #include "AstUiUtil/UiToolPluginManager.hpp"
 #include "AstUiUtil/UiToolPluginManagerPanel.hpp"
 #include "AstUiUtil/UiToolProvider.hpp"
+#include "AstUiUtil/UiTranslator.hpp"
 #include "AstUiUtil/UiUtil.hpp"

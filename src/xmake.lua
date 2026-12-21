@@ -1,5 +1,11 @@
-﻿add_defines("AST_BUILD_LIB")
+-- 导入子目录配置
 includes("*/xmake.lua")
+
+-- 定义项目编译宏
+add_defines("AST_BUILD_LIB")
+
+-- 在 include/ast/ 目录下生成转发头文件
+set_values("ast.forwarding_headers", true)
 
 if is_plat("windows") and is_mode("debug") then
     set_suffixname("_d") -- windows的调试库使用_d后缀(D后缀对一些工程名无法程序区分，例如AstCmd、AstOD)

@@ -1,6 +1,7 @@
 target("AstChart")
     set_kind("shared")
     add_files("**.cpp")
+    add_files("**.ts")
     add_headerfiles("**.hpp", {prefixdir="AstChart"})
     add_headerfiles("**.h", {prefixdir="AstChart"})
     add_defines("AST_BUILD_LIB_CHART", "NOMINMAX")

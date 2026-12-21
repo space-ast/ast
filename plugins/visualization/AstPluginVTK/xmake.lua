@@ -3,6 +3,8 @@ if has_package("vtk") and not is_plat("wasm") then
     target("AstPluginVTK")
         set_kind("shared")
         add_files("**.cpp")
+        add_headerfiles("**.hpp", {prefixdir="AstPluginVTK"})
+        add_headerfiles("**.h", {prefixdir="AstPluginVTK"})
         add_deps("AstVisualization", "AstUtil", "AstCore", "AstSim")
         add_packages("vtk")
         add_defines("AST_BUILD_PLUGIN_VTK", "NOMINMAX")

@@ -3,6 +3,8 @@ if has_package("libcurl") and not is_plat("wasm") then
     target("AstPluginCURL")
         set_kind("shared")
         add_files("**.cpp")
+        add_headerfiles("**.hpp", {prefixdir="AstPluginCURL"})
+        add_headerfiles("**.h", {prefixdir="AstPluginCURL"})
         add_deps("AstUtil")
         add_packages("libcurl")
         add_defines("AST_BUILD_PLUGIN_CURL")
