@@ -25,7 +25,7 @@
 #include "AstUtil/Logger.hpp"
 #include "AstUtil/Color.hpp"
 #include <string>
-
+#include <vector>
 
 AST_NAMESPACE_BEGIN
 
@@ -194,6 +194,12 @@ AST_UTIL_API std::string aFormatBytes(uint64_t bytes);
 /// @param str 输入字符串
 /// @return 是否为整数
 AST_UTIL_API bool aIsInt(StringView str);
+
+
+/// @brief 将字符串视图向量转换为字符串表示
+AST_UTIL_API
+std::string toString(const std::vector<StringView>& strings);
+
 
 // alias
 // 下面是内联函数的实现

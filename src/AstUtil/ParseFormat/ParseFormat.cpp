@@ -21,6 +21,7 @@
 #include "ParseFormat.hpp"
 #include "AstUtil/Color.hpp"
 #include "AstUtil/String.hpp"
+#include "AstUtil/Escape.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -591,6 +592,23 @@ bool aIsInt(StringView str)
         }
     }
     return true;
+}
+
+std::string toString(const std::vector<StringView>& strings)
+{
+    std::string result("[");
+    for (int i = 0; i < strings.size(); ++i)
+    {
+        auto token = strings[i];
+        if (i != 0) {
+            result += ", ";
+        }
+        result.push_back('"');
+        result.append(aCEscape(token));
+        result.push_back('"');
+    }
+    result.append("]");
+    return result;
 }
 
 AST_NAMESPACE_END

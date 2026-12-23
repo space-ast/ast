@@ -233,6 +233,17 @@ TEST(StringSplit, ContainerConversion) {
         ASSERT_TRUE(s.find("c") != s.end());
     }
 
+    {
+        // 转换为std::pair：取前两个结果，多余丢弃，不足补空
+        std::pair<std::string, std::string> p = aStrSplit("a,b,c", ',');
+        EXPECT_EQ(p.first, "a");
+        EXPECT_EQ(p.second, "b");
+
+        std::pair<std::string, std::string> one = aStrSplit("a", ',');
+        EXPECT_EQ(one.first, "a");
+        EXPECT_TRUE(one.second.empty());
+    }
+
     
 }
 

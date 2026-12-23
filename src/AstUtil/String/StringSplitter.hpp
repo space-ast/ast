@@ -24,6 +24,7 @@
 #include "StringView.hpp"
 #include <vector>
 #include <cctype>
+#include <utility>      // for std::pair
 
 AST_NAMESPACE_BEGIN
 
@@ -403,6 +404,20 @@ public:
                      ar.begin() + static_cast<ptrdiff_t>(index));
         }
         return v;
+    }
+
+    /// @brief 转换为 std::pair，取前两个分割结果；不足补空，多余丢弃
+    template <typename First, typename Second>
+    operator std::pair<First, Second>() const {
+        StringView first, second;
+        auto it = this->begin();
+        if (it != this->end()) {
+            first = *it;
+            if (++it != this->end()) {
+                second = *it;
+            }
+        }
+        return {First(first), Second(second)};
     }
 
 private:
