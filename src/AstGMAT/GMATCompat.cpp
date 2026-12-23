@@ -19,7 +19,15 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #include "GMATCompat.hpp"
+
+#include "AstGMAT/GMATSpacecraft.hpp"
+#include "AstGMAT/GMATPropagator.hpp"
+#include "AstGMAT/GMATForceModel.hpp"
+#include "AstGMAT/GMATOrbitView.hpp"
+
 #include "AstSim/Scenario.hpp"
+#include "AstSim/Spacecraft.hpp"
+
 #include "AstUtil/StringSplit.hpp"
 #include "AstUtil/StringView.hpp"
 #include "AstUtil/StringUtil.hpp"
@@ -33,13 +41,87 @@
 
 AST_NAMESPACE_BEGIN
 
+namespace
+{
+
+/// 解析 Create 语句
+errc_t parseStatementCreate(StringView statement, Object& scope)
+{
+    std::pair<StringView, StringView> createParams = aStrSplit(statement, ByRepeatedWhitespace());
+    StringView objectType = aStripAsciiWhitespace(createParams.first);
+    StringView objectName = aStripAsciiWhitespace(createParams.second);
+    if(objectType.empty() || objectName.empty())
+    {
+        aError(_("Create 语句参数错误'"), (int)statement.size(), statement.data());
+        return eErrorInvalidParam;
+    }
+    Object* object = aCreateGMATObject(objectType, objectName, &scope);
+    if(!object)
+    {
+        aError(_("Create 语句创建对象失败'"), (int)statement.size(), statement.data());
+        return eErrorInvalidParam;
+    }
+    return eNoError;
+}
+
+/// 解析 GMAT 语句
+errc_t parseStatementGMAT(StringView statement, Object& scope)
+{
+    std::pair<StringView, StringView> gmatParams = aStrSplit(statement, '=');
+    StringView leftexpr = aStripAsciiWhitespace(gmatParams.first);
+    StringView rightexpr = aStripAsciiWhitespace(gmatParams.second);
+    if(leftexpr.empty() || rightexpr.empty())
+    {
+        aError(_("GMAT 语句参数错误'"), (int)statement.size(), statement.data());
+        return eErrorInvalidParam;
+    }
+    
+    #ifdef _AST_DEBUG_GMAT_SCRIPT_LOAD
+    std::printf("leftexpr : %.*s\n", (int)leftexpr.size(), leftexpr.data());
+    std::printf("rightexpr: %.*s\n", (int)rightexpr.size(), rightexpr.data());
+    #endif
+
+    // @todo
+
+    return eNoError;
+}
+
+/// 解析 BeginMissionSequence 语句
+errc_t parseStatementBeginMissionSequence(StringView statement, Object& scope)
+{
+    // @todo
+    return eNoError;
+}
+
+}
+
+Object* aCreateGMATObject(StringView objectType, StringView objectName, Object* parentScope)
+{
+    if(objectType == "Spacecraft")
+    {
+        return aNewObject<GMATSpacecraft>(parentScope, objectName);
+    }
+    else if(objectType == "ForceModel")
+    {
+        return aNewObject<GMATForceModel>(parentScope, objectName);
+    }
+    else if(objectType == "Propagator")
+    {
+        return aNewObject<GMATPropagator>(parentScope, objectName);
+    }
+    else if(objectType == "OrbitView")
+    {
+        return aNewObject<GMATOrbitView>(parentScope, objectName);
+    }
+    return nullptr;
+}
 
 errc_t aRunGMATScriptFile(StringView filepath);
 errc_t aRunGMATScript(StringView script);
 
 errc_t aLoadGMATScriptStream(std::istream& is, Scenario& scenario)
 {
-    (void)scenario; 
+    errc_t rc = eNoError;
 
     std::string line;
     while (std::getline(is, line))
@@ -59,12 +141,34 @@ errc_t aLoadGMATScriptStream(std::istream& is, Scenario& scenario)
         if(statement.ends_with(';'))  
             statement.remove_suffix(1);
 
-        std::vector<StringView> tokens = aStrSplit(statement, ByRepeatedWhitespace(), SkipEmpty());
+        // 第一个关键词，如 Create、GMAT、BeginMissionSequence
+        auto pos = statement.find_first_of(" \t\r\n");
+        StringView keyword = statement.substr(0, pos);
+        StringView rest = statement.substr(pos + 1);
 
-        #ifdef _AST_DEBUG_GMAT_SCRIPT_LOAD
-        posix::printf("GMAT Script Token: \n");
-        posix::printf("  %s\n", toString(tokens).c_str());
-        #endif
+        // 根据关键词进行逻辑派发
+        if(keyword == "Create")
+        {
+            rc |= parseStatementCreate(rest, scenario);
+        }
+        else if(keyword == "GMAT")
+        {
+            rc |= parseStatementGMAT(rest, scenario);
+        }
+        else if(keyword == "BeginMissionSequence")
+        {
+            rc |= parseStatementBeginMissionSequence(rest, scenario);
+        }
+        else
+        {
+            // 其他关键词
+        }
+
+        if(rc)
+        {
+            aError(_("解析或执行 GMAT 脚本语句失败: '%.*s'"), (int)statement.size(), statement.data());
+            return rc;
+        }
     }
 
     return eNoError;

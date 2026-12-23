@@ -29,6 +29,13 @@ AST_NAMESPACE_BEGIN
     @{
 */
 
+/// 创建 GMAT 对象
+/// @param objectType 对象类型，如 "Spacecraft"
+/// @param objectName 对象名称
+/// @param parentScope 父作用域
+/// @return 创建的 GMAT 对象指针，或 nullptr 表示失败
+AST_GMAT_CAPI Object* aCreateGMATObject(StringView objectType, StringView objectName, Object* parentScope = nullptr);
+
 
 AST_GMAT_CAPI errc_t aRunGMATScriptFile(StringView filepath);
 
