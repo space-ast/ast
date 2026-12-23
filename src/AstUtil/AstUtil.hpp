@@ -167,6 +167,7 @@
 #include "AstUtil/SourceLocation.hpp"
 #include "AstUtil/Span.hpp"
 #include "AstUtil/StartupConfig.hpp"
+#include "AstUtil/StartupExtension.hpp"
 #include "AstUtil/String.hpp"
 #include "AstUtil/StringPosix.hpp"
 #include "AstUtil/StringSplit.hpp"

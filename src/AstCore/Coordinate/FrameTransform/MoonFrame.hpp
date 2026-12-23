@@ -29,7 +29,6 @@ AST_NAMESPACE_BEGIN
     @{
 */
 
-class Rotation;
 class KinematicRotation;
 
 /// @brief 计算地球ICRF坐标系到月球ICRF坐标系的转换

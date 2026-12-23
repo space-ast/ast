@@ -44,6 +44,8 @@ UiStateCartesian::UiStateCartesian(Object *object, QWidget *parent)
 
 UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
 {
+    setObjectName(QStringLiteral("UiStateCartesian"));
+
     // 创建主布局
     QGridLayout* mainLayout = new QGridLayout(this);
     mainLayout->setColumnStretch(1, 1);
@@ -53,6 +55,7 @@ UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
     // 轨道历元
     QLabel* epochLabel = new QLabel(tr("轨道历元"), this);
     epochEdit_ = new UiTimePoint(this);
+    epochEdit_->setObjectName(QStringLiteral("epochEdit"));
     mainLayout->addWidget(epochLabel, row, 0);
     mainLayout->addWidget(epochEdit_, row, 1);
     row++;
@@ -60,9 +63,11 @@ UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
     // 坐标系
     QLabel* frameLabel = new QLabel(tr("坐标系"), this);
     frameEdit_ = new QLineEdit(this);
+    frameEdit_->setObjectName(QStringLiteral("frameEdit"));
     frameEdit_->setReadOnly(true);
     frameEdit_->setText(("ICRF"));
     frameSelectBtn_ = new QPushButton(("..."), this);
+    frameSelectBtn_->setObjectName(QStringLiteral("frameSelectBtn"));
     frameSelectBtn_->setFixedWidth(30);
     frameSelectBtn_->setToolTip(tr("选择坐标系 (天体 + 类型)"));
     auto* frameWidget = new QWidget(this);
@@ -78,6 +83,7 @@ UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
     // 位置X
     QLabel* posXLabel = new QLabel(tr("位置X"), this);
     posXEdit_ = new UiQuantity(this);
+    posXEdit_->setObjectName(QStringLiteral("posXEdit"));
     posXEdit_->setDimension(Dimension::Length());
     mainLayout->addWidget(posXLabel, row, 0);
     mainLayout->addWidget(posXEdit_, row, 1);
@@ -86,6 +92,7 @@ UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
     // 位置Y
     QLabel* posYLabel = new QLabel(tr("位置Y"), this);
     posYEdit_ = new UiQuantity(this);
+    posYEdit_->setObjectName(QStringLiteral("posYEdit"));
     posYEdit_->setDimension(Dimension::Length());
     mainLayout->addWidget(posYLabel, row, 0);
     mainLayout->addWidget(posYEdit_, row, 1);
@@ -94,6 +101,7 @@ UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
     // 位置Z
     QLabel* posZLabel = new QLabel(tr("位置Z"), this);
     posZEdit_ = new UiQuantity(this);
+    posZEdit_->setObjectName(QStringLiteral("posZEdit"));
     posZEdit_->setDimension(Dimension::Length());
     mainLayout->addWidget(posZLabel, row, 0);
     mainLayout->addWidget(posZEdit_, row, 1);
@@ -102,6 +110,7 @@ UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
     // 速度X
     QLabel* velXLabel = new QLabel(tr("速度X"), this);
     velXEdit_ = new UiQuantity(this);
+    velXEdit_->setObjectName(QStringLiteral("velXEdit"));
     velXEdit_->setDimension(Dimension::Speed());
     mainLayout->addWidget(velXLabel, row, 0);
     mainLayout->addWidget(velXEdit_, row, 1);
@@ -110,6 +119,7 @@ UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
     // 速度Y
     QLabel* velYLabel = new QLabel(tr("速度Y"), this);
     velYEdit_ = new UiQuantity(this);
+    velYEdit_->setObjectName(QStringLiteral("velYEdit"));
     velYEdit_->setDimension(Dimension::Speed());
     mainLayout->addWidget(velYLabel, row, 0);
     mainLayout->addWidget(velYEdit_, row, 1);
@@ -118,6 +128,7 @@ UiStateCartesian::UiStateCartesian(QWidget *parent) : UiState(parent)
     // 速度Z
     QLabel* velZLabel = new QLabel(tr("速度Z"), this);
     velZEdit_ = new UiQuantity(this);
+    velZEdit_->setObjectName(QStringLiteral("velZEdit"));
     velZEdit_->setDimension(Dimension::Speed());
     mainLayout->addWidget(velZLabel, row, 0);
     mainLayout->addWidget(velZEdit_, row, 1);

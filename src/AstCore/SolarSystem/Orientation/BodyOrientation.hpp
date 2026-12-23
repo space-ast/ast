@@ -31,7 +31,6 @@ AST_NAMESPACE_BEGIN
     @{
 */
 
-class Rotation;
 class KinematicRotation;
 
 /// @brief 天体姿态/指向

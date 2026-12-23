@@ -35,6 +35,8 @@ AST_NAMESPACE_BEGIN
 class ModJulianDate: protected JulianDate
 {
 public:
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(ModJulianDate)
+
     using JulianDate::JulianDate;
 
     using JulianDate::day;

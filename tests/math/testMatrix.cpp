@@ -31,6 +31,21 @@ TEST(MatrixTest, Basic)
 }
 
 
+/// @brief 3×3 整型矩阵乘法
+TEST(MatrixTest, IntegralMatrixMultiply)
+{
+    MatrixMN<short, 3, 3> a{};
+    MatrixMN<short, 3, 3> b{};
+    const MatrixMN<short, 3, 3> c = a * b;
+    EXPECT_EQ(c(0, 0), 0);
+
+    MatrixMN<int, 3, 3> d{};
+    MatrixMN<int, 3, 3> e{};
+    const MatrixMN<int, 3, 3> f = d * e;
+    EXPECT_EQ(f(0, 0), 0);
+}
+
+
 GTEST_MAIN()
 
 

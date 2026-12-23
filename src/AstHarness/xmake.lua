@@ -1,6 +1,7 @@
 target("AstHarness")
     set_kind("shared")
     add_files("**.cpp")
+    add_files("**.ts")
     add_headerfiles("**.hpp", {prefixdir="AstHarness"})
     add_headerfiles("**.h", {prefixdir="AstHarness"})
     add_deps("AstUtil")

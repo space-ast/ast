@@ -22,6 +22,7 @@
 #include "AstCore/JplDe.hpp"
 #include "AstCore/RunTime.hpp"
 #include "AstMath/Vector.hpp"
+#include "AstMath/ParamAdapter.hpp"
 #include "AstMath/AttitudeConvert.hpp"
 #include "AstMath/Rotation.hpp"
 #include "AstMath/KinematicRotation.hpp"
@@ -75,7 +76,7 @@ errc_t aICRFToMoonPrincipalAxesTransform(const TimePoint &tp, Rotation &rotation
     errc_t rc = aJplDeGetLibration(tp, ang);
     if(rc) return rc;
     // static_assert(sizeof(Euler) == sizeof(Vector3d), "Euler and Vector3d must have the same size");
-    aEuler313ToMatrix(ang, rotation.getMatrix());
+    aEuler313ToMatrix(ang, adapter<Matrix3d>(rotation));
     return eNoError;
 }
 
@@ -84,7 +85,7 @@ errc_t aICRFToMoonPrincipalAxesTransform(const TimePoint& tp, KinematicRotation&
     Euler ang{}, angRate{};
     errc_t rc = aJplDeGetLibration(tp, ang, angRate);
     if(rc) return rc;
-    aEuler313ToMatrix(ang, rotation.getMatrix());
+    aEuler313ToMatrix(ang, adapter<Matrix3d>(rotation.rotation()));
     // 计算ICRF系下，PA相对于ICRF系的角速度
     // @todo 考虑将下面的逻辑提取出来一个函数
     {
@@ -151,7 +152,7 @@ errc_t aMoonPAToMeanEarthTransform(Rotation &rotation)
 void aMoonPA430ToMeanEarthTransform(Rotation &rotation)
 {
     Euler angle{-67.573_arcsec, -78.58_arcsec, -0.285_arcsec};
-    aEuler321ToMatrix(angle, rotation.getMatrix());
+    aEuler321ToMatrix(angle, adapter<Matrix3d>(rotation));
 }
 
 void aMoonMeanEarthToPA430Transform(Rotation &rotation)
@@ -163,7 +164,7 @@ void aMoonMeanEarthToPA430Transform(Rotation &rotation)
 void aMoonPA421ToMeanEarthTransform(Rotation &rotation)
 {
     Euler angle{-67.92_arcsec, -78.56_arcsec, -0.30_arcsec};
-    aEuler321ToMatrix(angle, rotation.getMatrix());
+    aEuler321ToMatrix(angle, adapter<Matrix3d>(rotation));
 }
 
 void aMoonMeanEarthToPA421Transform(Rotation &rotation)
@@ -175,7 +176,7 @@ void aMoonMeanEarthToPA421Transform(Rotation &rotation)
 void aMoonPA418ToMeanEarthTransform(Rotation &rotation)
 {
     Euler angle{-68.00_arcsec, -78.62_arcsec, -0.27_arcsec};
-    aEuler321ToMatrix(angle, rotation.getMatrix());
+    aEuler321ToMatrix(angle, adapter<Matrix3d>(rotation));
 }
 
 void aMoonMeanEarthToPA418Transform(Rotation &rotation)
@@ -187,7 +188,7 @@ void aMoonMeanEarthToPA418Transform(Rotation &rotation)
 void aMoonPA403ToMeanEarthTransform(Rotation &rotation)
 {
     Euler angle{-63.8986_arcsec, -79.0768_arcsec, -0.1462_arcsec};
-    aEuler321ToMatrix(angle, rotation.getMatrix());
+    aEuler321ToMatrix(angle, adapter<Matrix3d>(rotation));
 }
 
 void aMoonMeanEarthToPA403Transform(Rotation &rotation)

@@ -274,6 +274,8 @@ TEST_F(AttitudeProfileTest, AttitudeECFVVLH)
             printf("w2: %s\n", toString(w2).c_str());
             Quaternion expected_q{-0.3199066399242105, 0.1789782544788932, 0.8015404017298567, -0.4723976191206197};
             Vector3d expected_w{0.0000249277151808, -0.0011890975123486, 0.0000262655902357};
+            if(std::signbit(q.qs()) != std::signbit(expected_q.qs()))
+                q = -q;
             for(int i = 0; i < 4; i++)
             {
                 EXPECT_NEAR(q[i], expected_q[i], 1e-13) << "q[" << i << "]";

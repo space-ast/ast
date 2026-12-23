@@ -22,6 +22,7 @@
 #include "AstUtil/BKVParser.hpp"
 #include "AstUtil/String.hpp"
 #include "AstMath/Euler.hpp"
+#include "AstMath/ParamAdapter.hpp"
 #include "AstMath/KinematicRotation.hpp"
 #include "AstCore/BuiltinAxes.hpp"
 
@@ -131,14 +132,14 @@ void RotationalData::getICRFToFixedMatrix(const TimePoint &tp, Matrix3d &matrix)
 
 void RotationalData::getICRFToFixedTransform(const TimePoint &tp, Rotation &rotation) const
 {
-    this->getICRFToFixedMatrix(tp, rotation.getMatrix());
+    this->getICRFToFixedMatrix(tp, adapter<Matrix3d>(rotation));
 }
 
 void RotationalData::getICRFToFixedTransform(const TimePoint& tp, KinematicRotation &rotation) const
 {
     double d = tp.daysFrom(rotationEpoch_);
     double t = d / kDaysPerJulianCentury;
-    this->getICRFToFixedMatrix(tp, rotation.getMatrix());
+    this->getICRFToFixedMatrix(tp, adapter<Matrix3d>(rotation.rotation()));
     double rotationRate = rotation_.evaluateDot(true, t, d);
     Vector3d angvel{0,0,rotationRate};
     rotation.setRotationRate(rotation.getRotation().transformVectorInv(angvel));
@@ -159,7 +160,7 @@ void RotationalData::getICRFToInertialMatrix(const TimePoint &tp, Matrix3d &matr
 
 void RotationalData::getICRFToInertialTransform(const TimePoint &tp, Rotation &rot) const
 {
-    this->getICRFToInertialMatrix(tp, rot.getMatrix());
+    this->getICRFToInertialMatrix(tp, adapter<Matrix3d>(rot));
 }
 
 Axes *RotationalData::getMODParent() const
@@ -202,7 +203,7 @@ void RotationalData::getICRFToTODMatrix(const TimePoint &tp, Matrix3d &matrix) c
 
 void RotationalData::getICRFToTODTransform(const TimePoint &tp, Rotation &rot) const
 {
-    this->getICRFToTODMatrix(tp, rot.getMatrix());
+    this->getICRFToTODMatrix(tp, adapter<Matrix3d>(rot));
 }
 
 void RotationalData::getICRFToMODMatrix(const TimePoint &tp, Matrix3d &matrix) const
@@ -217,7 +218,7 @@ void RotationalData::getICRFToMODMatrix(const TimePoint &tp, Matrix3d &matrix) c
 
 void RotationalData::getICRFToMODTransform(const TimePoint &tp, Rotation &rot) const
 {
-    this->getICRFToMODMatrix(tp, rot.getMatrix());
+    this->getICRFToMODMatrix(tp, adapter<Matrix3d>(rot));
 }
 
 AST_NAMESPACE_END

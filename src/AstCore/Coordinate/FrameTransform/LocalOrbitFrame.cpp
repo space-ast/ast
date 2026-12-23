@@ -22,6 +22,7 @@
 #include "AstMath/Vector.hpp"
 #include "AstMath/Matrix.hpp"
 #include "AstMath/Rotation.hpp"
+#include "AstMath/ParamAdapter.hpp"
 #include "AstMath/KinematicRotation.hpp"
 #include "AstMath/KinematicTransform.hpp"
 
@@ -89,12 +90,12 @@ errc_t aFrameToVVLHMatrix(const Vector3d& posInFrame, const Vector3d& velInFrame
 
 errc_t aFrameToVVLHTransform(const Vector3d& posInFrame, const Vector3d& velInFrame, Rotation& rotation)
 {
-    return aFrameToVVLHMatrix(posInFrame, velInFrame, rotation.getMatrix());
+    return aFrameToVVLHMatrix(posInFrame, velInFrame, adapter<Matrix3d>(rotation));
 }
 
 errc_t aFrameToVVLHTransform(const Vector3d& posInFrame, const Vector3d& velInFrame, const Vector3d& accInFrame, KinematicRotation& rotation)
 {
-    errc_t rc = aFrameToVVLHMatrix(posInFrame, velInFrame, rotation.getRotation().getMatrix());
+    errc_t rc = aFrameToVVLHMatrix(posInFrame, velInFrame, adapter<Matrix3d>(rotation.rotation()));
     if (A_UNLIKELY(rc != eNoError))
     {
         rotation.setRotationRate(Vector3d::Zero());
@@ -133,12 +134,12 @@ errc_t aFrameToLVLHMatrix(const Vector3d& posInFrame, const Vector3d& velInFrame
 
 errc_t aFrameToLVLHTransform(const Vector3d& posInFrame, const Vector3d& velInFrame, Rotation& rotation)
 {
-    return aFrameToLVLHMatrix(posInFrame, velInFrame, rotation.getMatrix());
+    return aFrameToLVLHMatrix(posInFrame, velInFrame, adapter<Matrix3d>(rotation));
 }
 
 errc_t aFrameToLVLHTransform(const Vector3d& posInFrame, const Vector3d& velInFrame, const Vector3d& accInFrame, KinematicRotation& rotation)
 {
-    errc_t rc = aFrameToLVLHMatrix(posInFrame, velInFrame, rotation.getRotation().getMatrix());
+    errc_t rc = aFrameToLVLHMatrix(posInFrame, velInFrame, adapter<Matrix3d>(rotation.rotation()));
     if (A_UNLIKELY(rc != eNoError))
     {
         rotation.setRotationRate(Vector3d::Zero());
@@ -175,7 +176,7 @@ errc_t aFrameToVNCMatrix(const Vector3d &posInFrame, const Vector3d &velInFrame,
 
 errc_t aFrameToVNCTransform(const Vector3d &posInFrame, const Vector3d &velInFrame, Rotation &rotation)
 {
-    return aFrameToVNCMatrix(posInFrame, velInFrame, rotation.getMatrix());
+    return aFrameToVNCMatrix(posInFrame, velInFrame, adapter<Matrix3d>(rotation));
 }
 
 errc_t aVNCToFrameMatrix(const Vector3d &posInFrame, const Vector3d &velInFrame, Matrix3d &matrix)
@@ -187,7 +188,7 @@ errc_t aVNCToFrameMatrix(const Vector3d &posInFrame, const Vector3d &velInFrame,
 
 errc_t aVNCToFrameTransform(const Vector3d &posInFrame, const Vector3d &velInFrame, Rotation &rotation)
 {
-    return aVNCToFrameMatrix(posInFrame, velInFrame, rotation.getMatrix());
+    return aVNCToFrameMatrix(posInFrame, velInFrame, adapter<Matrix3d>(rotation));
 }
 
 AST_NAMESPACE_END

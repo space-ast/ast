@@ -20,6 +20,7 @@
 
 #include "ast/Axes.hpp"
 #include "ast/AxesICRF.hpp"
+#include "ast/ParamAdapter.hpp"
 #include "ast/AccelerationRotation.hpp"
 #include "ast/KinematicRotation.hpp"
 #include "ast/Rotation.hpp"
@@ -63,13 +64,13 @@ public:
 
     errc_t getTransform(const TimePoint& tp, Rotation& rotation) const override
     {
-        aRotationZMatrix(angle(tp), rotation.matrix());
+        aRotationZMatrix(angle(tp), adapter<Matrix3d>(rotation));
         return eNoError;
     }
 
     errc_t getTransform(const TimePoint& tp, KinematicRotation& rotation) const override
     {
-        aRotationZMatrix(angle(tp), rotation.matrix());
+        aRotationZMatrix(angle(tp), adapter<Matrix3d>(rotation.rotation()));
         rotation.setRotationRate(Vector3d{0.0, 0.0, rate(tp)});
         return eNoError;
     }

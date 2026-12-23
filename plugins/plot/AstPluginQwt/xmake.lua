@@ -6,6 +6,8 @@ if not is_plat("wasm") and has_package("qt") and has_package("qwt") and has_pack
         add_rules("ast.qt.shared")
         add_files("**.cpp")
         add_files("**.hpp")
+        add_headerfiles("**.hpp", {prefixdir="AstPluginQwt"})
+        add_headerfiles("**.h", {prefixdir="AstPluginQwt"})
         add_deps("AstPlot", "AstUtil")
         add_packages("matplotplusplus", "qwt", "opengl")
         add_defines("AST_BUILD_PLUGIN_QWT", "NOMINMAX")

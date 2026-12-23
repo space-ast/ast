@@ -1,1 +1,0 @@
-#include "AstWasm/WasmRuntimeProtocol.hpp"

@@ -2,5 +2,7 @@
 target("AstPluginAtmosphere")
     set_kind("shared")
     add_files("**.cpp")
+    add_headerfiles("**.hpp", {prefixdir="AstPluginAtmosphere"})
+    add_headerfiles("**.h", {prefixdir="AstPluginAtmosphere"})
     add_deps("AstCore")
     add_defines("AST_BUILD_PLUGIN_ATMOSPHERE")

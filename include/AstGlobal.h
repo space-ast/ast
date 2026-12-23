@@ -37,6 +37,10 @@
  * 前缀 AST_HAS_    ：是否具有某个特定功能，通常是指示标准库是否有某功能，例如是否有某个函数、是否有某个类型
  * */
 
+// 是否启用项目级全局强制包含头文件（由 _AST_FORCE_INCLUDE 指定）
+#ifdef _AST_FORCE_INCLUDE
+#   include _AST_FORCE_INCLUDE
+#endif
 
 #include "AstCompiler.h"    // 通用宏
 #include "AstConfig.h"      // 编译期配置宏
@@ -85,6 +89,12 @@
 #   define AST_DECL_EXPORT
 #else
 #   define AST_DECL_EXPORT A_DECL_EXPORT
+#endif
+
+#if defined(A_CLANG)
+#   define AST_DISABLE_ASSIGN_TO_TEMPORARY(Class)
+#else
+#   define AST_DISABLE_ASSIGN_TO_TEMPORARY(Class) A_DISABLE_ASSIGN_TO_TEMPORARY(Class)
 #endif
 
 // 定义调试库后缀
@@ -158,11 +168,12 @@
 
 #if defined(_MSC_VER) && !defined(__clang__)  // clang 的默认执行字符集本就是 utf-8，无需设置
 #   pragma warning(disable: 4251)   // 禁用未导出的符号警告，因为一些类使用了stl等模板容器
-#   if defined(AST_BUILD_LIB) && _MSC_FULL_VER <= 190023918
+#   if defined(AST_BUILD) && _MSC_FULL_VER <= 190023918
     // VS2015 Update 2 之前的版本 (190023918) 不支持 /utf-8 选项
-    // 故采用 #pragma execution_character_set 指定运行时编码
+    // 故采用 A_EXECUTION_CHARSET_UTF8 指定运行时编码
     // 仅在编译时启用，避免污染其他项目的字符串运行时编码
-#       pragma execution_character_set("utf-8")
+    // 该宏展开为 __pragma(execution_character_set("utf-8")) 
+    A_EXECUTION_CHARSET_UTF8  
 #   endif
 #endif
 
@@ -584,12 +595,19 @@ class IntervalList;         ///< 相对时间段列表
 class JulianDate;           ///< 儒略日
 class ModJulianDate;        ///< 简约儒略日
 
-class Rotation;              ///< 旋转
+class MatrixRotation;        ///< 旋转(矩阵实现)
+class QuaternionRotation;    ///< 旋转(四元数实现)
 class Transform;             ///< 变换
 class KinematicRotation;     ///< 动力学旋转
 class KinematicTransform;    ///< 动力学变换
 class AccelerationRotation;  ///< 加速度旋转
 class AccelerationTransform; ///< 加速度变换
+
+#ifdef AST_USE_QUATERNION_ROTATION
+using Rotation = QuaternionRotation;
+#else
+using Rotation = MatrixRotation;
+#endif
 
 class Frame;                 ///< 坐标系
 class Axes;                  ///< 坐标轴

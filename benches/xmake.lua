@@ -36,15 +36,12 @@ add_packages("cpp-httplib", "duktape", "openvbs", {links = {}})
 -- 按工程实际解析到的包自动添加 AST_WITH_* 宏
 add_rules("ast.project_package_defines")
 
-if is_plat("windows") then
-    add_cxflags("/utf-8")
-end
 
 set_warnings("more")
 
 -- 每个 bm*.cpp 是一个独立的二进制目标，同时注册到 benchmark 测试组
 if has_package("benchmark") then
-    local bm_files = os.files("**/*.cpp")
+    local bm_files = os.files("**.cpp")
     for _, file in ipairs(bm_files) do
         local basename = path.basename(file)
         target(basename)

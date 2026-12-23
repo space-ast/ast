@@ -94,7 +94,7 @@ public:
     {
         if (idxSTM_ == (size_t)-1)
             return -1;
-        memcpy(&stm, &y[idxSTM_], sizeof(Matrix6d));
+        memcpy(stm.data(), &y[idxSTM_], sizeof(Matrix6d));
         return 0;
     }
     errc_t toStateSensitivityWrtDrag(const double* y, Vector6d& sens) const override

@@ -91,9 +91,9 @@ AST_UTIL_CAPI const char* aGetLoadError();
 
 
 /// @brief 判断文件名是否具有有效的动态库后缀
-/// @param fileName 文件名
+/// @param filepath 文件路径/文件名
 /// @return 是否为有效的库后缀
-AST_UTIL_CAPI bool aIsLibrary(StringView fileName);
+AST_UTIL_CAPI bool aIsLibrary(StringView filepath);
 
 /// @brief 获取动态库的文件路径
 /// @param lib 动态库

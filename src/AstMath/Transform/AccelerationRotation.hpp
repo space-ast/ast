@@ -212,7 +212,7 @@ A_ALWAYS_INLINE void AccelerationRotation::getInverse(AccelerationRotation &inve
     Matrix3d mat = this->matrix();
     Vector3d angvel = this->angvel_;
     Vector3d angvelDot = this->angvelDot_;
-    inversed.matrix() = mat.transpose();
+    inversed.setMatrix(mat.transpose());
     inversed.angvel_ = -(mat * angvel);
     inversed.angvelDot_ = -(mat * angvelDot);   // ω×ω = 0，故角加速度没有附加项
 }

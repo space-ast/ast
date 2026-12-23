@@ -1,4 +1,4 @@
-﻿///
+///
 /// @file      AstCompiler.h
 /// @brief     
 /// @details   ~
@@ -383,6 +383,26 @@
 #endif
 
 
+// pragma: 预处理器运算符
+//   MSVC      : __pragma(...)     可在任意宏展开位置生成 pragma
+//   GCC/Clang : _Pragma("...")    C99/C++11 标准运算符，参数为字符串字面量
+#if defined(A_MSVC) && !defined(A_CLANG) 
+#   define A_PRAGMA(...) __pragma(__VA_ARGS__)
+#else
+#   define A_PRAGMA(...) _Pragma(#__VA_ARGS__)
+#endif
+
+// 将窄字符/窄字符串字面量的执行字符集设为 utf-8
+// - msvc: 显式设置（VS2015 Update 2 之前不支持 /utf-8，需使用 pragma 来设置）
+// - gcc/clang: 执行字符集默认是 utf-8，且不存在相应的 pragma，故展开为空
+// 注意：msvc 下该 pragma 只对翻译单元中(即源文件中)在其之后出现的字面量生效，故该宏应放在源文件最前面、任何 #include 之前
+#if defined(A_MSVC) && !defined(A_CLANG)
+#   define A_EXECUTION_CHARSET_UTF8 A_PRAGMA(execution_character_set("utf-8"))
+#else
+#   define A_EXECUTION_CHARSET_UTF8
+#endif
+
+
 /// 为支持随机访问的数值类型容器类型定义迭代器标准函数
 #define A_DEF_ITERABLE(Scalar, Data, Size)                                      \
     size_t size() const noexcept{ return (Size) ;}                              \
@@ -406,7 +426,10 @@
 #define A_DISABLE_COPY(Class) \
     Class(const Class&) = delete; \
     Class& operator=(const Class&) = delete;
-    
+
+/// 禁止对临时量赋值
+#define A_DISABLE_ASSIGN_TO_TEMPORARY(Class) \
+    Class& operator=(const Class&) & = default;
 
 /// 为枚举类型定义位操作符
 /// @note __underlying_type 是事实标准的编译器内建类型萃取，MSVC 2015+、GCC 4.x+、Clang 3.x+ 均支持

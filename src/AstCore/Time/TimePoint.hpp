@@ -108,6 +108,8 @@ AST_CORE_CAPI errc_t aTimePointParse(StringView str, TimePoint& time);
 class TimePoint
 {
 public:
+    AST_DISABLE_ASSIGN_TO_TEMPORARY(TimePoint)
+
     /// @brief 获取默认时间点
     AST_CORE_API
     static TimePoint Default();

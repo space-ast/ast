@@ -2,7 +2,22 @@
 set_project("ast")
 
 -- 设置版本号
-set_version("0.6.0-102.gdd4982e", {build="%Y%m%d", soname = false})
+set_version("0.6.0-190.gf6c18bd", {build="%Y%m%d", soname = false})
+
+-- 工程配置选项：是否编译工具工程
+option("build_tools")
+    set_default(true)
+option_end()
+
+-- 工程配置选项：是否编译项目工程
+option("build_projects")
+    set_default(true)
+option_end()
+
+-- 工程配置选项：是否编译插件工程
+option("build_plugins")
+    set_default(true)
+option_end()
 
 -- 工程配置选项：是否编译测试工程
 option("build_tests")
@@ -19,21 +34,10 @@ option("build_examples")
     set_default(true)
 option_end()
 
--- 工程配置选项：是否编译项目工程
-option("build_projects")
-    set_default(true)
-option_end()
-
 -- 工程配置选项：是否编译第三方库
 option("build_thirdparty")
     set_default(false)
 option_end()
-
--- 工程配置选项：是否编译插件工程
-option("build_plugins")
-    set_default(true)
-option_end()
-
 
 -- 工程配置选项：是否检查警告（将警告作为编译错误处理）
 option("check_warnings")
@@ -54,6 +58,18 @@ option_end()
 option("packages")
     set_default("all")
     set_values("all", "none")
+option_end()
+
+-- 工程配置选项：是否启用向量化指令
+option("vectorize")
+    set_default(false)
+    set_configvar("AST_USE_VECTORIZE", true)
+option_end()
+
+-- 工程配置选项：是否使用命名空间
+option("namespace")
+    set_default(true)
+    set_configvar("AST_ENABLE_NAMESPACE", true)
 option_end()
 
 
@@ -78,6 +94,9 @@ end
 -- 添加包含目录
 add_includedirs("include")
 
+-- 添加编译宏定义
+add_defines("AST_BUILD")
+
 -- 添加编译规则
 -- 内置规则
 add_rules(
@@ -92,11 +111,17 @@ add_rules("c.unity_build", {batchsize=0})                   -- 不启用C语言�
 -- 自定义规则
 includes("rules.lua")                                       -- 导入ast项目自定义规则
 add_rules("ast")                                            -- 添加ast项目自定义规则
+add_rules("ast.ts")                                         -- 所有目标统一支持 .ts 翻译源文件
 add_rules("ast.target_package_defines")                     -- 按目标的 add_packages() 自动添加 AST_WITH_* 宏
 
 -- 设置警告等级，并且将警告作为编译错误处理
 if has_config("check_warnings") then
     set_warnings("more", "error")
+end
+
+-- 添加向量化扩展指令集支持
+if has_config("vectorize") then
+    add_vectorexts("avx", "avx2", "fma")
 end
 
 -- 设置编译策略
@@ -226,7 +251,11 @@ else
     --   >=4.4.1 修复了 4.4.0 的问题：AstPy.i 限定了 Py_LIMITED_API=3.5，而 4.4.0 只按 Python 头文件
     --         版本判断能否直接调用 3.13 新增 API（PyImport_AddModuleRef、PyType_GetFullyQualifiedName 等），
     --         这些 API 在 Py_LIMITED_API=3.5 下不会被声明，导致生成的 AstPy.cpp 编译失败。
-    add_requires("gtest <=1.12.1", {optional = true, configs = {cmake = false}})    -- 可选的gtest库，用于单元测试，gtest v1.12.1 for c++11
+    add_requires("gtest", {optional = true})                                        -- 可选的gtest库，用于单元测试
+    add_requires("fuzztest", {optional = true})                                     -- 可选的fuzztest库，用于模糊测试，需要 C++17
+    add_requireconfs("gtest", {override  = true, version = "v1.12.1"})              -- gtest <= v1.12.1 for c++11
+    add_requireconfs("**.gtest", {override  = true, version = "v1.12.1"})           -- gtest <= v1.12.1 for c++11
+    add_requireconfs("**.abseil", {override  = true, version = "latest"})           -- latest abseil for header "absl/random/mocking_access.h"
     add_requires("benchmark", {optional = true})                                    -- 可选的benchmark库，用于性能测试
     add_requires("replxx", {optional = true})                                       -- 可选的replxx库，用于命令行交互
     -- add_requires("openscenegraph", {optional = true, configs = {shared = true}})    -- 可选的OpenSceneGraph库，共享库版本，用于图形渲染
@@ -307,7 +336,29 @@ end
 -- 添加插件
 add_plugindirs("scripts/plugins")
 
+-- 用于生成 AstConfig.h 配置头文件
+target("AstConfig")
+    set_kind("phony")
+    -- 下面的全局头文件由 AstConfig 工程在发布时复制到 include 目录下 
+    add_headerfiles("include/ast/*", {prefixdir="ast"})
+    add_headerfiles("include/AstGlobal.h")
+    add_headerfiles("include/AstCompiler.h")
+    add_headerfiles("include/AstConfig.h")
+    -- 添加模板配置文件
+    add_configfiles("include/AstConfig.h.in")
+    -- 设置模板配置文件的输出目录
+    set_configdir("include")
+    -- 关联工程配置选项
+    add_options("vectorize", "namespace")
+target_end()
+
+-- 导入源代码目录
 includes("src")
+
+-- 导入工具工程配置
+if has_config("build_tools") then
+    includes("tools")
+end
 
 -- 导入插件工程配置
 if has_config("build_plugins") then
@@ -319,11 +370,6 @@ if has_config("build_projects") then
     includes("projects")
 end
 
--- 导入示例工程配置
-if has_config("build_examples") then
-    includes("examples")
-end
-
 -- 导入测试配置
 if has_config("build_tests") then
     includes("tests")
@@ -332,6 +378,11 @@ end
 -- 导入性能测试配置
 if has_config("build_benches") then
     includes("benches")
+end
+
+-- 导入示例工程配置
+if has_config("build_examples") then
+    includes("examples")
 end
 
 -- 导入第三方库工程配置
