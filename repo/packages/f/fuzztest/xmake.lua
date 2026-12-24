@@ -6,6 +6,7 @@ package("fuzztest")
         add_urls("https://gitcode.com/space-ast/fuzztest.git")
         add_urls("https://github.com/space-ast/fuzztest.git")
     end
+    set_policy("package.librarydeps.strict_compatibility", true)
     add_deps("gtest", "abseil", "re2")
     add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
     on_install(function (package)
