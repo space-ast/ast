@@ -108,8 +108,8 @@ public:
 #endif
 
 
-/// @brief 经典轨道根数
-class OrbElem
+/// @brief 开普勒轨道根数，存储真近点角
+class KeplerianElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -148,6 +148,30 @@ public:
     AST_DEF_ACCESS_METHOD(double, raan)
     AST_DEF_ACCESS_METHOD(double, argper)
     AST_DEF_ACCESS_METHOD(double, trueA)
+};
+
+/// @brief 开普勒轨道根数，存储平近点角
+class KeplerianElementsM
+{
+public:
+    double	 a_;          ///< 长半轴 
+    double	 e_;          ///< 偏心率
+    double	 i_;          ///< 轨道倾角 
+    double	 raan_;       ///< 升交点赤经 
+    double	 argper_;     ///< 近拱点角
+    double	 meanA_;      ///< 平近点角
+public:
+    /// @brief 转换为字符串
+    AST_CORE_API
+    std::string toString() const;
+public:
+    A_DEF_POD_ITERABLE(double)
+    AST_DEF_ACCESS_METHOD(double, a)
+    AST_DEF_ACCESS_METHOD(double, e)
+    AST_DEF_ACCESS_METHOD(double, i)
+    AST_DEF_ACCESS_METHOD(double, raan)
+    AST_DEF_ACCESS_METHOD(double, argper)
+    AST_DEF_ACCESS_METHOD(double, meanA)
 };
 
 

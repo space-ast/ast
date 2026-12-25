@@ -51,16 +51,29 @@ std::string ModOrbElem::toString() const
         "}");
 }
 
-std::string OrbElem::toString() const
+std::string KeplerianElements::toString() const
 {
     return std::string(
-        "OrbElem{a: " + aFormatDouble(a_) + "m" + 
+        "KeplerianElements{a: " + aFormatDouble(a_) + "m" + 
         ", e: " + aFormatDouble(e_) + 
         ", i: " + aFormatDouble(i_ * kRadToDeg) + "deg" + 
         ", raan: " + aFormatDouble(raan_ * kRadToDeg) + "deg" + 
         ", argper: " + aFormatDouble(argper_ * kRadToDeg) + "deg" + 
         ", true: " + aFormatDouble(trueA_ * kRadToDeg) + "deg" + 
         "}");
+}
+
+std::string KeplerianElementsM::toString() const
+{
+    return std::string(
+        "KeplerianElementsM{a: " + aFormatDouble(a_) + "m" + 
+        ", e: " + aFormatDouble(e_) + 
+        ", i: " + aFormatDouble(i_ * kRadToDeg) + "deg" + 
+        ", raan: " + aFormatDouble(raan_ * kRadToDeg) + "deg" + 
+        ", argper: " + aFormatDouble(argper_ * kRadToDeg) + "deg" + 
+        ", mean: " + aFormatDouble(meanA_ * kRadToDeg) + "deg" + 
+        "}"
+    );
 }
 
 std::string CartState::toString() const

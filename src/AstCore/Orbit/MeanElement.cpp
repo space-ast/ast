@@ -1,0 +1,462 @@
+///
+/// @file      MeanElement.cpp
+/// @brief     平根数相关函数实现
+/// @details
+/// @author    axel
+/// @date      2026-12-24
+/// @copyright 版权所有 (C) 2026-present, SpaceAST项目.
+///
+/// SpaceAST项目（https://github.com/space-ast/ast）
+/// 本软件基于 Apache 2.0 开源许可证分发。
+/// 您可在遵守许可证条款的前提下使用、修改和分发本软件。
+/// 许可证全文请见：
+///
+///    http://www.apache.org/licenses/LICENSE-2.0
+///
+/// 重要须知：
+/// 软件按"现有状态"提供，无任何明示或暗示的担保条件。
+/// 除非法律要求或书面同意，作者与贡献者不承担任何责任。
+/// 使用本软件所产生的风险，需由您自行承担。
+
+#include "MeanElement.hpp"
+#include "AstUtil/Literals.hpp"
+#include "AstUtil/Constants.hpp"
+#include "AstUtil/Math.hpp"
+
+AST_NAMESPACE_BEGIN
+
+
+/// @note 代码实现来自 GMAT
+errc_t aBrouwerMeanLongToOsculating(
+    const MeanElements& blml, 
+    double j2, double j3, double j4, double j5,
+    double re,
+    KeplerianElementsM& osc
+)
+{
+	int pseudostate = 0;
+
+	double	   ae		 = 1.0;
+	double     smadp    = blml[0] / re; 
+	double     eccdp    = blml[1];
+	double     incdp    = blml[2]; 
+	double     raandp   = blml[3]; 
+	double     aopdp    = blml[4]; 
+	double     meanAnom = blml[5];  
+	
+	if (incdp > 175.0_deg)
+	{
+		incdp = kPI -incdp; // INC = 180 - INC
+		raandp = -raandp;   // RAAN = -RAAN
+		pseudostate = 1;
+	}
+	// negative eccentricity aviodance lines
+	if (eccdp > 0.99)
+	{
+		aError(_("偏心率应当小于 1"));
+        return eErrorInvalidParam;
+	}
+	
+	if (blml[2] > 180_deg)
+	{
+		aError(_("倾角应当小于 180 °"));
+		return eErrorInvalidParam;
+	}
+    
+	raandp	= aNormalizeAngle0To2Pi (raandp);
+	aopdp	= aNormalizeAngle0To2Pi (aopdp);
+	meanAnom= aNormalizeAngle0To2Pi(meanAnom);
+	
+	
+    double    bk2=(1.0/2.0)*(j2*ae*ae);
+    double    bk3=-j3*pow(ae,3.0);
+    double    bk4=-(3.0/8.0)*j4*pow(ae,4.0);
+    double    bk5=-j5*pow(ae,5.0);
+    double    eccdp2=eccdp*eccdp;
+    double    cn2=1.0-eccdp2;
+    double    cn=sqrtSafe(cn2);
+    double    gm2=bk2/pow(smadp,2.0);
+    double    gmp2=gm2/(cn2*cn2);
+    double    gm4=bk4/pow(smadp,4.0);
+    double    gmp4=gm4/pow(cn,8.0);
+    double    theta=cos(incdp);
+    double    theta2=theta*theta;
+    double    theta4=theta2*theta2;
+
+	double    gm3=bk3/pow(smadp,3.0);
+    double    gmp3=gm3/(cn2*cn2*cn2);
+    double    gm5=bk5/pow(smadp,5.0);
+    double    gmp5=gm5/pow(cn,10.0);
+	
+    double    g3dg2=gmp3/gmp2;
+    double    g4dg2=gmp4/gmp2;
+    double    g5dg2=gmp5/gmp2;
+
+	double    sinMADP=sin(meanAnom);
+    double    cosMADP=cos(meanAnom);
+    double    sinraandp=sin(raandp);
+    double    cosraandp=cos(raandp);
+	
+//-------------------------------------I
+// COMPUTE TRUE ANOMALY(DOUBLE PRIMED) I
+//-------------------------------------I
+    // Need to loosen tolerance to 1e-12 for GMT-4446 fix (LOJ: 2014.03.18)
+    //double	tadp		= aMeanToTrue(meanAnom, eccdp, 0.5E-15);
+    double	  tadp		= aMeanToTrue(meanAnom, eccdp, 1e-12);
+    
+	double	  rp		= smadp*(1.0-eccdp*eccdp)/(1.0 + eccdp*cos(tadp));
+	double	  adr		= smadp/rp;
+    double    sinta=sin(tadp);
+    double    costa=cos(tadp);
+    double    cs2gta=cos(2.0*aopdp+2.0*tadp);
+    double    adr2=adr*adr;
+    double    adr3=adr2*adr;
+    double    costa2=costa*costa;
+	
+    double    a1=((1.0/8.0)*gmp2*cn2)*(1.0-11.0*theta2-((40.0*theta4)/(1.0-5.0*theta2)));
+    double    a2=((5.0/12.0)*g4dg2*cn2)*(1.0-((8.0*theta4)/(1.0-5.0*theta2))-3.0*theta2);
+    double    a3=g5dg2*((3.0*eccdp2)+4.0);
+    double    a4=g5dg2*(1.0-(24.0*theta4)/(1.0-5.0*theta2)-9.0*theta2);
+    double    a5=(g5dg2*(3.0*eccdp2+4.0))*(1.0-(24.0*theta4)/(1.0-5.0*theta2)-9.0*theta2);
+    double    a6=g3dg2*(1.0/4.0);
+    double    sinI=sin(incdp);
+    double    a10=cn2*sinI;
+    double    a7=a6*a10;
+    double    a8p=g5dg2*eccdp*(1.0-(16.0*theta4)/(1.0-5.0*theta2)-5.0*theta2);
+    double    a8=a8p*eccdp;
+	
+    double    b13=eccdp*(a1-a2);
+    double    b14=a7+(5.0/64.0)*a5*a10;
+    double    b15=a8*a10*(35.0/384.0); 
+
+    double    a11=2.0+eccdp2;
+    double    a12=3.0*eccdp2+2.0;
+    double    a13=theta2*a12;
+    double    a14=(5.0*eccdp2+2.0)*(theta4/(1.0-5.0*theta2));
+    double    a17=theta4/((1.0-5.0*theta2)*(1.0-5.0*theta2));
+    double    a15=(eccdp2*theta4*theta2)/((1.0-5.0*theta2)*(1.0-5.0*theta2));
+    double    a16=theta2/(1.0-5.0*theta2);
+    double    a18=eccdp*sinI;
+    double    a19=a18/(1.0+cn);
+    double    a21=eccdp*theta;
+    double    a22=eccdp2*theta;
+    double    sinI2=sin(incdp/2.0);
+    double    cosI2=cos(incdp/2.0);
+    double    tanI2=tan(incdp/2.0);
+    double    a26=16.0*a16+40.0*a17+3.0;
+    double    a27=a22*(1.0/8.0)*(11.0+200.0*a17+80.0*a16);
+	
+    double    b1=cn*(a1-a2)-((a11-400.0*a15-40.0*a14-11.0*a13)*(1.0/16.0)+(11.0+200.0*a17+80.0*a16)*a22*(1.0/8.0))*gmp2+((-80.0*a15-8.0*a14-3.0*a13+a11)*(5.0/24.0)+(5.0/12.0)*a26*a22)*g4dg2;
+    double    b2=a6*a19*(2.0+cn-eccdp2)+(5.0/64.0)*a5*a19*cn2-(15.0/32.0)*a4*a18*cn*cn2+((5.0/64.0)*a5+a6)*a21*tanI2+(9.0*eccdp2+26.0)*(5.0/64.0)*a4*a18+(15.0/32.0)*a3*a21*a26*sinI*(1.0-theta);
+    double    b3=((80.0*a17+5.0+32.0*a16)*a22*sinI*(theta-1.0)*(35.0/576.0)*g5dg2*eccdp)-((a22*tanI2+(2.0*eccdp2+3.0*(1.0-cn2*cn))*sinI)*(35.0/1152.0)*a8p);
+    double    b4=cn*eccdp*(a1-a2);
+    double    b5=((9.0*eccdp2+4.0)*a10*a4*(5.0/64.0)+a7)*cn;
+    double    b6=(35.0/384.0)*a8*cn2*cn*sinI;
+    double    b7=((cn2*a18)/(1.0-5.0*theta2))*((1.0/8.0)*gmp2*(1.0-15.0*theta2)+(1.0-7.0*theta2)*g4dg2*(-(5.0/12.0)));
+    double    b8=(5.0/64.0)*(a3*cn2*(1.0-9.0*theta2-(24.0*theta4/(1.0-5.0*theta2))))+a6*cn2;
+    double    b9=a8*(35.0/384.0)*cn2;
+    double    b10=sinI*(a22*a26*g4dg2*(5.0/12.0)-a27*gmp2);
+    double    b11=a21*(a5*(5.0/64.0)+a6+a3*a26*(15.0/32.0)*sinI*sinI);
+    double    b12=-((80.0*a17+32.0*a16+5.0)*(a22*eccdp*sinI*sinI*(35.0/576.0)*g5dg2)+(a8*a21*(35.0/1152.0)));
+	
+//----------------------------I
+// COMPUTE (SEMI-MAJOR AXIS)  I
+//----------------------------I
+    double    sma=smadp*(1.0+gm2*((3.0*theta2-1.0)*(eccdp2/(cn2*cn2*cn2))*(cn+(1.0/(1.0+cn)))+((3.0*theta2-1.0)/(cn2*cn2*cn2))*(eccdp*costa)*(3.0+3.0*eccdp*costa+eccdp2*costa2)+3.0*(1.0-theta2)*adr3*cs2gta));
+    double    sn2gta=sin(2.0*aopdp+2.0*tadp);
+    double    snf2gd=sin(2.0*aopdp+tadp);
+    double    csf2gd=cos(2.0*aopdp+tadp);
+    double    sn2gd=sin(2.0*aopdp);
+    double    cs2gd=cos(2.0*aopdp);
+    double    sin3gd=sin(3.0*aopdp);
+    double    cs3gd=cos(3.0*aopdp);
+    double    sn3fgd=sin(3.0*tadp+2.0*aopdp);
+    double    cs3fgd=cos(3.0*tadp+2.0*aopdp);
+    double    sinGD=sin(aopdp);
+    double    cosGD=cos(aopdp);
+	
+//------------------------I
+// COMPUTE (L+G+H) PRIMED I
+//------------------------I
+	double	bisubc = pow((1.0-5.0*theta2),-2.0)*((25.0*theta4*theta)*(gmp2*eccdp2));
+    double	blghp;
+	double    eccdpdl;
+	double    dltI;
+	double    sinDH;
+	double    dlt1e;
+	if (bisubc >= 0.001)
+	{	// modifications for critical inclination
+		aWarning(_("平倾角接近临界倾角(63或117度)，可能会导致计算不准确"));
+		dlt1e = 0.0;
+		blghp = 0.0;
+		eccdpdl= 0.0;
+		dltI = 0.0;
+		sinDH = 0.0;
+	} 
+	else
+	{
+		blghp=raandp+aopdp+meanAnom+b3*cs3gd+b1*sn2gd+b2*cosGD;
+		blghp = aNormalizeAngle0To2Pi(blghp);
+		
+		dlt1e=b14*sinGD+b13*cs2gd-b15*sin3gd;
+		eccdpdl=b4*sn2gd-b5*cosGD+b6*cs3gd-(1.0/4.0)*cn2*cn*gmp2*(2.0*(3.0*theta2-1.0)*(adr2*cn2+adr+1.0)*sinta+3.0*(1.0-theta2)*((-adr2*cn2-adr+1.0)*snf2gd+(adr2*cn2+adr+(1.0/3.0))*sn3fgd));
+		dltI=(1.0/2.0)*theta*gmp2*sinI*(eccdp*cs3fgd+3.0*(eccdp*csf2gd+cs2gta))-(a21/cn2)*(b8*sinGD+b7*cs2gd-b9*sin3gd);
+		sinDH=(1.0/cosI2)*((1.0/2.0)*(b12*cs3gd+b11*cosGD+b10*sn2gd-((1.0/2.0)*gmp2*theta*sinI*(6.0*(eccdp*sinta-meanAnom+tadp)-(3.0*(sn2gta+eccdp*snf2gd)+eccdp*sn3fgd)))));
+	}
+    
+//-----------------I
+// COMPUTE (L+G+H) I
+//-----------------I
+	double    blgh=blghp+((1.0/(cn+1.0))*(1.0/4.0)*eccdp*gmp2*cn2*(3.0*(1.0-theta2)*(sn3fgd*((1.0/3.0)+adr2*cn2+adr)+snf2gd*(1.0-(adr2*cn2+adr)))+2.0*sinta*(3.0*theta2-1.0)*(adr2*cn2+adr+1.0)))
+            +gmp2*(3.0/2.0)*((-2.0*theta-1.0+5.0*theta2)*(eccdp*sinta+tadp-meanAnom))+(3.0+2.0*theta-5.0*theta2)*(gmp2*(1.0/4.0)*(eccdp*sn3fgd+3.0*(sn2gta+eccdp*snf2gd)));
+    blgh = aNormalizeAngle0To2Pi(blgh);
+    
+    double    dlte=dlt1e+((1.0/2.0)*cn2*((3.0*(1.0/(cn2*cn2*cn2))*gm2*(1.0-theta2)*cs2gta*(3.0*eccdp*costa2+3.0*costa+eccdp2*costa*costa2+eccdp))
+            -(gmp2*(1.0-theta2)*(3.0*csf2gd+cs3fgd))+(3.0*theta2-1.0)*gm2*(1.0/(cn2*cn2*cn2))*(eccdp*cn+(eccdp/(1.0+cn))+3.0*eccdp*costa2+3.0*costa+eccdp2*costa*costa2)));
+    double    eccdpdl2=eccdpdl*eccdpdl;
+    double    eccdpde2=(eccdp+dlte)*(eccdp+dlte);
+
+//-------------------------I
+// COMPUTE ECC             I
+//-------------------------I
+    double    ecc=sqrt(eccdpdl2+eccdpde2);
+    double    sinDH2=sinDH*sinDH;
+    double    squar=(dltI*cosI2*(1.0/2.0)+sinI2)*(dltI*cosI2*(1.0/2.0)+sinI2);
+    double    sqrI=sqrt(sinDH2+squar);
+	
+//--------------------------I
+// COMPUTE (INCLINATION) I
+//--------------------------I
+    double    inc=2*asinSafe(sqrI);
+    inc = aNormalizeAngle0To2Pi(inc);
+	
+//-------------------------I
+// COMPUTE (MEAN ANOMALY), (LONGITUDE OF ASCENDING NODE) and (ARGUMENT  OF PERIGEE) I
+//-------------------------I
+	double ma;
+	double	raan;
+	double	aop;
+	if (ecc <= 1.0E-11)
+	{
+		aop=0.0;
+		if (inc <= 1.0E-7) 
+		{    
+			raan=0.0;
+			ma = blgh;
+		} 
+			else
+		{
+			double    arg1=sinDH*cosraandp+sinraandp*((1.0/2.0)*dltI*cosI2+sinI2);
+			double    arg2=cosraandp*((1.0/2.0)*dltI*cosI2+sinI2)-(sinDH*sinraandp);
+			raan=atan2(arg1,arg2);
+			ma = blgh-aop-raan;
+		}
+	} 
+	else
+	{
+		double    arg1=eccdpdl*cosMADP+(eccdp+dlte)*sinMADP;
+		double    arg2=(eccdp+dlte)*cosMADP-(eccdpdl*sinMADP);
+		ma = atan2(arg1,arg2);
+		ma = aNormalizeAngle0To2Pi(ma);
+		
+		if (inc <= 1.0E-7) 
+		{    
+			raan=0.0;
+			aop = blgh - raan - ma;
+		} 
+			else
+		{
+			double    arg1=sinDH*cosraandp+sinraandp*((1.0/2.0)*dltI*cosI2+sinI2);
+			double    arg2=cosraandp*((1.0/2.0)*dltI*cosI2+sinI2)-(sinDH*sinraandp);
+			raan=atan2(arg1,arg2);
+			aop = blgh - ma - raan;
+		}
+	}
+    if (ma < 0.0)
+	{
+		ma = ma + kTwoPI;
+	}
+
+    raan=aNormalizeAngle0To2Pi(raan);
+		 
+    aop=aNormalizeAngle0To2Pi(aop);
+
+
+	osc[0]	=	sma*re;
+	osc[1]	=	ecc;
+	osc[2]	=	inc;
+	osc[3]	=	raan;
+	osc[4]	=	aop;
+	osc[5]	=	ma;
+
+	if (pseudostate != 0)
+	{
+		osc[2] = kPI - osc[2];
+		osc[3] = kTwoPI - osc[3];
+	}
+	return eNoError;
+}
+
+/// @note 代码实现来自 GMAT
+errc_t aBrouwerMeanShortToOsculating(
+    const MeanElements& blms,
+    double j2,
+    double re,
+    KeplerianElementsM& osc
+)
+{
+	// double	 ae		 = 1.0;
+	double     smap    = blms[0] / re; 
+	double     eccp    = blms[1];
+	double     incp    = blms[2]; 
+	double     raanp   = blms[3]; 
+	double     aopp    = blms[4]; 
+	double     meanAnom= blms[5];  
+	
+   	if ((incp < 0.0) || (incp > 180_deg))
+	{
+		aError(_("平倾角必须在0到180度之间"));
+        return eErrorInvalidParam;
+	}
+
+	if (eccp < 0.0)
+	{
+		eccp=-1.0*eccp;
+		meanAnom= meanAnom - kPI;
+		aopp= aopp + kPI;
+		aWarning(_("偏心率为负数，远拱点将被当作近拱点"));
+	}
+	if (eccp > 0.99)
+	{
+		aError(_("偏心率必须小于 1"));
+        return eErrorInvalidParam;
+	}
+	int pseudostate=0;
+
+	if (incp > 175.0_deg)
+	{
+		incp = kPI - incp;// INC = 180 - INC
+		raanp = -raanp; // RAAN = -RAAN
+		pseudostate = 1;
+	}
+	raanp	= aNormalizeAngle0To2Pi(raanp);
+	aopp	= aNormalizeAngle0To2Pi(aopp);
+	meanAnom= aNormalizeAngle0To2Pi(meanAnom);
+
+	double	eta		= sqrtSafe(1.0-pow(eccp,2.0));
+	double	theta	= cos(incp);
+	double	p		= smap*pow(eta,2.0);
+	double	k2		= 1.0/2.0*j2; // pow(ae,2) = 0 ?? wierd  
+	double	gm2		= k2/pow(smap,2.0);
+	double	gm2p	= gm2/pow(eta,4.0);
+
+	double	tap		= aMeanToTrue(meanAnom, eccp, 1.0E-8);
+	if (tap < 0.0)
+	{	
+		tap=tap+kTwoPI;
+	}
+	double	rp		= p/(1.0 + eccp*cos(tap));
+	double	adr		= smap/rp;
+	
+	double	sma1	=	smap + smap*gm2*((pow(adr,3.0)-1.0/pow(eta,3.0))*(-1.0+3.0*pow(theta,2.0))+3.0*(1.0-pow(theta,2.0))*pow(adr,3.0)*cos(2.0*aopp+2.0*tap));
+	
+	double	decc	=	pow(eta,2.0)/2.0*((3.0*(1.0/pow(eta,6.0))*gm2*(1.0-pow(theta,2.0))*cos(2.0*aopp+2.0*tap)*(3.0*eccp*pow(cos(tap),2.0)+3.0*cos(tap)+pow(eccp,2.0)*pow(cos(tap),3.0)+eccp))
+						- gm2p*(1.0-pow(theta,2.0))*(3.0*cos(2.0*aopp+tap)+cos(3.0*tap+2.0*aopp))+(3.0*pow(theta,2.0)-1.0)*gm2/pow(eta,6.0)*(eccp*eta+eccp/(1+eta)+3.0*eccp*pow(cos(tap),2.0)
+						+ 3.0*cos(tap)+pow(eccp,2.0)*pow(cos(tap),3.0)));
+      
+	double	dinc	=	gm2p/2.0*theta*sin(incp)*(3.0*cos(2.0*aopp+2.0*tap)+3.0*eccp*cos(2.0*aopp+tap)+eccp*cos(2.0*aopp+3.0*tap));
+
+	double	draan	=	-gm2p/2.0*theta*(6.0*(tap-meanAnom+eccp*sin(tap)) - 3.0*sin(2.0*aopp+2.0*tap) - 3.0*eccp*sin(2.0*aopp+tap) - eccp*sin(2.0*aopp+3.0*tap));
+	
+	double	aop1	=	aopp+ 3.0*j2/2.0/pow(p,2.0)*((2.0-5.0/2.0*pow(sin(incp),2.0))*(tap-meanAnom+eccp*sin(tap)) 
+						+ (1.0-3.0/2.0*pow(sin(incp),2.0))*(1.0/eccp*(1.0-1.0/4.0*pow(eccp,2.0))*sin(tap)+1.0/2.0*sin(2.0*tap)+eccp/12.0*sin(3.0*tap)) 
+						- 1.0/eccp*(1.0/4.0*pow(sin(incp),2.0) + (1.0/2.0-15.0/16.0*pow(sin(incp),2.0))*pow(eccp,2.0))*sin(tap+2.0*aopp) 
+						+ eccp/16.0*pow(sin(incp),2.0)*sin(tap-2.0*aopp) -1.0/2.0*(1.0-5.0/2.0*pow(sin(incp),2.0))*sin(2.0*tap+2.0*aopp) 
+						+ 1.0/eccp*(7.0/12.0*pow(sin(incp),2.0)-1.0/6.0*(1.0-19.0/8.0*pow(sin(incp),2.0))*pow(eccp,2.0))*sin(3.0*tap+2.0*aopp) 
+					    + 3.0/8.0*pow(sin(incp),2.0)*sin(4.0*tap+2.0*aopp) + eccp/16.0*pow(sin(incp),2.0)*sin(5.0*tap+2.0*aopp));
+	
+	double	ma1		=	meanAnom + 3.0*j2*eta/2.0/eccp/pow(p,2)*(-(1.0-3.0/2.0*pow(sin(incp),2.0))*((1.0-pow(eccp,2.0)/4.0)*sin(tap)+eccp/2.0*sin(2.0*tap)+pow(eccp,2.0)/12.0*sin(3.0*tap)) 
+						+ pow(sin(incp),2.0)*(1.0/4.0*(1.0+5.0/4.0*pow(eccp,2.0))*sin(tap+2.0*aopp)-pow(eccp,2.0)/16.0*sin(tap-2.0*aopp) -7.0/12.0*(1.0-pow(eccp,2.0)/28.0)*sin(3.0*tap+2.0*aopp) 
+						-3.0*eccp/8.0*sin(4.0*tap+2.0*aopp)-pow(eccp,2.0)/16.0*sin(5.0*tap+2.0*aopp)));
+	
+	double	lgh		=	raanp+aopp+meanAnom+gm2p/4.0*(6.0*(-1.0-2.0*theta+5.0*pow(theta,2.0))*(tap-meanAnom+eccp*sin(tap)) 
+						+ (3.0 + 2.0*theta- 5.0*pow(theta,2.0))*(3.0*sin(2.0*aopp+2.0*tap)+3.0*eccp*sin(2.0*aopp+tap)+eccp*sin(2.0*aopp+3.0*tap))) 
+						+ gm2p/4.0*pow(eta,2.0)/(eta+1.0)*eccp*(3.0*(1.0-pow(theta,2.0))*(sin(3.0*tap+2.0*aopp)*(1.0/3.0+pow(adr,2.0)*pow(eta,2.0)+adr)
+						+ sin(2.0*aopp+tap)*(1.0-pow(adr,2.0)*pow(eta,2.0)-adr))+2.0*sin(tap)*(3.0*pow(theta,2.0)-1.0)*(1.0+pow(adr,2.0)*pow(eta,2.0)+adr));
+
+
+
+	double	eccpdl	=	-pow(eta,3.0)/4.0*gm2p*(2.0*(-1.0+3.0*pow(theta,2.0))*(pow(adr,2.0)*pow(eta,2.0)+adr+1.0)*sin(tap) 
+						+ 3.0*(1.0-pow(theta,2.0))*((-pow(adr,2.0)*pow(eta,2.0)-adr+1.0)*sin(2.0*aopp+tap) + (pow(adr,2.0)*pow(eta,2.0)+adr+1.0/3.0)*sin(2.0*aopp+3.0*tap)));
+	double	ecosl	=	(eccp+decc)*cos(meanAnom)-eccpdl*sin(meanAnom);
+	double	esinl	=	(eccp+decc)*sin(meanAnom)+eccpdl*cos(meanAnom);
+	double	ecc1	=	sqrt(pow(ecosl,2.0)+pow(esinl,2.0));
+	if (ecc1 < 1.0E-11)
+	{
+		ma1=0.0;
+	} else
+	{
+		ma1=atan2(esinl,ecosl);
+		if (ma1 < 0.0)
+		{
+			ma1 = ma1 + kTwoPI;
+		}
+	}
+
+	double	sinhalfisinh	=	(sin(0.5*incp)+cos(0.5*incp)*0.5*dinc)*sin(raanp)+1.0/2.0*sin(incp)/cos(incp/2.0)*draan*cos(raanp);
+	double	sinhalficosh	=	(sin(0.5*incp)+cos(0.5*incp)*0.5*dinc)*cos(raanp)-1.0/2.0*sin(incp)/cos(incp/2.0)*draan*sin(raanp);
+	double	inc1;
+	if (sqrt(pow(sinhalfisinh,2.0)+pow(sinhalficosh,2.0)) > 1.0)
+	{
+		inc1 =	2.0*asin(1);
+	}
+	else if (sqrt(pow(sinhalfisinh,2.0)+pow(sinhalficosh,2.0)) < -1.0)
+	{
+		
+		inc1 =	2.0*asin(-1.0);
+	}
+	else
+	{
+		inc1 =	2.0*asin(sqrt(pow(sinhalfisinh,2.0)+pow(sinhalficosh,2.0)));
+	}
+    double raan1;
+
+	if ((inc1 ==0.0) || (inc1 == 180.0))
+	{
+		raan1=0.0;
+		aop1=lgh-ma1-raan1;
+	} else 
+	{
+		raan1=atan2(sinhalfisinh,sinhalficosh);
+		if (raan1 < 0.0)
+		{
+			raan1 = raan1 + kTwoPI;
+		}
+		aop1=lgh-ma1-raan1;
+	}
+
+	aop1=aNormalizeAngle0To2Pi(aop1);
+
+	if (raan1 < 0.0)
+	{
+		raan1 = raan1 + kTwoPI;
+	}
+
+	osc[0]	=	sma1*re;
+	osc[1]	=	ecc1;
+	osc[2]	=	inc1;
+	osc[3]	=	raan1;
+	osc[4]	=	aop1;
+	osc[5]	=	ma1;
+		
+	if (pseudostate != 0)
+	{
+		osc[2] = kPI - osc[2];
+		osc[3] = kTwoPI - osc[3];
+	}
+	
+    return eNoError;
+}
+
+
+AST_NAMESPACE_END

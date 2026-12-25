@@ -560,8 +560,12 @@ class Euler;                 ///< 欧拉角
 class AngleAxis;             ///< 轴角
 
 class CartState;             ///< 直角坐标
+class KeplerianElements;     ///< 开普勒轨道根数(存储真近点角)
+class KeplerianElementsM;    ///< 开普勒轨道根数(存储平近点角)
+
 class ModOrbElem;            ///< 改进轨道根数
-class OrbElem;               ///< 经典轨道根数
+
+using OrbElem = KeplerianElements;
 
 class TLELines;              ///< TLE 行
 class TLE;                   ///< TLE 根数

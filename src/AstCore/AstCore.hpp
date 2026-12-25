@@ -282,6 +282,7 @@
 #include "AstCore/Maneuver.hpp"
 #include "AstCore/MathOperator.hpp"
 #include "AstCore/Matrix.hpp"
+#include "AstCore/MeanElement.hpp"
 #include "AstCore/Mission.hpp"
 #include "AstCore/MissionCommand.hpp"
 #include "AstCore/MissionCommandVisitor.hpp"
