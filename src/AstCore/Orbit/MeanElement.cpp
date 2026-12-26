@@ -19,9 +19,11 @@
 /// 使用本软件所产生的风险，需由您自行承担。
 
 #include "MeanElement.hpp"
+#include "AstCore/CelestialBody.hpp"
 #include "AstUtil/Literals.hpp"
 #include "AstUtil/Constants.hpp"
 #include "AstUtil/Math.hpp"
+#include <cmath>
 
 AST_NAMESPACE_BEGIN
 
@@ -458,5 +460,154 @@ errc_t aBrouwerMeanShortToOsculating(
     return eNoError;
 }
 
+
+errc_t aKozaiIzsakMeanToOsculating(
+    const MeanElements& mean, 
+	double gm,
+    double j2,
+    double re,
+    KeplerianElementsM& osc
+)
+{
+	double a = mean[0];
+	double e = mean[1];
+	double inc = mean[2];
+	double raan = mean[3];
+	double argper = mean[4];
+	double meanAnom = mean[5];
+
+	if (e < 0.0 || e >= 1.0)
+	{
+		aError(_("偏心率必须在 [0, 1) 范围内"));
+		return eErrorInvalidParam;
+	}
+	if (inc < 0.0 || inc > kPI)
+	{
+		aError(_("平倾角必须在0到180度之间"));
+		return eErrorInvalidParam;
+	}
+
+	raan = aNormalizeAngle0To2Pi(raan);
+	argper = aNormalizeAngle0To2Pi(argper);
+	meanAnom = aNormalizeAngle0To2Pi(meanAnom);
+
+	// 以下使用 Izsák (1963) 的无奇异根数 (r, rdot, p, u, i, Omega)，见 Eq. (5)
+	// 先由平开普勒根数计算平根数对应的 r, rdot, p, u
+	double cosi = cos(inc);
+	double sini = sin(inc);
+	double cosi2 = cosi * cosi;
+	double sini2 = sini * sini;
+	double eta2 = 1.0 - e * e;
+	double eta = sqrt(eta2);
+	double p = a * eta2;
+	double f = aNormalizeAngle0To2Pi(aMeanToTrue(meanAnom, e, 1e-12));
+	double sinf = sin(f);
+	double cosf = cos(f);
+	double onePlusECosF = 1.0 + e * cosf;
+	double r = p / onePlusECosF;
+	double rdot = sqrt(gm / p) * e * sinf;
+	double u = argper + f;
+	double sin2u = sin(2.0 * u);
+	double cos2u = cos(2.0 * u);
+	double fMinusM = f - meanAnom;
+
+	double k = j2 * re * re;
+	double onePlusEta = 1.0 + eta;
+	double threeCosI2Minus1 = 3.0 * cosi2 - 1.0;
+
+	// 由 Izsák (1963), Eq. (4)-(5) 的确定函数 S1 得到的一阶 J2 短周期摄动
+	double deltaR = -k / (4.0 * p) * (
+		threeCosI2Minus1 * (2.0 * eta / onePlusECosF
+			+ e * cosf / onePlusEta + 1.0)
+		- sini2 * cos2u);
+
+	double deltaRdot = k * sqrt(gm) / (4.0 * p * p * sqrt(p)) * (
+		threeCosI2Minus1 * e * sinf
+			* (eta + onePlusECosF * onePlusECosF / onePlusEta)
+		- 2.0 * sini2 * onePlusECosF * onePlusECosF * sin2u);
+
+	double deltaU = -k / (8.0 * p * p) * (
+		6.0 * (1.0 - 5.0 * cosi2) * fMinusM
+		+ 4.0 * ((1.0 - 6.0 * cosi2)
+			+ (1.0 - 3.0 * cosi2) / onePlusEta) * e * sinf
+		+ (1.0 - 3.0 * cosi2) / onePlusEta * e * e * sin(2.0 * f)
+		+ 2.0 * (5.0 * cosi2 - 2.0) * e * sin(2.0 * u - f)
+		+ (7.0 * cosi2 - 1.0) * sin2u
+		+ 2.0 * cosi2 * e * sin(2.0 * u + f));
+
+	// p1、i1 与 G1 = dS1/du 成正比；Omega1 来自 dS1/dH
+	double g1Factor = (3.0 + 4.0 * e * cosf) * cos2u
+		+ 2.0 * e * sinf * sin2u;
+	double deltaP = k * sini2 / (2.0 * p) * g1Factor;
+	double deltaI = k * sini * cosi / (4.0 * p * p) * g1Factor;
+	double deltaRaan = k * cosi / (4.0 * p * p) * (
+		(3.0 + 4.0 * e * cosf) * sin2u
+		- 2.0 * e * sinf * cos2u
+		- 6.0 * (fMinusM + e * sinf));
+
+	double rOsc = r + deltaR;
+	double rdotOsc = rdot + deltaRdot;
+	double pOsc = p + deltaP;
+	double uOsc = u + deltaU;
+	double incOsc = inc + deltaI;
+	double raanOsc = raan + deltaRaan;
+
+	// 由密切的 (r, rdot, p, u, i, Omega) 恢复经典开普勒根数
+	double eSinF = rdotOsc * sqrt(pOsc / gm);
+	double eCosF = pOsc / rOsc - 1.0;
+	double eOsc = std::hypot(eSinF, eCosF);
+	double fOsc = aNormalizeAngle0To2Pi(atan2(eSinF, eCosF));
+	double aOsc = pOsc / (1.0 - eOsc * eOsc);
+	double argperOsc = aNormalizeAngle0To2Pi(uOsc - fOsc);
+	double meanAnomOsc = aNormalizeAngle0To2Pi(aTrueToMean(fOsc, eOsc));
+
+	osc[0] = aOsc;
+	osc[1] = eOsc;
+	osc[2] = incOsc;
+	osc[3] = raanOsc;
+	osc[4] = argperOsc;
+	osc[5] = meanAnomOsc;
+	return eNoError;
+}
+
+
+errc_t aBrouwerMeanLongToOsculating(
+    const MeanElements& bml, 
+    const CelestialBody& earth,
+    KeplerianElementsM& osc
+)
+{
+	double j2 = earth.getJ2();
+	double j3 = earth.getJ3();
+	double j4 = earth.getJ4();
+	double j5 = earth.getJ5();
+	double re = earth.getGravityRefDistance();
+	return aBrouwerMeanLongToOsculating(bml, j2, j3, j4, j5, re, osc);
+}
+
+
+errc_t aBrouwerMeanShortToOsculating(
+    const MeanElements& bms, 
+    const CelestialBody& earth,
+    KeplerianElementsM& osc
+)
+{
+	double j2 = earth.getJ2();
+	double re = earth.getGravityRefDistance();
+	return aBrouwerMeanShortToOsculating(bms, j2, re, osc);
+}
+
+
+errc_t aKozaiIzsakMeanToOsculating(
+    const MeanElements& mean, 
+    const CelestialBody& earth,
+    KeplerianElementsM& osc
+)
+{
+	double gm = earth.getGM();
+	double j2 = earth.getJ2();
+	double re = earth.getGravityRefDistance();
+	return aKozaiIzsakMeanToOsculating(mean, gm, j2, re, osc);
+}
 
 AST_NAMESPACE_END
