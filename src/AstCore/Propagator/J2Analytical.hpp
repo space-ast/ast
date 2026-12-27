@@ -42,7 +42,6 @@ AST_NAMESPACE_BEGIN
 
 
 
-class ModOrbElem;       ///< 改进轨道根数
 class TimePoint;        ///< 时间点
 
 

@@ -775,6 +775,16 @@ AST_CORE_CAPI void coe2ee(const double* coe, double* ee);
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 AST_CORE_CAPI void ee2coe(const double* ee, double* coe);
 
+/// @brief 轨道根数（存储平近点角）转换为春分点根数
+/// @param coe 轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 平近点角]
+/// @param ee 输出春分点根数 [长半轴, h, k, p, q, 平经度]
+AST_CORE_CAPI void coem2ee(const double* coe, double* ee);
+
+/// @brief 春分点根数转换为轨道根数（输出平近点角）
+/// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
+/// @param coe 输出轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 平近点角]
+AST_CORE_CAPI void ee2coem(const double* ee, double* coe);
+
 /// @brief 春分点根数转换为改进春分点轨道根数
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
 /// @param mee 输出改进春分点轨道根数 [半通径, f, g, h, k, L]
@@ -802,6 +812,42 @@ AST_CORE_CAPI errc_t coe2dela(const double* coe, double gm, double* dela);
 /// @param del 德洛奈根数, see DelaunayElem
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 AST_CORE_CAPI errc_t dela2coe(const double* dela, double gm, double* coe);
+
+
+/// @brief 开普勒轨道根数转换为春分点轨道根数
+/// @param keplerian 开普勒轨道根数
+/// @param equin 春分点轨道根数
+AST_CORE_API void aKeplerianToEquinoctial(
+    const KeplerianElements& keplerian,
+    EquinElem& equin
+);
+
+
+/// @brief 开普勒轨道根数（存储平近点角）转换为春分点轨道根数
+/// @param keplerian 开普勒轨道根数
+/// @param equin 春分点轨道根数
+AST_CORE_API void aKeplerianToEquinoctial(
+    const KeplerianElementsM& keplerian,
+    EquinElem& equin
+);
+
+
+/// @brief 春分点轨道根数转换为开普勒轨道根数（输出存储真近点角）
+/// @param equin 春分点轨道根数
+/// @param keplerian 输出开普勒轨道根数
+AST_CORE_API void aEquinoctialToKeplerian(
+    const EquinElem& equin,
+    KeplerianElements& keplerian
+);
+
+
+/// @brief 春分点轨道根数转换为开普勒轨道根数
+/// @param equin 春分点轨道根数
+/// @param keplerian 输出开普勒轨道根数
+AST_CORE_API void aEquinoctialToKeplerian(
+    const EquinElem& equin,
+    KeplerianElementsM& keplerian
+);
 
 
 /// @brief 改进春分点轨道根数转换为直角坐标（类引用版本）

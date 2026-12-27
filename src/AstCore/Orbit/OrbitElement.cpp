@@ -747,25 +747,45 @@ void moe2mee(const double* moe, double* mee)
 }
 void coe2ee(const double* coe, double* ee)
 {
-    double a = coe[0], e = coe[1], i = coe[2], raan = coe[3], argper = coe[4], trueAnom = coe[5];
+    double coem[6]{coe[0], coe[1], coe[2], coe[3], coe[4], aTrueToMean(coe[5], coe[1])};
+    coem2ee(coem, ee);
+}
+
+void ee2coe(const double* ee, double* coe)
+{
+    ee2coem(ee, coe);
+    double ecc = coe[1];
+    double tanom = aMeanToTrue(coe[5], ecc);   // 转换为真近点角
+    if (ecc >= 1.0)
+    {
+        if (tanom > PI - acos(1.0 / ecc))
+            tanom -= PI2;
+        else if (tanom < -PI + acos(1.0 / ecc))
+            tanom += PI2;
+    }
+    coe[5] = tanom;
+}
+
+void coem2ee(const double* coe, double* ee)
+{
+    double a = coe[0], e = coe[1], i = coe[2], raan = coe[3], argper = coe[4], meanA = coe[5];
     double& sma = ee[0], & h = ee[1], & k = ee[2], & p = ee[3], & q = ee[4], & meanlon = ee[5];
 
     // if ( e * f < -1.0)
     //     return false;
     sma = a;
     double perlon = raan + argper;
-    h = e * sin(perlon);               // f
-    k = e * cos(perlon);               // g
+    h = e * sin(perlon);
+    k = e * cos(perlon);
     double temp = tan(i / 2.0);
-    p = temp * sin(raan);              // h
-    q = temp * cos(raan);              // k
-    double manom = aTrueToMean(trueAnom, e);
-    meanlon = mod(raan + argper + manom, PI2);
+    p = temp * sin(raan);
+    q = temp * cos(raan);
+    meanlon = mod(perlon + meanA, PI2);
 }
 
-void ee2coe(const double* ee, double* coe)
+void ee2coem(const double* ee, double* coe)
 {
-    double& a = coe[0], & ecc = coe[1], & inc = coe[2], & raan = coe[3], & argper = coe[4], & tanom = coe[5];
+    double& a = coe[0], & ecc = coe[1], & inc = coe[2], & raan = coe[3], & argper = coe[4], & manom = coe[5];
     double sma = ee[0], h = ee[1], k = ee[2], p = ee[3], q = ee[4], meanlon = ee[5];
     ecc = sqrt(h * h + k * k);
     a = sma;
@@ -793,7 +813,6 @@ void ee2coe(const double* ee, double* coe)
     {
         raan = 0.0;//升交点赤经
         //  cout<<"轨道倾角接近0或180度,升交点赤经容易奇异.在此将其置为零."<<endl;
-        double manom;
         if (ecc <= 0.0) // ecc == 0
         {
             argper = 0.0;//近星点幅角
@@ -805,12 +824,11 @@ void ee2coe(const double* ee, double* coe)
             argper = atan2(h, k); //近星点幅角       
             manom = meanlon - argper;
         }
-        tanom = aMeanToTrue(manom, ecc);   //真近点角
     }
     else  // inc != 0
     {
         raan = atan2(p, q);
-        double manom = meanlon - raan;  // mean lat
+        manom = meanlon - raan;  // mean lat
         if (ecc <= 0.0)
         {
             argper = 0.0;
@@ -821,20 +839,14 @@ void ee2coe(const double* ee, double* coe)
             argper = atan2(h * q - k * p, k * q + h * p);
             manom = manom - argper;
         }
-        tanom = aMeanToTrue(manom, ecc);   //真近点角
     }
     //转换到[0,2pi)中
     raan = mod(raan, PI2);
     argper = mod(argper, PI2);
-    tanom = mod(tanom, PI2);
-    if (ecc >= 1.0)
-    {
-        if (tanom > PI - acos(1.0 / ecc))
-            tanom -= PI2;
-        else if (tanom < -PI + acos(1.0 / ecc))
-            tanom += PI2;
-    }
+    manom = mod(manom, PI2);
 }
+
+
 
 void ee2mee(const double* ee, double* mee)
 {
@@ -1037,6 +1049,38 @@ errc_t dela2coe(const double *delaIn, double gm, double *coeOut)
     coe->trueA() = ta;
 
     return eNoError;
+}
+
+void aKeplerianToEquinoctial(
+    const KeplerianElements& keplerian,
+    EquinElem& equin
+)
+{
+    coe2ee(keplerian.data(), equin.data());
+}
+
+void aKeplerianToEquinoctial(
+    const KeplerianElementsM& keplerian,
+    EquinElem& equin
+)
+{
+    coem2ee(keplerian.data(), equin.data());
+}
+
+void aEquinoctialToKeplerian(
+    const EquinElem& equin,
+    KeplerianElements& keplerian
+)
+{
+    ee2coe(equin.data(), keplerian.data());
+}
+
+void aEquinoctialToKeplerian(
+    const EquinElem& equin,
+    KeplerianElementsM& keplerian
+)
+{
+    ee2coem(equin.data(), keplerian.data());
 }
 
 void aModEquinElemToCart(
@@ -1631,4 +1675,3 @@ errc_t aGeodeticToCart(
 }
 
 AST_NAMESPACE_END
-
