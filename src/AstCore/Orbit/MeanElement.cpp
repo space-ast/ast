@@ -23,9 +23,108 @@
 #include "AstUtil/Literals.hpp"
 #include "AstUtil/Constants.hpp"
 #include "AstUtil/Math.hpp"
+#include "AstMath/MathOperator.hpp"
+#include <algorithm>
 #include <cmath>
 
 AST_NAMESPACE_BEGIN
+
+
+namespace {
+
+constexpr double kInverseTolerance = 1e-13;
+constexpr int kInverseMaxIterations = 25;
+
+
+
+double equinoctialStepNorm(const EquinoctialElements& step, const EquinoctialElements& current)
+{
+	double norm = std::abs(step.a_) / std::max(1.0, std::abs(current.a_));
+	norm = std::max(norm, std::abs(step.h_));
+	norm = std::max(norm, std::abs(step.k_));
+	const double inclinationScale = 1.0 + std::hypot(current.p_, current.q_);
+	norm = std::max(norm, std::abs(step.p_) / inclinationScale);
+	norm = std::max(norm, std::abs(step.q_) / inclinationScale);
+	norm = std::max(norm, std::abs(aNormalizeAngleNegPiToPi(step.lambda_)));
+	return norm;
+}
+
+template<typename Forward>
+errc_t osculatingToBrouwerMeanImpl(
+	const KeplerianElementsM& osc,
+	const Forward& forward,
+	KeplerianElementsM& mean
+)
+{
+	KeplerianElementsM target = osc;
+	const double pseudoInclination = 175.0 * kPI / 180.0;
+	const bool pseudoState = target[2] > pseudoInclination;
+	if (pseudoState)
+	{
+		target[2] = kPI - target[2];
+		target[3] = -target[3];
+	}
+	target[3] = aNormalizeAngle0To2Pi(target[3]);
+	target[4] = aNormalizeAngle0To2Pi(target[4]);
+	target[5] = aNormalizeAngle0To2Pi(target[5]);
+
+	EquinoctialElements targetEq;
+	coem2ee(target.data(), targetEq.data());
+
+	EquinoctialElements currentEq = targetEq;
+	bool converged = false;
+	for (int iteration = 0; iteration < kInverseMaxIterations; ++iteration)
+	{
+		MeanElements forwardMean;
+		ee2coem(currentEq.data(), forwardMean.data());
+		if (!(forwardMean[0] > 0.0) || forwardMean[1] > 0.99 || forwardMean[2] > kPI)
+			break;
+
+		KeplerianElementsM forwardOsc;
+		errc_t error = forward(forwardMean, forwardOsc);
+		if (error != eNoError)
+			return error;
+
+		EquinoctialElements forwardEq;
+		coem2ee(forwardOsc.data(), forwardEq.data());
+
+		EquinoctialElements step = targetEq - forwardEq;
+		step.lambda_ = aNormalizeAngleNegPiToPi(step.lambda_);
+
+		currentEq = currentEq + step;
+
+		if (equinoctialStepNorm(step, forwardEq) < kInverseTolerance)
+		{
+			converged = true;
+			break;
+		}
+	}
+
+	if (!converged)
+	{
+		aError(_("由密切根数反算平根数未收敛"));
+		return eErrorMaxIter;
+	}
+
+	KeplerianElementsM result;
+	ee2coem(currentEq.data(), result.data());
+	if (!(result[0] > 0.0) || result[1] > 0.99 || result[2] < 0.0 || result[2] > kPI)
+	{
+		aError(_("由密切根数反算平根数未收敛"));
+		return eErrorMaxIter;
+	}
+
+	if (pseudoState)
+	{
+		result[2] = kPI - result[2];
+		result[3] = aNormalizeAngle0To2Pi(-result[3]);
+	}
+
+	mean = result;
+	return eNoError;
+}
+
+} // namespace
 
 
 /// @note 代码实现来自 GMAT
@@ -353,10 +452,7 @@ errc_t aBrouwerMeanShortToOsculating(
 	double	gm2p	= gm2/pow(eta,4.0);
 
 	double	tap		= aMeanToTrue(meanAnom, eccp, 1.0E-8);
-	if (tap < 0.0)
-	{	
-		tap=tap+kTwoPI;
-	}
+
 	double	rp		= p/(1.0 + eccp*cos(tap));
 	double	adr		= smap/rp;
 	
@@ -568,6 +664,34 @@ errc_t aKozaiIzsakMeanToOsculating(
 	osc[4] = argperOsc;
 	osc[5] = meanAnomOsc;
 	return eNoError;
+}
+
+
+errc_t aOsculatingToBrouwerMeanLong(
+    const MeanElements& osc,
+    double j2, double j3, double j4, double j5,
+    double re,
+    KeplerianElementsM& bml
+)
+{
+	auto forward = [=](const MeanElements& mean, KeplerianElementsM& osculating) {
+		return aBrouwerMeanLongToOsculating(mean, j2, j3, j4, j5, re, osculating);
+	};
+	return osculatingToBrouwerMeanImpl(osc, forward, bml);
+}
+
+
+errc_t aOsculatingToBrouwerMeanShort(
+    const MeanElements& osc,
+    double j2,
+    double re,
+    KeplerianElementsM& bms
+)
+{
+	auto forward = [=](const MeanElements& mean, KeplerianElementsM& osculating) {
+		return aBrouwerMeanShortToOsculating(mean, j2, re, osculating);
+	};
+	return osculatingToBrouwerMeanImpl(osc, forward, bms);
 }
 
 
