@@ -176,7 +176,7 @@ public:
 
 
 /// @brief 修正轨道根数
-class ModOrbElem
+class ModKeplerianElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -286,7 +286,7 @@ public:
 
 
 /// @brief 春分点根数
-class EquinElem
+class EquinoctialElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -309,8 +309,8 @@ public:
     AST_DEF_ACCESS_METHOD(double, lambda)
 };
 
-/// @brief 改进春分点轨道根数, 180度奇异
-class ModEquinElem
+/// @brief 改进春分点轨道根数
+class ModEquinoctialElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -343,7 +343,7 @@ public:
 /// 依据：
 ///     《英汉天文学名词》李竞、许邦信主编，上海科技教育出版社，2000
 ///     《英汉天文学名词》，中国科学技术出版社，2015
-class DelaunayElem
+class DelaunayElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -371,7 +371,7 @@ public:
 /// B矢量通常以平面内另外两个矢量R、T的分量表示。
 /// 其中R、T由参考向量N决定: T = S x N, R = S x T (S为入渐近线方向)
 /// @note  当偏心率e小于1(椭圆轨道)时, 入渐近线不存在, 给出退化结果, 参见 aCartToBPlane 的说明。
-class BPlaneElem
+class BPlaneElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -408,7 +408,7 @@ public:
 ///     v   = |vel|                 [m/s] 速度大小
 /// @note  极点(|dec|=π/2)处赤经与航迹方位角奇异: 正向转换取ra=0, 仍保持精确往返;
 ///        零速度时航迹角与航迹方位角无定义, 正向转换失败。
-class SphericalElem
+class SphericalElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -464,7 +464,7 @@ public:
 ///        速度分量则完全在参考系(惯性系)下定义, 与椭球和固连系无关, 
 ///        当地水平面与当地北向由位置矢量在该系下的赤经确定(同 @ref SphericalElem), 不含固连系的牵连速度, 故 v 为惯性速度大小。
 ///        参见 @ref aCartToMixedSpherical 和 @ref aMixedSphericalToCart
-class MixedSphericalElem
+class MixedSphericalElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -526,7 +526,7 @@ public:
 ///        需要参考形状(椭球, 见 @ref BodyShape)以及参考系与固连系之间的运动学变换(见 @ref KinematicTransform)。
 ///        极点(lat=±π/2)处经度率奇异, 正向转换取lonRate=0(约定), 与 @ref SphericalElem 的赤经一致。
 ///        参见 @ref aCartToGeodetic 和 @ref aGeodeticToCart
-class GeodeticElem
+class GeodeticElements
 {
 // 设置为public使类型为聚合类型
 public:

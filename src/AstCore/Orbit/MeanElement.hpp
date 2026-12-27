@@ -96,9 +96,60 @@ AST_CORE_CAPI errc_t aKozaiIzsakMeanToOsculating(
     KeplerianElementsM& osc
 );
 
+
+/// @brief 将密切根数转换为 Brouwer 长周期平根数
+/// @details 在正则春分点根数空间中对正变换进行数值反解
+/// @param osc 密切开普勒根数
+/// @param j2  J2 带谐系数
+/// @param j3  J3 带谐系数
+/// @param j4  J4 带谐系数
+/// @param j5  J5 带谐系数
+/// @param re  中心天体赤道半径（重力场参考半径）
+/// @param bml Brouwer 长周期平根数
+/// @return 错误码
+AST_CORE_CAPI errc_t aOsculatingToBrouwerMeanLong(
+    const MeanElements& osc, 
+    double j2, double j3, double j4, double j5,
+    double re,
+    KeplerianElementsM& bml
+);
+
+
+/// @brief 将密切根数转换为 Brouwer 短周期平根数
+/// @details 在正则春分点根数空间中对正变换进行数值反解
+/// @param osc 密切开普勒根数
+/// @param j2  J2 带谐系数
+/// @param re  中心天体赤道半径（重力场参考半径）
+/// @param bms Brouwer 短周期平根数
+/// @return 错误码
+AST_CORE_CAPI errc_t aOsculatingToBrouwerMeanShort(
+    const MeanElements& osc, 
+    double j2,
+    double re,
+    KeplerianElementsM& bms
+);
+
+
+/// @brief 将密切根数转换为 Kozai-Izsák 平根数
+/// @details 在 Izsák 无奇异根数 (r, rdot, p, u, i, Omega) 空间中对正变换进行数值反解
+/// @param osc 密切开普勒根数
+/// @param gm  中心天体重力常数
+/// @param j2  J2 带谐系数
+/// @param re  中心天体赤道半径（重力场参考半径）
+/// @param mean Kozai-Izsák 平根数
+/// @return 错误码
+AST_CORE_CAPI errc_t aOsculatingToKozaiIzsakMean(
+    const MeanElements& osc, 
+    double gm,
+    double j2,
+    double re,
+    KeplerianElementsM& mean
+);
+
+
 /// @brief 将 Brouwer 长周期平根数转换为密切根数
 /// @param bml Brouwer 长周期平根数
-/// @param earth 中心天体
+/// @param earth 地球
 /// @param osc  密切开普勒根数
 /// @return 错误码
 AST_CORE_API errc_t aBrouwerMeanLongToOsculating(
@@ -109,7 +160,7 @@ AST_CORE_API errc_t aBrouwerMeanLongToOsculating(
 
 /// @brief 将 Brouwer 短周期平根数转换为密切根数
 /// @param bms Brouwer 短周期平根数
-/// @param earth 中心天体
+/// @param earth 地球
 /// @param osc  密切开普勒根数
 /// @return 错误码
 AST_CORE_API errc_t aBrouwerMeanShortToOsculating(
@@ -121,7 +172,7 @@ AST_CORE_API errc_t aBrouwerMeanShortToOsculating(
 
 /// @brief 将 Kozai-Izsák 平根数转换为密切根数
 /// @param mean Kozai-Izsák 平根数
-/// @param earth 中心天体
+/// @param earth 地球
 /// @param osc  密切开普勒根数
 /// @return 错误码
 AST_CORE_API errc_t aKozaiIzsakMeanToOsculating(
@@ -129,6 +180,45 @@ AST_CORE_API errc_t aKozaiIzsakMeanToOsculating(
     const CelestialBody& earth,
     KeplerianElementsM& osc
 );
+
+
+
+/// @brief 将密切根数转换为 Brouwer 长周期平根数
+/// @param osc 密切开普勒根数
+/// @param earth 地球
+/// @param bml Brouwer 长周期平根数
+/// @return 错误码
+AST_CORE_API errc_t aOsculatingToBrouwerMeanLong(
+    const MeanElements& osc, 
+    const CelestialBody& earth,
+    KeplerianElementsM& bml
+);
+
+
+/// @brief 将密切根数转换为 Brouwer 短周期平根数
+/// @param osc 密切开普勒根数
+/// @param earth 地球
+/// @param bms Brouwer 短周期平根数
+/// @return 错误码
+AST_CORE_API errc_t aOsculatingToBrouwerMeanShort(
+    const MeanElements& osc, 
+    const CelestialBody& earth,
+    KeplerianElementsM& bms
+);
+
+
+/// @brief 将密切根数转换为 Kozai-Izsák 平根数
+/// @details 在 Izsák 无奇异根数 (r, rdot, p, u, i, Omega) 空间中对正变换进行数值反解
+/// @param osc 密切开普勒根数
+/// @param earth 地球
+/// @param mean Kozai-Izsák 平根数
+/// @return 错误码
+AST_CORE_API errc_t aOsculatingToKozaiIzsakMean(
+    const MeanElements& osc, 
+    const CelestialBody& earth,
+    KeplerianElementsM& mean
+);
+
 
 
 /*! @} */

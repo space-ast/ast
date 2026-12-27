@@ -610,4 +610,46 @@ errc_t aKozaiIzsakMeanToOsculating(
 	return aKozaiIzsakMeanToOsculating(mean, gm, j2, re, osc);
 }
 
+
+
+errc_t aOsculatingToBrouwerMeanLong(
+    const MeanElements& osc, 
+    const CelestialBody& earth,
+    KeplerianElementsM& bml
+)
+{
+	double j2 = earth.getJ2();
+	double j3 = earth.getJ3();
+	double j4 = earth.getJ4();
+	double j5 = earth.getJ5();
+	double re = earth.getGravityRefDistance();
+	return aOsculatingToBrouwerMeanLong(osc, j2, j3, j4, j5, re, bml);
+}
+
+
+errc_t aOsculatingToBrouwerMeanShort(
+    const MeanElements& osc, 
+    const CelestialBody& earth,
+    KeplerianElementsM& bms
+)
+{
+	double j2 = earth.getJ2();
+	double re = earth.getGravityRefDistance();
+	return aOsculatingToBrouwerMeanShort(osc, j2, re, bms);
+}
+
+
+errc_t aOsculatingToKozaiIzsakMean(
+    const MeanElements& osc, 
+    const CelestialBody& earth,
+    KeplerianElementsM& mean
+)
+{
+	double gm = earth.getGM();
+	double j2 = earth.getJ2();
+	double re = earth.getGravityRefDistance();
+	return aOsculatingToKozaiIzsakMean(osc, gm, j2, re, mean);
+}
+
+
 AST_NAMESPACE_END
