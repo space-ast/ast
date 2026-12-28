@@ -705,7 +705,7 @@ void coe2ee(const double coe[6], double ee[6])
     coem2ee(coem, ee);
 }
 
-void ee2coe(const double* ee, double* coe)
+void ee2coe(const double ee[6], double coe[6])
 {
     ee2coem(ee, coe);
     double ecc = coe[1];
@@ -718,7 +718,7 @@ void ee2coe(const double* ee, double* coe)
     coe[5] = tanom;
 }
 
-void coem2ee(const double* coe, double* ee)
+void coem2ee(const double coe[6], double ee[6])
 {
     double a = coe[0], e = coe[1], i = coe[2], raan = coe[3], argper = coe[4], meanA = coe[5];
     double& sma = ee[0], & h = ee[1], & k = ee[2], & p = ee[3], & q = ee[4], & meanlon = ee[5];
@@ -739,7 +739,7 @@ void coem2ee(const double* coe, double* ee)
         meanlon = perlon + meanA;
 }
 
-void ee2coe(const double ee[6], double coe[6])
+void ee2coem(const double ee[6], double coe[6])
 {
     double& a = coe[0], & ecc = coe[1], & inc = coe[2], & raan = coe[3], & argper = coe[4], & manom = coe[5];
     double sma = ee[0], h = ee[1], k = ee[2], p = ee[3], q = ee[4], meanlon = ee[5];

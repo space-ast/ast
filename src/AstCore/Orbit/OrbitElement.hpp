@@ -778,12 +778,12 @@ AST_CORE_CAPI void ee2coe(const double ee[6], double coe[6]);
 /// @brief 轨道根数（存储平近点角）转换为春分点根数
 /// @param coe 轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 平近点角]
 /// @param ee 输出春分点根数 [长半轴, h, k, p, q, 平经度]
-AST_CORE_CAPI void coem2ee(const double* coe, double* ee);
+AST_CORE_CAPI void coem2ee(const double coe[6], double ee[6]);
 
 /// @brief 春分点根数转换为轨道根数（输出平近点角）
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
 /// @param coe 输出轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 平近点角]
-AST_CORE_CAPI void ee2coem(const double* ee, double* coe);
+AST_CORE_CAPI void ee2coem(const double ee[6], double coe[6]);
 
 /// @brief 春分点根数转换为改进春分点轨道根数
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
