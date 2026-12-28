@@ -324,6 +324,30 @@ TEST(MeanElementTest, OsculatingToBrouwerMeanShort)
     }
 }
 
+TEST(MeanElementTest, OsculatingToBrouwerMeanShortHighEccentricity)
+{
+    const double eccentricities[] = {0.9899, 0.99, 0.992};
+    int index = 0;
+
+    for (const double eccentricity : eccentricities)
+    {
+        SCOPED_TRACE(index++);
+        const MeanElements mean{1e9, eccentricity, 0.0, 0.0, 0.0, 0.0};
+        const double j2 = 0.00108263;
+        const double re = 6378137.0;
+
+        KeplerianElementsM osc;
+        ASSERT_EQ(eNoError, aBrouwerMeanShortToOsculating(mean, j2, re, osc));
+        EXPECT_GT(osc.e(), 0.99);
+
+        std::printf("osc: %s\n", osc.toString().c_str());
+
+        KeplerianElementsM recoveredMean;
+        ASSERT_EQ(eNoError, aOsculatingToBrouwerMeanShort(osc, j2, re, recoveredMean));
+        expectEquinoctialNear(recoveredMean, mean, 1e-10, "Brouwer short inverse high eccentricity");
+    }
+}
+
 TEST(MeanElementTest, OsculatingToKozaiIzsakMean)
 {
     auto earth = aGetEarth();

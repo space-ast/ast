@@ -74,7 +74,7 @@ errc_t osculatingToBrouwerMeanImpl(
 	{
 		MeanElements forwardMean;
 		ee2coem(currentEq.data(), forwardMean.data());
-		if (!(forwardMean[0] > 0.0) || forwardMean[1] > 0.99 || forwardMean[2] > kPI)
+		if (!(forwardMean[0] > 0.0) || forwardMean[1] >= 1 || forwardMean[2] > kPI)
 			break;
 
 		KeplerianElementsM forwardOsc;
@@ -105,9 +105,9 @@ errc_t osculatingToBrouwerMeanImpl(
 
 	KeplerianElementsM result;
 	ee2coem(currentEq.data(), result.data());
-	if (!(result[0] > 0.0) || result[1] > 0.99 || result[2] < 0.0 || result[2] > kPI)
+	if (!(result[0] > 0.0) || result[1] >= 1 || result[2] < 0.0 || result[2] > kPI)
 	{
-		aError(_("由密切根数反算平根数未收敛"));
+		aError(_("由密切根数反算平根数的结果无效"));
 		return eErrorMaxIter;
 	}
 
@@ -297,7 +297,7 @@ errc_t aBrouwerMeanLongToOsculating(
 		pseudostate = 1;
 	}
 	// negative eccentricity aviodance lines
-	if (eccdp > 0.99)
+	if (eccdp >= 1)
 	{
 		aError(_("偏心率应当小于 1"));
         return eErrorInvalidParam;
@@ -575,7 +575,7 @@ errc_t aBrouwerMeanShortToOsculating(
 		aopp= aopp + kPI;
 		aWarning(_("偏心率为负数，远拱点将被当作近拱点"));
 	}
-	if (eccp > 0.99)
+	if (eccp >= 1)
 	{
 		aError(_("偏心率必须小于 1"));
         return eErrorInvalidParam;
@@ -875,7 +875,7 @@ errc_t aOsculatingToKozaiIzsakMean(
 	kozaiIzsakToKeplerian(current, gm, result);
 	if (!(result[0] > 0.0) || result[1] < 0.0 || result[1] >= 1.0 || result[2] < 0.0 || result[2] > kPI)
 	{
-		aError(_("由密切根数反算平根数未收敛"));
+		aError(_("由密切根数反算平根数的结果无效"));
 		return eErrorMaxIter;
 	}
 
