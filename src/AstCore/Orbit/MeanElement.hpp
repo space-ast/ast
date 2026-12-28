@@ -77,7 +77,8 @@ AST_CORE_CAPI errc_t aBrouwerMeanShortToOsculating(
 
 /// @brief 将 Kozai-Izsák 平根数转换为密切根数
 /// @details 基于 Kozai (1959) 的一阶 J2 短周期解，
-/// 采用 Izsák (1963) 的无奇异坐标 (r, rdot, p, u, i, Omega) 计算短周期项并恢复密切根数
+/// 采用 Izsák (1963), pp.559-560 的 Hill 正则变量 (rdot, G, H; r, u, h) 的等价参数化 (r, rdot, p, u, i, Omega)
+/// 计算短周期项并恢复密切根数，其中 G = sqrt(mu*p)、H = G*cos(i)、h = Omega
 /// @param mean Kozai-Izsák 平根数
 /// @param gm  中心天体重力常数
 /// @param j2  J2 带谐系数
@@ -131,7 +132,8 @@ AST_CORE_CAPI errc_t aOsculatingToBrouwerMeanShort(
 
 
 /// @brief 将密切根数转换为 Kozai-Izsák 平根数
-/// @details 在 Izsák 无奇异根数 (r, rdot, p, u, i, Omega) 空间中对正变换进行数值反解
+/// @details 在等价参数化 (r, rdot, p, u, i, Omega) 空间中对正变换进行数值反解
+/// 该参数化对应 Izsák (1963), pp.559-560 的 Hill 正则变量 (rdot, G, H; r, u, h)。
 /// @param osc 密切开普勒根数
 /// @param gm  中心天体重力常数
 /// @param j2  J2 带谐系数
@@ -208,7 +210,6 @@ AST_CORE_API errc_t aOsculatingToBrouwerMeanShort(
 
 
 /// @brief 将密切根数转换为 Kozai-Izsák 平根数
-/// @details 在 Izsák 无奇异根数 (r, rdot, p, u, i, Omega) 空间中对正变换进行数值反解
 /// @param osc 密切开普勒根数
 /// @param earth 地球
 /// @param mean Kozai-Izsák 平根数

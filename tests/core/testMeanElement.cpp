@@ -28,6 +28,35 @@ AST_USING_NAMESPACE
 using namespace literals;
 
 
+namespace {
+
+void expectEquinoctialNear(
+    const KeplerianElementsM& actual,
+    const KeplerianElementsM& expected,
+    double tolerance,
+    const char* caseName
+)
+{
+    EquinoctialElements actualEq;
+    EquinoctialElements expectedEq;
+    aKeplerianToEquinoctial(actual, actualEq);
+    aKeplerianToEquinoctial(expected, expectedEq);
+
+    EXPECT_NEAR(actualEq.a_, expectedEq.a_, tolerance * std::abs(expectedEq.a_)) << caseName;
+    EXPECT_NEAR(actualEq.h_, expectedEq.h_, tolerance * (1.0 + std::abs(expectedEq.h_))) << caseName;
+    EXPECT_NEAR(actualEq.k_, expectedEq.k_, tolerance * (1.0 + std::abs(expectedEq.k_))) << caseName;
+    EXPECT_NEAR(actualEq.p_, expectedEq.p_, tolerance * (1.0 + std::abs(expectedEq.p_))) << caseName;
+    EXPECT_NEAR(actualEq.q_, expectedEq.q_, tolerance * (1.0 + std::abs(expectedEq.q_))) << caseName;
+    EXPECT_NEAR(
+        aNormalizeAngleNegPiToPi(actualEq.lambda_ - expectedEq.lambda_),
+        0.0,
+        tolerance
+    ) << caseName << ", lambda";
+}
+
+} // namespace
+
+
 TEST(MeanElementTest, BrouwerMeanLongToOsculating)
 {
     // case 1
@@ -174,6 +203,91 @@ TEST(MeanElementTest, KozaiIzsakMeanToOsculating)
             double tolerance = 1e-5 * (std::abs(oscExpected[i]) + 1.0);
             EXPECT_NEAR(osc[i], oscExpected[i], tolerance) << "i = " << i;
         }
+    }
+}
+
+TEST(MeanElementTest, OsculatingToBrouwerMeanLong)
+{
+    auto earth = aGetEarth();
+    const MeanElements cases[] = {
+        {7000000.0, 0.01, 45.0_deg, 0.5, 1.0, 2.0},
+        {7000000.0, 0.0, 28.5_deg, 0.0, 0.0, 0.0},
+        {7000000.0, 0.001, 28.5_deg, 0.0, 0.0, 0.0},
+        {8000000.0, 0.1, 0.0_deg, 0.2, 0.7, 1.3},
+        {7500000.0, 0.05, 178.0_deg, 0.5, 1.0, 2.0},
+        {20000000.0, 0.7, 120.0_deg, 2.0, 1.0, 0.5},
+        {7000000.0, 0.01, 45.0_deg, 3.0, 4.0, 5.0}
+    };
+
+    int index = 0;
+    for (const auto& mean : cases)
+    {
+        SCOPED_TRACE(index++);
+        KeplerianElementsM osc;
+        KeplerianElementsM recoveredMean;
+        KeplerianElementsM roundTripOsc;
+        ASSERT_EQ(eNoError, aBrouwerMeanLongToOsculating(mean, *earth, osc));
+        ASSERT_EQ(eNoError, aOsculatingToBrouwerMeanLong(osc, *earth, recoveredMean));
+        expectEquinoctialNear(recoveredMean, mean, 1e-10, "Brouwer long inverse");
+
+        ASSERT_EQ(eNoError, aBrouwerMeanLongToOsculating(recoveredMean, *earth, roundTripOsc));
+        expectEquinoctialNear(roundTripOsc, osc, 1e-10, "Brouwer long round trip");
+    }
+}
+
+TEST(MeanElementTest, OsculatingToBrouwerMeanShort)
+{
+    auto earth = aGetEarth();
+    const MeanElements cases[] = {
+        {7000000.0, 0.01, 45.0_deg, 0.5, 1.0, 2.0},
+        {7000000.0, 0.0, 28.5_deg, 0.0, 0.0, 0.0},
+        {8000000.0, 0.1, 0.0_deg, 0.2, 0.7, 1.3},
+        {7500000.0, 0.05, 178.0_deg, 0.5, 1.0, 2.0},
+        {20000000.0, 0.7, 120.0_deg, 2.0, 1.0, 0.5},
+        {7000000.0, 0.01, 45.0_deg, 3.0, 4.0, 5.0}
+    };
+
+    int index = 0;
+    for (const auto& mean : cases)
+    {
+        SCOPED_TRACE(index++);
+        KeplerianElementsM osc;
+        KeplerianElementsM recoveredMean;
+        KeplerianElementsM roundTripOsc;
+        ASSERT_EQ(eNoError, aBrouwerMeanShortToOsculating(mean, *earth, osc));
+        ASSERT_EQ(eNoError, aOsculatingToBrouwerMeanShort(osc, *earth, recoveredMean));
+        expectEquinoctialNear(recoveredMean, mean, 1e-10, "Brouwer short inverse");
+
+        ASSERT_EQ(eNoError, aBrouwerMeanShortToOsculating(recoveredMean, *earth, roundTripOsc));
+        expectEquinoctialNear(roundTripOsc, osc, 1e-10, "Brouwer short round trip");
+    }
+}
+
+TEST(MeanElementTest, OsculatingToKozaiIzsakMean)
+{
+    auto earth = aGetEarth();
+    const MeanElements cases[] = {
+        {7000000.0, 0.01, 45.0_deg, 0.5, 1.0, 2.0},
+        {7000000.0, 0.0, 28.5_deg, 0.0, 0.0, 0.0},
+        {8000000.0, 0.1, 0.0_deg, 0.2, 0.7, 1.3},
+        {7500000.0, 0.05, 178.0_deg, 0.5, 1.0, 2.0},
+        {20000000.0, 0.7, 120.0_deg, 2.0, 1.0, 0.5},
+        {7000000.0, 0.01, 45.0_deg, 3.0, 4.0, 5.0}
+    };
+
+    int index = 0;
+    for (const auto& mean : cases)
+    {
+        SCOPED_TRACE(index++);
+        KeplerianElementsM osc;
+        KeplerianElementsM recoveredMean;
+        KeplerianElementsM roundTripOsc;
+        ASSERT_EQ(eNoError, aKozaiIzsakMeanToOsculating(mean, *earth, osc));
+        ASSERT_EQ(eNoError, aOsculatingToKozaiIzsakMean(osc, *earth, recoveredMean));
+        expectEquinoctialNear(recoveredMean, mean, 1e-10, "Kozai-Izsak inverse");
+
+        ASSERT_EQ(eNoError, aKozaiIzsakMeanToOsculating(recoveredMean, *earth, roundTripOsc));
+        expectEquinoctialNear(roundTripOsc, osc, 1e-10, "Kozai-Izsak round trip");
     }
 }
 

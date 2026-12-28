@@ -64,9 +64,6 @@ errc_t osculatingToBrouwerMeanImpl(
 		target[2] = kPI - target[2];
 		target[3] = -target[3];
 	}
-	target[3] = aNormalizeAngle0To2Pi(target[3]);
-	target[4] = aNormalizeAngle0To2Pi(target[4]);
-	target[5] = aNormalizeAngle0To2Pi(target[5]);
 
 	EquinoctialElements targetEq;
 	coem2ee(target.data(), targetEq.data());
@@ -117,11 +114,159 @@ errc_t osculatingToBrouwerMeanImpl(
 	if (pseudoState)
 	{
 		result[2] = kPI - result[2];
-		result[3] = aNormalizeAngle0To2Pi(-result[3]);
+		result[3] = -result[3];
 	}
 
 	mean = result;
 	return eNoError;
+}
+
+struct KozaiIzsakElements
+{
+	A_DEF_POD_ITERABLE(double)
+	double r_ = 0.0;
+	double rdot_ = 0.0;
+	double p_ = 0.0;
+	double u_ = 0.0;
+	double i_ = 0.0;
+	double raan_ = 0.0;
+};
+
+void kozaiIzsakShortPeriod(
+	const KozaiIzsakElements& elements,
+	double gm,
+	double j2,
+	double re,
+	KozaiIzsakElements& delta
+)
+{
+	const double r = elements.r_;
+	const double rdot = elements.rdot_;
+	const double p = elements.p_;
+	const double u = elements.u_;
+	const double inc = elements.i_;
+
+	const double eSinF = rdot * sqrt(p / gm);
+	const double eCosF = p / r - 1.0;
+	const double e2 = eSinF * eSinF + eCosF * eCosF;
+	const double e = sqrt(e2);
+	const double eta = sqrt(1.0 - e2);
+	double f = atan2(eSinF, eCosF);
+	const double cosf = cos(f);
+	const double sinf = sin(f);
+	const double meanAnom = aTrueToMean(f, e);
+	const double onePlusECosF = 1.0 + e * cosf;
+	const double onePlusEta = 1.0 + eta;
+	const double sin2u = sin(2.0 * u);
+	const double cos2u = cos(2.0 * u);
+	const double fMinusM = aNormalizeAngleNegPiToPi(f - meanAnom);
+
+	const double k = j2 * re * re;
+	const double cosi = cos(inc);
+	const double sini = sin(inc);
+	const double cosi2 = cosi * cosi;
+	const double sini2 = sini * sini;
+	const double threeCosI2Minus1 = 3.0 * cosi2 - 1.0;
+
+	delta.r_ = -k / (4.0 * p) * (
+		threeCosI2Minus1 * (2.0 * eta / onePlusECosF
+			+ e * cosf / onePlusEta + 1.0)
+		- sini2 * cos2u);
+
+	delta.rdot_ = k * sqrt(gm) / (4.0 * p * p * sqrt(p)) * (
+		threeCosI2Minus1 * e * sinf
+			* (eta + onePlusECosF * onePlusECosF / onePlusEta)
+		- 2.0 * sini2 * onePlusECosF * onePlusECosF * sin2u);
+
+	delta.u_ = -k / (8.0 * p * p) * (
+		6.0 * (1.0 - 5.0 * cosi2) * fMinusM
+		+ 4.0 * ((1.0 - 6.0 * cosi2)
+			+ (1.0 - 3.0 * cosi2) / onePlusEta) * e * sinf
+		+ (1.0 - 3.0 * cosi2) / onePlusEta * e * e * sin(2.0 * f)
+		+ 2.0 * (5.0 * cosi2 - 2.0) * e * sin(2.0 * u - f)
+		+ (7.0 * cosi2 - 1.0) * sin2u
+		+ 2.0 * cosi2 * e * sin(2.0 * u + f));
+
+	const double g1Factor = (3.0 + 4.0 * e * cosf) * cos2u
+		+ 2.0 * e * sinf * sin2u;
+	delta.p_ = k * sini2 / (2.0 * p) * g1Factor;
+	delta.i_ = k * sini * cosi / (4.0 * p * p) * g1Factor;
+	delta.raan_ = k * cosi / (4.0 * p * p) * (
+		(3.0 + 4.0 * e * cosf) * sin2u
+		- 2.0 * e * sinf * cos2u
+		- 6.0 * (fMinusM + e * sinf));
+}
+
+void keplerianToKozaiIzsak(
+	const KeplerianElementsM& elements,
+	double gm,
+	KozaiIzsakElements& state
+)
+{
+	const double a = elements[0];
+	const double e = elements[1];
+	const double inc = elements[2];
+	const double raan = elements[3];
+	const double argper = elements[4];
+	const double meanAnom = elements[5];
+	const double eta2 = 1.0 - e * e;
+
+	const double p = a * eta2;
+	const double f = aMeanToTrue(meanAnom, e, 1e-12);
+	state.r_ = p / (1.0 + e * cos(f));
+	state.rdot_ = sqrt(gm / p) * e * sin(f);
+	state.p_ = p;
+	state.u_ = argper + f;
+	state.i_ = inc;
+	state.raan_ = raan;
+}
+
+
+void kozaiIzsakToKeplerian(
+	const KozaiIzsakElements& state,
+	double gm,
+	KeplerianElementsM& elements
+)
+{
+	const double r = state.r_;
+	const double rdot = state.rdot_;
+	const double p = state.p_;
+	const double u = state.u_;
+	const double inc = state.i_;
+	const double raan = state.raan_;
+
+	const double eSinF = rdot * sqrt(p / gm);
+	const double eCosF = p / r - 1.0;
+	const double e2 = eSinF * eSinF + eCosF * eCosF;
+
+	const double e = sqrt(e2);
+	double f = atan2(eSinF, eCosF);
+
+	elements[0] = p / (1.0 - e2);
+	elements[1] = e;
+	elements[2] = inc;
+	elements[3] = raan;
+	elements[4] = u - f;
+	elements[5] = aTrueToMean(f, e);
+}
+
+
+double kozaiIzsakStepNorm(
+	const KozaiIzsakElements& step,
+	const KozaiIzsakElements& current,
+	double gm
+)
+{
+	const double p = current.p_;
+	const double rScale = std::max(std::abs(current.r_), 1.0);
+	const double velocityScale = std::max(sqrt(gm / p), 1e-300);
+	double norm = std::abs(step.r_) / rScale;
+	norm = std::max(norm, std::abs(step.rdot_) / velocityScale);
+	norm = std::max(norm, std::abs(step.p_) / std::max(std::abs(p), 1e-300));
+	norm = std::max(norm, std::abs(aNormalizeAngleNegPiToPi(step.u_)));
+	norm = std::max(norm, std::abs(step.i_));
+	norm = std::max(norm, std::abs(aNormalizeAngleNegPiToPi(step.raan_)));
+	return norm;
 }
 
 } // namespace
@@ -164,11 +309,6 @@ errc_t aBrouwerMeanLongToOsculating(
 		return eErrorInvalidParam;
 	}
     
-	raandp	= aNormalizeAngle0To2Pi (raandp);
-	aopdp	= aNormalizeAngle0To2Pi (aopdp);
-	meanAnom= aNormalizeAngle0To2Pi(meanAnom);
-	
-	
     double    bk2=(1.0/2.0)*(j2*ae*ae);
     double    bk3=-j3*pow(ae,3.0);
     double    bk4=-(3.0/8.0)*j4*pow(ae,4.0);
@@ -204,6 +344,7 @@ errc_t aBrouwerMeanLongToOsculating(
     // Need to loosen tolerance to 1e-12 for GMT-4446 fix (LOJ: 2014.03.18)
     //double	tadp		= aMeanToTrue(meanAnom, eccdp, 0.5E-15);
     double	  tadp		= aMeanToTrue(meanAnom, eccdp, 1e-12);
+    const double fMinusM = aNormalizeAngleNegPiToPi(tadp - meanAnom);
     
 	double	  rp		= smadp*(1.0-eccdp*eccdp)/(1.0 + eccdp*cos(tadp));
 	double	  adr		= smadp/rp;
@@ -297,20 +438,18 @@ errc_t aBrouwerMeanLongToOsculating(
 	else
 	{
 		blghp=raandp+aopdp+meanAnom+b3*cs3gd+b1*sn2gd+b2*cosGD;
-		blghp = aNormalizeAngle0To2Pi(blghp);
 		
 		dlt1e=b14*sinGD+b13*cs2gd-b15*sin3gd;
 		eccdpdl=b4*sn2gd-b5*cosGD+b6*cs3gd-(1.0/4.0)*cn2*cn*gmp2*(2.0*(3.0*theta2-1.0)*(adr2*cn2+adr+1.0)*sinta+3.0*(1.0-theta2)*((-adr2*cn2-adr+1.0)*snf2gd+(adr2*cn2+adr+(1.0/3.0))*sn3fgd));
 		dltI=(1.0/2.0)*theta*gmp2*sinI*(eccdp*cs3fgd+3.0*(eccdp*csf2gd+cs2gta))-(a21/cn2)*(b8*sinGD+b7*cs2gd-b9*sin3gd);
-		sinDH=(1.0/cosI2)*((1.0/2.0)*(b12*cs3gd+b11*cosGD+b10*sn2gd-((1.0/2.0)*gmp2*theta*sinI*(6.0*(eccdp*sinta-meanAnom+tadp)-(3.0*(sn2gta+eccdp*snf2gd)+eccdp*sn3fgd)))));
+		sinDH=(1.0/cosI2)*((1.0/2.0)*(b12*cs3gd+b11*cosGD+b10*sn2gd-((1.0/2.0)*gmp2*theta*sinI*(6.0*(eccdp*sinta+fMinusM)-(3.0*(sn2gta+eccdp*snf2gd)+eccdp*sn3fgd)))));
 	}
     
 //-----------------I
 // COMPUTE (L+G+H) I
 //-----------------I
 	double    blgh=blghp+((1.0/(cn+1.0))*(1.0/4.0)*eccdp*gmp2*cn2*(3.0*(1.0-theta2)*(sn3fgd*((1.0/3.0)+adr2*cn2+adr)+snf2gd*(1.0-(adr2*cn2+adr)))+2.0*sinta*(3.0*theta2-1.0)*(adr2*cn2+adr+1.0)))
-            +gmp2*(3.0/2.0)*((-2.0*theta-1.0+5.0*theta2)*(eccdp*sinta+tadp-meanAnom))+(3.0+2.0*theta-5.0*theta2)*(gmp2*(1.0/4.0)*(eccdp*sn3fgd+3.0*(sn2gta+eccdp*snf2gd)));
-    blgh = aNormalizeAngle0To2Pi(blgh);
+            +gmp2*(3.0/2.0)*((-2.0*theta-1.0+5.0*theta2)*(eccdp*sinta+fMinusM))+(3.0+2.0*theta-5.0*theta2)*(gmp2*(1.0/4.0)*(eccdp*sn3fgd+3.0*(sn2gta+eccdp*snf2gd)));
     
     double    dlte=dlt1e+((1.0/2.0)*cn2*((3.0*(1.0/(cn2*cn2*cn2))*gm2*(1.0-theta2)*cs2gta*(3.0*eccdp*costa2+3.0*costa+eccdp2*costa*costa2+eccdp))
             -(gmp2*(1.0-theta2)*(3.0*csf2gd+cs3fgd))+(3.0*theta2-1.0)*gm2*(1.0/(cn2*cn2*cn2))*(eccdp*cn+(eccdp/(1.0+cn))+3.0*eccdp*costa2+3.0*costa+eccdp2*costa*costa2)));
@@ -329,7 +468,6 @@ errc_t aBrouwerMeanLongToOsculating(
 // COMPUTE (INCLINATION) I
 //--------------------------I
     double    inc=2*asinSafe(sqrI);
-    inc = aNormalizeAngle0To2Pi(inc);
 	
 //-------------------------I
 // COMPUTE (MEAN ANOMALY), (LONGITUDE OF ASCENDING NODE) and (ARGUMENT  OF PERIGEE) I
@@ -358,7 +496,6 @@ errc_t aBrouwerMeanLongToOsculating(
 		double    arg1=eccdpdl*cosMADP+(eccdp+dlte)*sinMADP;
 		double    arg2=(eccdp+dlte)*cosMADP-(eccdpdl*sinMADP);
 		ma = atan2(arg1,arg2);
-		ma = aNormalizeAngle0To2Pi(ma);
 		
 		if (inc <= 1.0E-7) 
 		{    
@@ -373,14 +510,11 @@ errc_t aBrouwerMeanLongToOsculating(
 			aop = blgh - ma - raan;
 		}
 	}
-    if (ma < 0.0)
-	{
-		ma = ma + kTwoPI;
-	}
 
-    raan=aNormalizeAngle0To2Pi(raan);
-		 
-    aop=aNormalizeAngle0To2Pi(aop);
+
+    raan = aNormalizeAngle0To2Pi(raan);
+    aop  = aNormalizeAngle0To2Pi(aop);
+	ma   = aNormalizeAngle0To2Pi(ma);
 
 
 	osc[0]	=	sma*re;
@@ -440,9 +574,6 @@ errc_t aBrouwerMeanShortToOsculating(
 		raanp = -raanp; // RAAN = -RAAN
 		pseudostate = 1;
 	}
-	raanp	= aNormalizeAngle0To2Pi(raanp);
-	aopp	= aNormalizeAngle0To2Pi(aopp);
-	meanAnom= aNormalizeAngle0To2Pi(meanAnom);
 
 	double	eta		= sqrtSafe(1.0-pow(eccp,2.0));
 	double	theta	= cos(incp);
@@ -452,6 +583,7 @@ errc_t aBrouwerMeanShortToOsculating(
 	double	gm2p	= gm2/pow(eta,4.0);
 
 	double	tap		= aMeanToTrue(meanAnom, eccp, 1.0E-8);
+	const double fMinusM = aNormalizeAngleNegPiToPi(tap - meanAnom);
 
 	double	rp		= p/(1.0 + eccp*cos(tap));
 	double	adr		= smap/rp;
@@ -464,9 +596,9 @@ errc_t aBrouwerMeanShortToOsculating(
       
 	double	dinc	=	gm2p/2.0*theta*sin(incp)*(3.0*cos(2.0*aopp+2.0*tap)+3.0*eccp*cos(2.0*aopp+tap)+eccp*cos(2.0*aopp+3.0*tap));
 
-	double	draan	=	-gm2p/2.0*theta*(6.0*(tap-meanAnom+eccp*sin(tap)) - 3.0*sin(2.0*aopp+2.0*tap) - 3.0*eccp*sin(2.0*aopp+tap) - eccp*sin(2.0*aopp+3.0*tap));
+	double	draan	=	-gm2p/2.0*theta*(6.0*(fMinusM+eccp*sin(tap)) - 3.0*sin(2.0*aopp+2.0*tap) - 3.0*eccp*sin(2.0*aopp+tap) - eccp*sin(2.0*aopp+3.0*tap));
 	
-	double	aop1	=	aopp+ 3.0*j2/2.0/pow(p,2.0)*((2.0-5.0/2.0*pow(sin(incp),2.0))*(tap-meanAnom+eccp*sin(tap)) 
+	double	aop1	=	aopp+ 3.0*j2/2.0/pow(p,2.0)*((2.0-5.0/2.0*pow(sin(incp),2.0))*(fMinusM+eccp*sin(tap)) 
 						+ (1.0-3.0/2.0*pow(sin(incp),2.0))*(1.0/eccp*(1.0-1.0/4.0*pow(eccp,2.0))*sin(tap)+1.0/2.0*sin(2.0*tap)+eccp/12.0*sin(3.0*tap)) 
 						- 1.0/eccp*(1.0/4.0*pow(sin(incp),2.0) + (1.0/2.0-15.0/16.0*pow(sin(incp),2.0))*pow(eccp,2.0))*sin(tap+2.0*aopp) 
 						+ eccp/16.0*pow(sin(incp),2.0)*sin(tap-2.0*aopp) -1.0/2.0*(1.0-5.0/2.0*pow(sin(incp),2.0))*sin(2.0*tap+2.0*aopp) 
@@ -477,7 +609,7 @@ errc_t aBrouwerMeanShortToOsculating(
 						+ pow(sin(incp),2.0)*(1.0/4.0*(1.0+5.0/4.0*pow(eccp,2.0))*sin(tap+2.0*aopp)-pow(eccp,2.0)/16.0*sin(tap-2.0*aopp) -7.0/12.0*(1.0-pow(eccp,2.0)/28.0)*sin(3.0*tap+2.0*aopp) 
 						-3.0*eccp/8.0*sin(4.0*tap+2.0*aopp)-pow(eccp,2.0)/16.0*sin(5.0*tap+2.0*aopp)));
 	
-	double	lgh		=	raanp+aopp+meanAnom+gm2p/4.0*(6.0*(-1.0-2.0*theta+5.0*pow(theta,2.0))*(tap-meanAnom+eccp*sin(tap)) 
+	double	lgh		=	raanp+aopp+meanAnom+gm2p/4.0*(6.0*(-1.0-2.0*theta+5.0*pow(theta,2.0))*(fMinusM+eccp*sin(tap)) 
 						+ (3.0 + 2.0*theta- 5.0*pow(theta,2.0))*(3.0*sin(2.0*aopp+2.0*tap)+3.0*eccp*sin(2.0*aopp+tap)+eccp*sin(2.0*aopp+3.0*tap))) 
 						+ gm2p/4.0*pow(eta,2.0)/(eta+1.0)*eccp*(3.0*(1.0-pow(theta,2.0))*(sin(3.0*tap+2.0*aopp)*(1.0/3.0+pow(adr,2.0)*pow(eta,2.0)+adr)
 						+ sin(2.0*aopp+tap)*(1.0-pow(adr,2.0)*pow(eta,2.0)-adr))+2.0*sin(tap)*(3.0*pow(theta,2.0)-1.0)*(1.0+pow(adr,2.0)*pow(eta,2.0)+adr));
@@ -495,10 +627,6 @@ errc_t aBrouwerMeanShortToOsculating(
 	} else
 	{
 		ma1=atan2(esinl,ecosl);
-		if (ma1 < 0.0)
-		{
-			ma1 = ma1 + kTwoPI;
-		}
 	}
 
 	double	sinhalfisinh	=	(sin(0.5*incp)+cos(0.5*incp)*0.5*dinc)*sin(raanp)+1.0/2.0*sin(incp)/cos(incp/2.0)*draan*cos(raanp);
@@ -533,12 +661,9 @@ errc_t aBrouwerMeanShortToOsculating(
 		aop1=lgh-ma1-raan1;
 	}
 
-	aop1=aNormalizeAngle0To2Pi(aop1);
-
-	if (raan1 < 0.0)
-	{
-		raan1 = raan1 + kTwoPI;
-	}
+	raan1 = aNormalizeAngle0To2Pi(raan1);
+	aop1  = aNormalizeAngle0To2Pi(aop1);
+	ma1   = aNormalizeAngle0To2Pi(ma1);
 
 	osc[0]	=	sma1*re;
 	osc[1]	=	ecc1;
@@ -583,11 +708,9 @@ errc_t aKozaiIzsakMeanToOsculating(
 		return eErrorInvalidParam;
 	}
 
-	raan = aNormalizeAngle0To2Pi(raan);
-	argper = aNormalizeAngle0To2Pi(argper);
-	meanAnom = aNormalizeAngle0To2Pi(meanAnom);
-
-	// 以下使用 Izsák (1963) 的无奇异根数 (r, rdot, p, u, i, Omega)，见 Eq. (5)
+	// Izsák (1963), pp.559-560的 Hill 正则变量 (rdot, G, H; r, u, h)
+	// 其中 G = sqrt(mu*p)、H = G*cos(i)、h = Omega
+	// 以下使用其等价参数化 (r, rdot, p, u, i, Omega)
 	// 先由平开普勒根数计算平根数对应的 r, rdot, p, u
 	double cosi = cos(inc);
 	double sini = sin(inc);
@@ -596,7 +719,7 @@ errc_t aKozaiIzsakMeanToOsculating(
 	double eta2 = 1.0 - e * e;
 	double eta = sqrt(eta2);
 	double p = a * eta2;
-	double f = aNormalizeAngle0To2Pi(aMeanToTrue(meanAnom, e, 1e-12));
+	double f = aMeanToTrue(meanAnom, e, 1e-12);
 	double sinf = sin(f);
 	double cosf = cos(f);
 	double onePlusECosF = 1.0 + e * cosf;
@@ -605,13 +728,16 @@ errc_t aKozaiIzsakMeanToOsculating(
 	double u = argper + f;
 	double sin2u = sin(2.0 * u);
 	double cos2u = cos(2.0 * u);
-	double fMinusM = f - meanAnom;
+	double fMinusM = aNormalizeAngleNegPiToPi(f - meanAnom);
 
 	double k = j2 * re * re;
 	double onePlusEta = 1.0 + eta;
 	double threeCosI2Minus1 = 3.0 * cosi2 - 1.0;
 
-	// 由 Izsák (1963), Eq. (4)-(5) 的确定函数 S1 得到的一阶 J2 短周期摄动
+	// 由 Izsák (1963), p.560 Eq. (5) 的确定函数 S1 得到一阶 J2 短周期摄动
+	// 其中 δr、δrdot、δu 根据论文 Eq. (4) 计算
+	// δp、δi、δΩ 根据 p=G^2/mu、H=G*cos(i)、h=Omega 的定义和 Eq. (1) 的正则摄动关系导出
+	// 等价结果亦见 Kozai 1959, Eq. (10) 和 Lara 2015, Eqs. (21)-(24)
 	double deltaR = -k / (4.0 * p) * (
 		threeCosI2Minus1 * (2.0 * eta / onePlusECosF
 			+ e * cosf / onePlusEta + 1.0)
@@ -652,10 +778,10 @@ errc_t aKozaiIzsakMeanToOsculating(
 	double eSinF = rdotOsc * sqrt(pOsc / gm);
 	double eCosF = pOsc / rOsc - 1.0;
 	double eOsc = std::hypot(eSinF, eCosF);
-	double fOsc = aNormalizeAngle0To2Pi(atan2(eSinF, eCosF));
+	double fOsc = atan2(eSinF, eCosF);
 	double aOsc = pOsc / (1.0 - eOsc * eOsc);
-	double argperOsc = aNormalizeAngle0To2Pi(uOsc - fOsc);
-	double meanAnomOsc = aNormalizeAngle0To2Pi(aTrueToMean(fOsc, eOsc));
+	double argperOsc = uOsc - fOsc;
+	double meanAnomOsc = aTrueToMean(fOsc, eOsc);
 
 	osc[0] = aOsc;
 	osc[1] = eOsc;
@@ -692,6 +818,55 @@ errc_t aOsculatingToBrouwerMeanShort(
 		return aBrouwerMeanShortToOsculating(mean, j2, re, osculating);
 	};
 	return osculatingToBrouwerMeanImpl(osc, forward, bms);
+}
+
+
+errc_t aOsculatingToKozaiIzsakMean(
+    const MeanElements& osc,
+    double gm,
+    double j2,
+    double re,
+    KeplerianElementsM& mean
+)
+{
+	KozaiIzsakElements target;
+    keplerianToKozaiIzsak(osc, gm, target);
+
+	KozaiIzsakElements current = target;
+	bool converged = false;
+	for (int iteration = 0; iteration < kInverseMaxIterations; ++iteration)
+	{
+		KozaiIzsakElements delta;
+		kozaiIzsakShortPeriod(current, gm, j2, re, delta);
+
+		KozaiIzsakElements next = target - delta;
+		KozaiIzsakElements step = next - current;
+
+		const double stepNorm = kozaiIzsakStepNorm(step, current, gm);
+		current = next;
+		if (stepNorm < kInverseTolerance)
+		{
+			converged = true;
+			break;
+		}
+	}
+
+	if (!converged)
+	{
+		aError(_("由密切根数反算平根数未收敛"));
+		return eErrorMaxIter;
+	}
+
+	KeplerianElementsM result;
+	kozaiIzsakToKeplerian(current, gm, result);
+	if (!(result[0] > 0.0) || result[1] < 0.0 || result[1] >= 1.0 || result[2] < 0.0 || result[2] > kPI)
+	{
+		aError(_("由密切根数反算平根数未收敛"));
+		return eErrorMaxIter;
+	}
+
+	mean = result;
+	return eNoError;
 }
 
 
