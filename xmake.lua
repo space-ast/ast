@@ -2,7 +2,7 @@
 set_project("ast")
 
 -- 设置版本号
-set_version("0.6.0-208.g30ca247", {build="%Y%m%d", soname = false})
+set_version("0.6.0-215.gea81b59", {build="%Y%m%d", soname = false})
 
 -- 工程配置选项：是否编译工具工程
 option("build_tools")
