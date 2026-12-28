@@ -880,6 +880,35 @@ TEST(OrbitElement, KeplerianEquinoctialConversion)
         EXPECT_NEAR(keplerian.e(), 1.5, EPS);
         EXPECT_NEAR(keplerian.trueA(), expectedTrueAnomaly, ANGLE_EPS);
     }
+
+    // 双曲线轨道：coem2ee 不归一化平经度，带符号的平近点角可经 ee2coem 原样还原
+    {
+        KeplerianElementsM keplerian = {
+            -7000000.0, // 长半轴 [m]
+            1.5,        // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            0.2,        // 升交点赤经 [rad]
+            0.3,        // 近拱点角 [rad]
+            -2.0        // 平近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+        EXPECT_NEAR(
+            equin.lambda(),
+            keplerian.raan() + keplerian.argper() + keplerian.meanA(),
+            1e-12
+        );
+
+        KeplerianElementsM back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.e(), keplerian.e(), EPS);
+        EXPECT_NEAR(back.meanA(), keplerian.meanA(), ANGLE_EPS);
+
+        double coeM[6];
+        ee2coem(equin.data(), coeM);
+        EXPECT_NEAR(coeM[5], keplerian.meanA(), ANGLE_EPS);
+    }
 }
 
 GTEST_MAIN()

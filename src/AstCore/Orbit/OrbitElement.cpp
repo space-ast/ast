@@ -784,7 +784,11 @@ void coem2ee(const double* coe, double* ee)
     double temp = tan(i / 2.0);
     p = temp * sin(raan);
     q = temp * cos(raan);
-    meanlon = mod(perlon + meanA, PI2);
+    // 椭圆轨道的平经度归一化到[0,2pi)；双曲线轨道的平近点角不是周期角，不进行归一化
+    if (e < 1.0)
+        meanlon = mod(perlon + meanA, PI2);
+    else
+        meanlon = perlon + meanA;
 }
 
 void ee2coem(const double* ee, double* coe)
