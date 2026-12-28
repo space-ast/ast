@@ -430,7 +430,8 @@ errc_t aBrouwerMeanLongToOsculating(
 	{	// modifications for critical inclination
 		aWarning(_("平倾角接近临界倾角(63或117度)，可能会导致计算不准确"));
 		dlt1e = 0.0;
-		blghp = 0.0;
+		// 抑制长周期修正时保留未修正的平经度
+		blghp = raandp + aopdp + meanAnom;
 		eccdpdl= 0.0;
 		dltI = 0.0;
 		sinDH = 0.0;
