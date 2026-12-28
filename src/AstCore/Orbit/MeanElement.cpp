@@ -426,7 +426,7 @@ errc_t aBrouwerMeanLongToOsculating(
 	double    dltI;
 	double    sinDH;
 	double    dlt1e;
-	if (bisubc >= 0.001)
+	if (std::abs(bisubc) >= 0.001)
 	{	// modifications for critical inclination
 		aWarning(_("平倾角接近临界倾角(63或117度)，可能会导致计算不准确"));
 		dlt1e = 0.0;

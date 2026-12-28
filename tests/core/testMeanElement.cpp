@@ -110,19 +110,26 @@ TEST(MeanElementTest, BrouwerMeanLongToOsculating)
 TEST(MeanElementTest, BrouwerMeanLongCriticalInclinationKeepsLongitude)
 {
     auto earth = aGetEarth();
-    const MeanElements mean{7000000.0, 0.01, 63.4_deg, 0.5, 1.0, 2.0};
-    const double expectedLongitude = mean.raan() + mean.argper() + mean.meanA();
+    const double inclinations[] = {63.4_deg, 116.6_deg};
 
-    KeplerianElementsM osc;
-    ASSERT_EQ(eNoError, aBrouwerMeanLongToOsculating(mean, *earth, osc));
+    int index = 0;
+    for (double inclination : inclinations)
+    {
+        SCOPED_TRACE(index++);
+        const MeanElements mean{7000000.0, 0.01, inclination, 0.5, 1.0, 2.0};
+        const double expectedLongitude = mean.raan() + mean.argper() + mean.meanA();
 
-    // 临界倾角下长周期修正被抑制，但仍应保留输入的平经度
-    const double longitude = osc.raan() + osc.argper() + osc.meanA();
-    EXPECT_NEAR(
-        aNormalizeAngleNegPiToPi(longitude - expectedLongitude),
-        0.0,
-        1e-3
-    );
+        KeplerianElementsM osc;
+        ASSERT_EQ(eNoError, aBrouwerMeanLongToOsculating(mean, *earth, osc));
+
+        // 临界倾角下长周期修正被抑制，但仍应保留输入的平经度
+        const double longitude = osc.raan() + osc.argper() + osc.meanA();
+        EXPECT_NEAR(
+            aNormalizeAngleNegPiToPi(longitude - expectedLongitude),
+            0.0,
+            1e-3
+        );
+    }
 }
 
 TEST(MeanElementTest, BrouwerMeanShortToOsculating)
