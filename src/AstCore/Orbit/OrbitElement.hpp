@@ -108,8 +108,8 @@ public:
 #endif
 
 
-/// @brief 经典轨道根数
-class OrbElem
+/// @brief 开普勒轨道根数，存储真近点角
+class KeplerianElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -150,9 +150,33 @@ public:
     AST_DEF_ACCESS_METHOD(double, trueA)
 };
 
+/// @brief 开普勒轨道根数，存储平近点角
+class KeplerianElementsM
+{
+public:
+    double	 a_;          ///< 长半轴 
+    double	 e_;          ///< 偏心率
+    double	 i_;          ///< 轨道倾角 
+    double	 raan_;       ///< 升交点赤经 
+    double	 argper_;     ///< 近拱点角
+    double	 meanA_;      ///< 平近点角
+public:
+    /// @brief 转换为字符串
+    AST_CORE_API
+    std::string toString() const;
+public:
+    A_DEF_POD_ITERABLE(double)
+    AST_DEF_ACCESS_METHOD(double, a)
+    AST_DEF_ACCESS_METHOD(double, e)
+    AST_DEF_ACCESS_METHOD(double, i)
+    AST_DEF_ACCESS_METHOD(double, raan)
+    AST_DEF_ACCESS_METHOD(double, argper)
+    AST_DEF_ACCESS_METHOD(double, meanA)
+};
+
 
 /// @brief 修正轨道根数
-class ModOrbElem
+class ModKeplerianElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -262,7 +286,7 @@ public:
 
 
 /// @brief 春分点根数
-class EquinElem
+class EquinoctialElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -285,8 +309,8 @@ public:
     AST_DEF_ACCESS_METHOD(double, lambda)
 };
 
-/// @brief 改进春分点轨道根数, 180度奇异
-class ModEquinElem
+/// @brief 改进春分点轨道根数
+class ModEquinoctialElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -319,7 +343,7 @@ public:
 /// 依据：
 ///     《英汉天文学名词》李竞、许邦信主编，上海科技教育出版社，2000
 ///     《英汉天文学名词》，中国科学技术出版社，2015
-class DelaunayElem
+class DelaunayElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -347,7 +371,7 @@ public:
 /// B矢量通常以平面内另外两个矢量R、T的分量表示。
 /// 其中R、T由参考向量N决定: T = S x N, R = S x T (S为入渐近线方向)
 /// @note  当偏心率e小于1(椭圆轨道)时, 入渐近线不存在, 给出退化结果, 参见 aCartToBPlane 的说明。
-class BPlaneElem
+class BPlaneElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -384,7 +408,7 @@ public:
 ///     v   = |vel|                 [m/s] 速度大小
 /// @note  极点(|dec|=π/2)处赤经与航迹方位角奇异: 正向转换取ra=0, 仍保持精确往返;
 ///        零速度时航迹角与航迹方位角无定义, 正向转换失败。
-class SphericalElem
+class SphericalElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -440,7 +464,7 @@ public:
 ///        速度分量则完全在参考系(惯性系)下定义, 与椭球和固连系无关, 
 ///        当地水平面与当地北向由位置矢量在该系下的赤经确定(同 @ref SphericalElem), 不含固连系的牵连速度, 故 v 为惯性速度大小。
 ///        参见 @ref aCartToMixedSpherical 和 @ref aMixedSphericalToCart
-class MixedSphericalElem
+class MixedSphericalElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -502,7 +526,7 @@ public:
 ///        需要参考形状(椭球, 见 @ref BodyShape)以及参考系与固连系之间的运动学变换(见 @ref KinematicTransform)。
 ///        极点(lat=±π/2)处经度率奇异, 正向转换取lonRate=0(约定), 与 @ref SphericalElem 的赤经一致。
 ///        参见 @ref aCartToGeodetic 和 @ref aGeodeticToCart
-class GeodeticElem
+class GeodeticElements
 {
 // 设置为public使类型为聚合类型
 public:
@@ -751,6 +775,16 @@ AST_CORE_CAPI void coe2ee(const double* coe, double* ee);
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 AST_CORE_CAPI void ee2coe(const double* ee, double* coe);
 
+/// @brief 轨道根数（存储平近点角）转换为春分点根数
+/// @param coe 轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 平近点角]
+/// @param ee 输出春分点根数 [长半轴, h, k, p, q, 平经度]
+AST_CORE_CAPI void coem2ee(const double* coe, double* ee);
+
+/// @brief 春分点根数转换为轨道根数（输出平近点角）
+/// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
+/// @param coe 输出轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 平近点角]
+AST_CORE_CAPI void ee2coem(const double* ee, double* coe);
+
 /// @brief 春分点根数转换为改进春分点轨道根数
 /// @param ee 春分点根数 [长半轴, h, k, p, q, 平经度]
 /// @param mee 输出改进春分点轨道根数 [半通径, f, g, h, k, L]
@@ -778,6 +812,42 @@ AST_CORE_CAPI errc_t coe2dela(const double* coe, double gm, double* dela);
 /// @param del 德洛奈根数, see DelaunayElem
 /// @param coe 输出经典轨道根数 [长半轴, 偏心率, 轨道倾角, 升交点赤经, 近拱点角, 真近点角]
 AST_CORE_CAPI errc_t dela2coe(const double* dela, double gm, double* coe);
+
+
+/// @brief 开普勒轨道根数转换为春分点轨道根数
+/// @param keplerian 开普勒轨道根数
+/// @param equin 春分点轨道根数
+AST_CORE_API void aKeplerianToEquinoctial(
+    const KeplerianElements& keplerian,
+    EquinElem& equin
+);
+
+
+/// @brief 开普勒轨道根数（存储平近点角）转换为春分点轨道根数
+/// @param keplerian 开普勒轨道根数
+/// @param equin 春分点轨道根数
+AST_CORE_API void aKeplerianToEquinoctial(
+    const KeplerianElementsM& keplerian,
+    EquinElem& equin
+);
+
+
+/// @brief 春分点轨道根数转换为开普勒轨道根数（输出存储真近点角）
+/// @param equin 春分点轨道根数
+/// @param keplerian 输出开普勒轨道根数
+AST_CORE_API void aEquinoctialToKeplerian(
+    const EquinElem& equin,
+    KeplerianElements& keplerian
+);
+
+
+/// @brief 春分点轨道根数转换为开普勒轨道根数
+/// @param equin 春分点轨道根数
+/// @param keplerian 输出开普勒轨道根数
+AST_CORE_API void aEquinoctialToKeplerian(
+    const EquinElem& equin,
+    KeplerianElementsM& keplerian
+);
 
 
 /// @brief 改进春分点轨道根数转换为直角坐标（类引用版本）

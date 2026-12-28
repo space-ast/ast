@@ -560,8 +560,26 @@ class Euler;                 ///< 欧拉角
 class AngleAxis;             ///< 轴角
 
 class CartState;             ///< 直角坐标
-class ModOrbElem;            ///< 改进轨道根数
-class OrbElem;               ///< 经典轨道根数
+class KeplerianElements;     ///< 开普勒轨道根数(存储真近点角)
+class KeplerianElementsM;    ///< 开普勒轨道根数(存储平近点角)
+class ModKeplerianElements;  ///< 改进开普勒轨道根数
+class EquinoctialElements;   ///< 春分点根数
+class ModEquinoctialElements;///< 改进春分点根数
+class DelaunayElements;      ///< 德洛奈根数
+class BPlaneElements;        ///< B平面根数
+class SphericalElements;     ///< 球坐标轨道根数
+class MixedSphericalElements;///< 混合球坐标轨道根数
+class GeodeticElements;      ///< 大地坐标轨道根数
+
+using OrbElem = KeplerianElements;
+using ModOrbElem = ModKeplerianElements;
+using EquinElem = EquinoctialElements;
+using ModEquinElem = ModEquinoctialElements;
+using DelaunayElem = DelaunayElements;
+using BPlaneElem = BPlaneElements;
+using SphericalElem = SphericalElements;
+using MixedSphericalElem = MixedSphericalElements;
+using GeodeticElem = GeodeticElements;
 
 class TLELines;              ///< TLE 行
 class TLE;                   ///< TLE 根数
