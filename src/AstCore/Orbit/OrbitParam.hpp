@@ -82,7 +82,7 @@ inline double    aApoAltToApoRad    (double apogeeAlt, double bodyRadius);
 /// @param apogeeAlt 远地点高度 [m]
 /// @param eccentricity 偏心率
 /// @param bodyRadius 中心天体半径 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 平均角速度 [rad/s]
 AST_CORE_CAPI double    aApoAltToMeanMotion  (double apogeeAlt, double eccentricity, double bodyRadius, double gm);
 
@@ -104,7 +104,7 @@ AST_CORE_CAPI double    aApoAltToPeriRad   (double apogeeAlt, double eccentricit
 /// @param apogeeAlt 远地点高度 [m]
 /// @param eccentricity 偏心率
 /// @param bodyRadius 中心天体半径 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 轨道周期 [s]
 AST_CORE_CAPI double    aApoAltToPeriod    (double apogeeAlt, double eccentricity, double bodyRadius, double gm);
 
@@ -124,7 +124,7 @@ AST_CORE_CAPI double    aApoRadToApoAlt    (double apogeeRad, double bodyRadius)
 /// @brief 远地点半径转换为平均角速度
 /// @param apogeeRad 远地点半径 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 平均角速度 [rad/s]
 AST_CORE_CAPI double    aApoRadToMeanMotion  (double apogeeRad, double eccentricity, double gm);
 
@@ -138,7 +138,7 @@ AST_CORE_CAPI double    aApoRadToPeriAlt   (double apogeeRad, double eccentricit
 /// @brief 远地点半径转换为轨道周期
 /// @param apogeeRad 远地点半径 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 轨道周期 [s]
 AST_CORE_CAPI double    aApoRadToPeriod    (double apogeeRad, double eccentricity, double gm);
 
@@ -178,7 +178,7 @@ AST_CORE_CAPI double    aEccToTrue         (double eccAnomaly, double eccentrici
 /// @param argPeri 近地点幅角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 过升交点后时间 [s]
 AST_CORE_CAPI double    aEccToTimePastAscNode         (double eccAnomaly, double argPeri, double semiMajorAxis, double eccentricity, double gm);
 
@@ -186,7 +186,7 @@ AST_CORE_CAPI double    aEccToTimePastAscNode         (double eccAnomaly, double
 /// @param eccAnomaly 偏近点角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 过近心点后时间 [s]
 AST_CORE_CAPI double    aEccToTimePastPeri          (double eccAnomaly, double semiMajorAxis, double eccentricity, double gm);
 
@@ -194,14 +194,14 @@ AST_CORE_CAPI double    aEccToTimePastPeri          (double eccAnomaly, double s
 /// @param meanMotion 平均角速度 [rad/s]
 /// @param eccentricity 偏心率
 /// @param bodyRadius 中心天体半径 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 远地点高度 [m]
 AST_CORE_CAPI double    aMeanMotionToApoAlt  (double meanMotion, double eccentricity, double bodyRadius, double gm);
 
 /// @brief 平均角速度转换为远地点半径
 /// @param meanMotion 平均角速度 [rad/s]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 远地点半径 [m]
 AST_CORE_CAPI double    aMeanMotionToApoRad  (double meanMotion, double eccentricity, double gm);
 
@@ -209,14 +209,14 @@ AST_CORE_CAPI double    aMeanMotionToApoRad  (double meanMotion, double eccentri
 /// @param meanMotion 平均角速度 [rad/s]
 /// @param eccentricity 偏心率
 /// @param bodyRadius 中心天体半径 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 近地点高度 [m]
 AST_CORE_CAPI double    aMeanMotionToPeriAlt (double meanMotion, double eccentricity, double bodyRadius, double gm);
 
 /// @brief 平均角速度转换为近地点半径
 /// @param meanMotion 平均角速度 [rad/s]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 近地点半径 [m]
 AST_CORE_CAPI double    aMeanMotionToPeriRad (double meanMotion, double eccentricity, double gm);
 
@@ -227,7 +227,7 @@ AST_CORE_CAPI double    aMeanMotionToPeriod  (double meanMotn);
 
 /// @brief 平均角速度转换为长半轴
 /// @param meanMotn 平均角速度 [rad/s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 长半轴 [m]
 AST_CORE_CAPI double    aMeanMotionToSMA  (double meanMotn, double gm);
 
@@ -244,14 +244,14 @@ AST_CORE_CAPI double    aMeanToEcc         (double meanAnomaly, double eccentric
 /// @param argPeri 近地点幅角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 过升交点后时间 [s]
 AST_CORE_CAPI double    aMeanToTimePastAscNode        (double meanAnomaly, double argPeri, double semiMajorAxis, double eccentricity, double gm);
 
 /// @brief 平近点角转换为过近心点后时间
 /// @param meanAnomaly 平近点角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 过近心点后时间 [s]
 AST_CORE_CAPI double    aMeanToTimePastPeri         (double meanAnomaly, double semiMajorAxis, double gm);
 
@@ -281,7 +281,7 @@ AST_CORE_CAPI double    aPeriAltToApoRad   (double perigeeAlt, double eccentrici
 /// @param perigeeAlt 近地点高度 [m]
 /// @param eccentricity 偏心率
 /// @param bodyRadius 中心天体半径 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 平均角速度 [rad/s]
 AST_CORE_CAPI double    aPeriAltToMeanMotion (double perigeeAlt, double eccentricity, double bodyRadius, double gm);
 
@@ -295,7 +295,7 @@ AST_CORE_CAPI double    aPeriAltToPeriRad  (double perigeeAlt, double bodyRadius
 /// @param perigeeAlt 近地点高度 [m]
 /// @param eccentricity 偏心率
 /// @param bodyRadius 中心天体半径 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 轨道周期 [s]
 AST_CORE_CAPI double    aPeriAltToPeriod   (double perigeeAlt, double eccentricity, double bodyRadius, double gm);
 
@@ -322,7 +322,7 @@ AST_CORE_CAPI double    aPeriRadToApoRad   (double perigeeRad, double eccentrici
 /// @brief 近地点半径转换为平均角速度
 /// @param perigeeRad 近地点半径 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 平均角速度 [rad/s]
 AST_CORE_CAPI double    aPeriRadToMeanMotion (double perigeeRad, double eccentricity, double gm);
 
@@ -335,7 +335,7 @@ AST_CORE_CAPI double    aPeriRadToPeriAlt  (double perigeeRad, double bodyRadius
 /// @brief 近地点半径转换为轨道周期
 /// @param perigeeRad 近地点半径 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 轨道周期 [s]
 AST_CORE_CAPI double    aPeriRadToPeriod   (double perigeeRad, double eccentricity, double gm);
 
@@ -356,14 +356,14 @@ inline double aPeriRadToEcc(double perigeeRad, double semiMajorAxis);
 /// @param period 轨道周期 [s]
 /// @param eccentricity 偏心率
 /// @param bodyRadius 中心天体半径 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 远地点高度 [m]
 AST_CORE_CAPI double    aPeriodToApoAlt    (double period, double eccentricity, double bodyRadius, double gm);
 
 /// @brief 轨道周期转换为远地点半径
 /// @param period 轨道周期 [s]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 远地点半径 [m]
 AST_CORE_CAPI double    aPeriodToApoRad    (double period, double eccentricity, double gm);
 
@@ -376,20 +376,20 @@ AST_CORE_CAPI double    aPeriodToMeanMotion  (double period);
 /// @param period 轨道周期 [s]
 /// @param eccentricity 偏心率
 /// @param bodyRadius 中心天体半径 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 近地点高度 [m]
 AST_CORE_CAPI double    aPeriodToPeriAlt   (double period, double eccentricity, double bodyRadius, double gm);
 
 /// @brief 轨道周期转换为近地点半径
 /// @param period 轨道周期 [s]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 近地点半径 [m]
 AST_CORE_CAPI double    aPeriodToPeriRad   (double period, double eccentricity, double gm);
 
 /// @brief 轨道周期转换为长半轴
 /// @param period 轨道周期 [s]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 长半轴 [m]
 AST_CORE_CAPI double    aPeriodToSMA    (double period, double gm);
 
@@ -421,7 +421,7 @@ AST_CORE_CAPI double    aSMAToApoRad    (double semiMajorAxis, double eccentrici
 
 /// @brief 长半轴转换为平均角速度
 /// @param semiMajorAxis 长半轴 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 平均角速度 [rad/s]
 AST_CORE_CAPI double    aSMAToMeanMotion  (double semiMajorAxis, double gm);
 
@@ -440,7 +440,7 @@ inline double    aSMAToPeriRad   (double semiMajorAxis, double eccentricity);
 
 /// @brief 长半轴转换为轨道周期
 /// @param semiMajorAxis 长半轴 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 轨道周期 [s]
 AST_CORE_CAPI double    aSMAToPeriod    (double semiMajorAxis, double gm);
 
@@ -467,7 +467,7 @@ AST_CORE_CAPI double    aSMinAxToSMA    (double semiminorAxis, double eccentrici
 /// @param argPeri 近地点幅角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param eps 迭代精度，默认1e-14
 /// @param maxIter 最大迭代次数，默认100
 /// @return 偏近点角 [rad]
@@ -478,7 +478,7 @@ AST_CORE_CAPI double    aTimePastAscNodeToEcc         (double TimePastAscNode, d
 /// @param argPeri 近地点幅角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 平近点角 [rad]
 AST_CORE_CAPI double    aTimePastAscNodeToMean        (double TimePastAscNode, double argPeri, double semiMajorAxis,  double eccentricity, double gm);
 
@@ -487,7 +487,7 @@ AST_CORE_CAPI double    aTimePastAscNodeToMean        (double TimePastAscNode, d
 /// @param argPeri 近地点幅角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 过近心点后时间 [s]
 AST_CORE_CAPI double    aTimePastAscNodeToTimePastPeri         (double TimePastAscNode, double argPeri, double semiMajorAxis,  double eccentricity, double gm);
 
@@ -496,7 +496,7 @@ AST_CORE_CAPI double    aTimePastAscNodeToTimePastPeri         (double TimePastA
 /// @param argPeri 近地点幅角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param eps 迭代精度，默认1e-14
 /// @param maxIter 最大迭代次数，默认100
 /// @return 真近点角 [rad]
@@ -506,7 +506,7 @@ AST_CORE_CAPI double    aTimePastAscNodeToTrue        (double TimePastAscNode, d
 /// @param TimePastPeri 过近心点后时间 [s]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param eps 迭代精度，默认1e-14
 /// @param maxIter 最大迭代次数，默认100
 /// @return 偏近点角 [rad]
@@ -515,7 +515,7 @@ AST_CORE_CAPI double    aTimePastPeriToEcc          (double TimePastPeri, double
 /// @brief 过近心点后时间转换为平近点角
 /// @param TimePastPeri 过近心点后时间 [s]
 /// @param semiMajorAxis 长半轴 [m]
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 平近点角 [rad]
 AST_CORE_CAPI double    aTimePastPeriToMean         (double TimePastPeri, double semiMajorAxis, double gm);
 
@@ -523,7 +523,7 @@ AST_CORE_CAPI double    aTimePastPeriToMean         (double TimePastPeri, double
 /// @param TimePastPeri 过近心点后时间 [s]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param eps 迭代精度，默认1e-14
 /// @param maxIter 最大迭代次数，默认100
 /// @return 真近点角 [rad]
@@ -534,7 +534,7 @@ AST_CORE_CAPI double    aTimePastPeriToTrue         (double TimePastPeri, double
 /// @param argPeri 近地点幅角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 过升交点后时间 [s]
 AST_CORE_CAPI double    aTimePastPeriToTimePastAscNode         (double TimePastPeri, double argPeri, double semiMajorAxis,  double eccentricity, double gm);
 
@@ -555,7 +555,7 @@ AST_CORE_CAPI double    aTrueToMean        (double trueAnomaly, double eccentric
 /// @param argPeri 近地点幅角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 过升交点后时间 [s]
 AST_CORE_CAPI double    aTrueToTimePastAscNode        (double trueAnomaly, double argPeri, double semiMajorAxis,  double eccentricity, double gm);
 
@@ -563,7 +563,7 @@ AST_CORE_CAPI double    aTrueToTimePastAscNode        (double trueAnomaly, doubl
 /// @param trueAnomaly 真近点角 [rad]
 /// @param semiMajorAxis 长半轴 [m]
 /// @param eccentricity 偏心率
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @return 过近心点后时间 [s]
 AST_CORE_CAPI double    aTrueToTimePastPeri         (double trueAnomaly, double semiMajorAxis, double eccentricity, double gm);
 
@@ -614,7 +614,7 @@ AST_CORE_CAPI double aLANToRAAN(double lan, Axes* bodyFixedAxes, const TimePoint
 /// @brief 计算地面轨迹重复所需的轨道长半轴
 /// @param daysToRepeat 重复天数
 /// @param revsToRepeat 重复圈数
-/// @param gm 引力参数 [m^3/s^2]
+/// @param gm 天体引力常数 [m^3/s^2]
 /// @param bodyRotRate 中心天体自转角速度 [rad/s]
 /// @return 满足地面轨迹重复条件的轨道长半轴 [m]
 AST_CORE_CAPI double    aRepeatGroundTrackSMA     (int daysToRepeat, int revsToRepeat, double gm, double bodyRotRate);

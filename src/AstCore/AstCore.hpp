@@ -275,6 +275,7 @@
 #include "AstCore/LeapSecond.hpp"
 #include "AstCore/LocalHorizonalFrame.hpp"
 #include "AstCore/LocalOrbitFrame.hpp"
+#include "AstCore/MEEDynamics.hpp"
 #include "AstCore/MSIS86.hpp"
 #include "AstCore/MSISBase.hpp"
 #include "AstCore/MSISE90.hpp"
