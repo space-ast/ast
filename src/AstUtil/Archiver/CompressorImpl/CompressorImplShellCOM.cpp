@@ -139,9 +139,9 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
     }
 
     // 步骤 3: 创建 Shell.Application COM 对象（直接接口，非 late-bound IDispatch）
-    IShellDispatch* pShell = nullptr;
+    ComScopedPtr<IShellDispatch> pShell;
     HRESULT hr = CoCreateInstance(CLSID_Shell, nullptr, CLSCTX_INPROC_SERVER,
-                                   IID_IShellDispatch, reinterpret_cast<void**>(&pShell));
+                                   IID_PPV_ARGS(&pShell));
     if (FAILED(hr) || !pShell)
     {
         aError(_("CoCreateInstance(CLSID_Shell) 失败: 0x%08X"), hr);
@@ -150,7 +150,7 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
     }
 
     // 步骤 4: 获取 ZIP 文件的 Folder 对象
-    Folder* pZipFolder = nullptr;
+    ComScopedPtr<Folder> pZipFolder;
     {
         VARIANT vZipPath;
         VariantInit(&vZipPath);
@@ -162,7 +162,21 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
         if (FAILED(hr) || !pZipFolder)
         {
             aError(_("NameSpace(zip) 失败: 0x%08X"), hr);
-            pShell->Release();
+            DeleteFileW(absTarget);
+            return eError;
+        }
+    }
+
+    // CopyHere 之前先枚举一次 zip 的 FolderItems
+    // NameSpace(zip) 返回后，zipfldr 的命名空间可能还没有完成初始化
+    // 如果直接调用 CopyHere，偶尔会出现返回 S_OK 但请求没有真正执行的情况
+    // 对 Folder 调用 Items() 会同步完成初始化
+    {
+        ComScopedPtr<FolderItems> pZipItems;
+        hr = pZipFolder->Items(&pZipItems);
+        if (FAILED(hr))
+        {
+            aError(_("枚举 zip 命名空间失败: 0x%08X"), hr);
             DeleteFileW(absTarget);
             return eError;
         }
@@ -195,8 +209,6 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
         if (nCur == 0 || nCur >= MAX_PATH)
         {
             aError(_("无法解析 curdir 路径"));
-            pZipFolder->Release();
-            pShell->Release();
             DeleteFileW(absTarget);
             return eErrorInvalidParam;
         }
@@ -210,8 +222,6 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
                 (workDir[1] == L':' ? towupper(workDir[0]) : 0))
             {
                 aError(_("source 和 curdir 必须在同一驱动器上"));
-                pZipFolder->Release();
-                pShell->Release();
                 DeleteFileW(absTarget);
                 return eErrorInvalidParam;
             }
@@ -233,7 +243,7 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
     }
 
     // 步骤 6: 获取工作目录的 Folder 对象
-    Folder* pSrcParentFolder = nullptr;
+    ComScopedPtr<Folder> pSrcParentFolder;
     {
         VARIANT vDir;
         VariantInit(&vDir);
@@ -245,8 +255,6 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
         if (FAILED(hr) || !pSrcParentFolder)
         {
             aError(_("NameSpace(work dir) 失败: 0x%08X"), hr);
-            pZipFolder->Release();
-            pShell->Release();
             DeleteFileW(absTarget);
             return eError;
         }
@@ -256,14 +264,11 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
     if (srcName == L"." || srcName.empty())
     {
         // curdir == source（目录本身）：枚举目录内容直接添加，不带目录前缀
-        FolderItems* pItems = nullptr;
+        ComScopedPtr<FolderItems> pItems;
         hr = pSrcParentFolder->Items(&pItems);
         if (FAILED(hr) || !pItems)
         {
             aError(_("Items() 失败: 0x%08X"), hr);
-            pSrcParentFolder->Release();
-            pZipFolder->Release();
-            pShell->Release();
             DeleteFileW(absTarget);
             return eError;
         }
@@ -275,57 +280,48 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
         for (long i = 0; i < count; ++i)
         {
             VARIANT vIdx; VariantInit(&vIdx); vIdx.vt = VT_I4; vIdx.lVal = i;
-            FolderItem* pChild = nullptr;
+            ComScopedPtr<FolderItem> pChild;
             if (SUCCEEDED(pItems->Item(vIdx, &pChild)) && pChild)
             {
-                std::wstring realName = aShellItemRealName(pChild);
+                std::wstring realName = aShellItemRealName(pChild.get());
                 if (!realName.empty())
                     itemNames.push_back(realName);
-                pChild->Release();
             }
         }
 
         if (count > 0)
         {
             VARIANT vIt; VariantInit(&vIt); vIt.vt = VT_DISPATCH;
-            vIt.pdispVal = static_cast<IDispatch*>(pItems);
+            vIt.pdispVal = static_cast<IDispatch*>(pItems.get());
             VARIANT vFl; VariantInit(&vFl); vFl.vt = VT_I4; vFl.lVal = kShellComCopyFlags;
             hr = pZipFolder->CopyHere(vIt, vFl);
             if (FAILED(hr))
             {
                 aError(_("CopyHere(dir items) 失败: 0x%08X"), hr);
-                pItems->Release();
-                pSrcParentFolder->Release();
-                pZipFolder->Release();
-                pShell->Release();
                 DeleteFileW(absTarget);
                 return eError;
             }
             bool allOk = true;
             for (const auto& n : itemNames)
             {
-                if (!aShellWaitForItem(pZipFolder, n, kShellComWaitTimeoutMs))
+                if (!aShellWaitForItem(pZipFolder.get(), n, kShellComWaitTimeoutMs))
                 {
                     aError(_("waitForItem 等待超时: %ls"), n.c_str());
                     allOk = false;
+                    break;  // 已超时的尝试不必再为剩余项各等一次
                 }
             }
             if (!allOk)
             {
-                pItems->Release();
-                pSrcParentFolder->Release();
-                pZipFolder->Release();
-                pShell->Release();
                 DeleteFileW(absTarget);
                 return eError;
             }
         }
-        pItems->Release();
     }
     else
     {
         // 单文件：ParseName + CopyHere
-        FolderItem* pItem = nullptr;
+        ComScopedPtr<FolderItem> pItem;
         {
             BSTR bstrItemName = SysAllocString(srcName.c_str());
             hr = pSrcParentFolder->ParseName(bstrItemName, &pItem);
@@ -333,9 +329,6 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
             if (FAILED(hr) || !pItem)
             {
                 aError(_("ParseName 失败: '%.*s'"), source.size(), source.data());
-                pSrcParentFolder->Release();
-                pZipFolder->Release();
-                pShell->Release();
                 DeleteFileW(absTarget);
                 return eError;
             }
@@ -344,7 +337,7 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
         VARIANT vItem;
         VariantInit(&vItem);
         vItem.vt = VT_DISPATCH;
-        vItem.pdispVal = static_cast<IDispatch*>(pItem);
+        vItem.pdispVal = static_cast<IDispatch*>(pItem.get());
         VARIANT vFlags;
         VariantInit(&vFlags);
         vFlags.vt = VT_I4;
@@ -353,29 +346,16 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
         if (FAILED(hr))
         {
             aError(_("CopyHere(file) 失败: 0x%08X"), hr);
-            pItem->Release();
-            pSrcParentFolder->Release();
-            pZipFolder->Release();
-            pShell->Release();
             DeleteFileW(absTarget);
             return eError;
         }
-        if (!aShellWaitForItem(pZipFolder, srcName, kShellComWaitTimeoutMs))
+        if (!aShellWaitForItem(pZipFolder.get(), srcName, kShellComWaitTimeoutMs))
         {
             aError(_("waitForItem 等待超时: '%.*s'"), source.size(), source.data());
-            pItem->Release();
-            pSrcParentFolder->Release();
-            pZipFolder->Release();
-            pShell->Release();
             DeleteFileW(absTarget);
             return eError;
         }
-        pItem->Release();
     }
-
-    pSrcParentFolder->Release();
-    pZipFolder->Release();
-    pShell->Release();
 
     return eNoError;
 }

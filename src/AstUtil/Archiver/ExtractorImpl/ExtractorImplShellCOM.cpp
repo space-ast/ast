@@ -113,9 +113,9 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
     }
 
     // 创建 Shell.Application COM 对象（直接接口，非 late-bound IDispatch）
-    IShellDispatch* pShell = nullptr;
+    ComScopedPtr<IShellDispatch> pShell;
     HRESULT hr = CoCreateInstance(CLSID_Shell, nullptr, CLSCTX_INPROC_SERVER,
-                                   IID_IShellDispatch, reinterpret_cast<void**>(&pShell));
+                                   IID_PPV_ARGS(&pShell));
     if (FAILED(hr) || !pShell)
     {
         aError(_("CoCreateInstance(CLSID_Shell) 失败: 0x%08X"), hr);
@@ -123,7 +123,7 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
     }
 
     // 步骤 1: 获取 ZIP 文件的 Folder 对象
-    Folder* pZipFolder = nullptr;
+    ComScopedPtr<Folder> pZipFolder;
     {
         VARIANT vZipPath;
         VariantInit(&vZipPath);
@@ -135,13 +135,12 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
         if (FAILED(hr) || !pZipFolder)
         {
             aError(_("NameSpace(zip) 失败: 0x%08X"), hr);
-            pShell->Release();
             return eError;
         }
     }
 
     // 步骤 2: 获取目标目录的 Folder 对象
-    Folder* pDestFolder = nullptr;
+    ComScopedPtr<Folder> pDestFolder;
     {
         VARIANT vDestPath;
         VariantInit(&vDestPath);
@@ -153,21 +152,16 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
         if (FAILED(hr) || !pDestFolder)
         {
             aError(_("NameSpace(dest) 失败: 0x%08X"), hr);
-            pZipFolder->Release();
-            pShell->Release();
             return eError;
         }
     }
 
     // 步骤 3: 获取 zip 内所有项的集合
-    FolderItems* pItems = nullptr;
+    ComScopedPtr<FolderItems> pItems;
     hr = pZipFolder->Items(&pItems);
     if (FAILED(hr) || !pItems)
     {
         aError(_("无法枚举 zip 内容: 0x%08X"), hr);
-        pDestFolder->Release();
-        pZipFolder->Release();
-        pShell->Release();
         return eError;
     }
 
@@ -182,24 +176,19 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
         vIndex.vt = VT_I4;
         vIndex.lVal = i;
 
-        FolderItem* pItem = nullptr;
+        ComScopedPtr<FolderItem> pItem;
         hr = pItems->Item(vIndex, &pItem);
         if (SUCCEEDED(hr) && pItem)
         {
-            std::wstring realName = aShellItemRealName(pItem);
+            std::wstring realName = aShellItemRealName(pItem.get());
             if (!realName.empty())
                 itemNames.push_back(realName);
-            pItem->Release();
         }
     }
 
     if (count == 0)
     {
         // 空 zip，无需解压
-        pItems->Release();
-        pDestFolder->Release();
-        pZipFolder->Release();
-        pShell->Release();
         return eNoError;
     }
 
@@ -208,7 +197,7 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
         VARIANT vItems;
         VariantInit(&vItems);
         vItems.vt = VT_DISPATCH;
-        vItems.pdispVal = static_cast<IDispatch*>(pItems);
+        vItems.pdispVal = static_cast<IDispatch*>(pItems.get());
 
         VARIANT vFlags;
         VariantInit(&vFlags);
@@ -220,10 +209,6 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
         if (FAILED(hr))
         {
             aError(_("CopyHere 失败: 0x%08X"), hr);
-            pItems->Release();
-            pDestFolder->Release();
-            pZipFolder->Release();
-            pShell->Release();
             return eError;
         }
     }
@@ -233,7 +218,7 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
     std::vector<std::wstring> extractedItems; // 记录已成功提取的项，用于失败时回滚
     for (const auto& name : itemNames)
     {
-        if (!aShellWaitForItem(pDestFolder, name, kShellComWaitTimeoutMs))
+        if (!aShellWaitForItem(pDestFolder.get(), name, kShellComWaitTimeoutMs))
         {
             aError(_("waitForItem 等待超时: %ls"), name.c_str());
             allOk = false;
@@ -270,11 +255,6 @@ errc_t ExtractorImplShellCOM::extract(StringView source, StringView target) cons
             }
         }
     }
-
-    pItems->Release();
-    pDestFolder->Release();
-    pZipFolder->Release();
-    pShell->Release();
 
     return allOk ? eNoError : eError;
 }
