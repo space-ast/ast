@@ -132,6 +132,42 @@ TEST(MeanElementTest, BrouwerMeanLongCriticalInclinationKeepsLongitude)
     }
 }
 
+TEST(MeanElementTest, BrouwerMeanLongZeroZonalCoefficients)
+{
+    const MeanElements mean{7000000.0, 0.01, 45.0_deg, 0.5, 1.0, 2.0};
+    KeplerianElementsM osc;
+
+    // 带谐系数全为零时不产生摄动，输出应与输入一致
+    ASSERT_EQ(
+        eNoError,
+        aBrouwerMeanLongToOsculating(mean, 0.0, 0.0, 0.0, 0.0, 6378137.0, osc)
+    );
+    for (int i = 0; i < 6; ++i)
+    {
+        EXPECT_DOUBLE_EQ(osc[i], mean[i]) << "i = " << i;
+    }
+
+    // J2 为零但存在高阶带谐系数时当前实现不支持
+    EXPECT_EQ(
+        eErrorInvalidParam,
+        aBrouwerMeanLongToOsculating(mean, 0.0, 1e-6, 0.0, 0.0, 6378137.0, osc)
+    );
+    std::printf("osc: %s\n", osc.toString().c_str());
+
+    EXPECT_EQ(
+        eErrorInvalidParam,
+        aBrouwerMeanLongToOsculating(mean, 0.0, 0.0, 1e-6, 0.0, 6378137.0, osc)
+    );
+    std::printf("osc: %s\n", osc.toString().c_str());
+
+    EXPECT_EQ(
+        eErrorInvalidParam,
+        aBrouwerMeanLongToOsculating(mean, 0.0, 0.0, 0.0, 1e-6, 6378137.0, osc)
+    );
+    std::printf("osc: %s\n", osc.toString().c_str());
+    
+}
+
 TEST(MeanElementTest, BrouwerMeanShortToOsculating)
 {
     // case 1

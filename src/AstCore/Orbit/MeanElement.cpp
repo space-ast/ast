@@ -308,6 +308,19 @@ errc_t aBrouwerMeanLongToOsculating(
 		aError(_("倾角应当小于 180 °"));
 		return eErrorInvalidParam;
 	}
+
+    if (A_UNLIKELY(j2 == 0.0))
+    {
+        if (A_LIKELY(j3 == 0.0 && j4 == 0.0 && j5 == 0.0))
+        {
+            // 无带谐摄动，输入平根数即为密切根数
+            osc = blml;
+            return eNoError;
+        }
+        // 当前实现通过 gmp3/gmp2 等比值计算高阶项，J2 为零时无法处理
+        aError(_("J2 为零时暂不支持非零的 J3、J4、J5"));
+        return eErrorInvalidParam;
+    }
     
     double    bk2=(1.0/2.0)*(j2*ae*ae);
     double    bk3=-j3*pow(ae,3.0);
