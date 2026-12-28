@@ -6,4 +6,5 @@ if not is_plat("wasm") and has_package("qt") then
         add_rules("ast.qt.shared")
         add_files("**.cpp")
         add_deps("AstUiUtil")
+        set_enabled(false)
 end

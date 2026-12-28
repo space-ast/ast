@@ -91,15 +91,14 @@ void UiDataUpdate::setupUi()
     descLabel_ = new QLabel(this);
     descLabel_->setWordWrap(true);
     descLabel_->setMinimumHeight(36);
-    descLabel_->setStyleSheet(
-        "QLabel { background: #f5f5f5; border-radius: 4px; padding: 8px 12px; color: #555; }");
+    descLabel_->setMargin(8);
     descLabel_->setVisible(false);
     mainLayout->addWidget(descLabel_);
 
     auto* hintLabel = new QLabel(
         QString::fromUtf8("更新后的数据文件将在软件下次启动时生效，请更新完成后重启软件。"), this);
-    hintLabel->setStyleSheet("color: #856404; padding: 6px 10px;");
     hintLabel->setWordWrap(true);
+    hintLabel->setMargin(6);
     mainLayout->addWidget(hintLabel);
 
     auto* btnLayout = new QHBoxLayout();

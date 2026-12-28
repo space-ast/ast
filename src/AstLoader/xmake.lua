@@ -1,6 +1,7 @@
 target("AstLoader")
     set_kind("shared")
     add_files("**.cpp")
+    add_files("**.ts")
     add_headerfiles("**.hpp", {prefixdir="AstLoader"})
     add_headerfiles("**.h", {prefixdir="AstLoader"})
     add_deps("AstUtil", "AstSim", "AstCore", "AstMath", "AstReport")

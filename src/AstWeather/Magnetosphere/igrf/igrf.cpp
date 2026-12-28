@@ -27,6 +27,10 @@
 #include "AstUtil/Math.hpp"
 
 #ifdef _WIN32
+// 防止 f2c.h 里面的 VOID 定义与 Windows.h 冲突
+#   ifdef VOID
+#       undef VOID
+#   endif
 #include <Windows.h>      // for MAX_PATH
 #endif
 

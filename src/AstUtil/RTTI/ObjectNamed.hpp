@@ -53,6 +53,10 @@ public:
     const std::string& description() const { return description_; }
 
     void setDescription(StringView desc) { description_ = std::string(desc); }
+public:
+#ifdef _AST_OBJECTNAMED_PLUGIN
+#   include _AST_OBJECTNAMED_PLUGIN
+#endif
 private:
     std::string name_{};        ///< 对象名称
     std::string description_{}; ///< 对象描述

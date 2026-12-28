@@ -4,6 +4,7 @@
 /// @details   提供单元测试所依赖的 GoogleTest 接口子集：
 ///              - TEST() / TEST_F() 测试与夹具注册
 ///              - EXPECT_* / ASSERT_* 断言宏（支持 "<<" 流式输出）
+///              - SCOPED_TRACE() 作用域跟踪信息（失败时自动附带）
 ///              - GTEST_SKIP()、GTEST_MAIN()、RUN_ALL_TESTS()
 ///              - testing::Test、testing::InitGoogleTest()、testing::GTEST_FLAG()
 ///
@@ -252,16 +253,37 @@ template <typename T>
 void stream_value(std::ostream&, const T&, long) {}
 
 /// @brief SCOPED_TRACE 的 RAII 辅助类：构造时压入一条跟踪信息，析构时弹出。
+///        跟踪信息可以是任意可流式输出到 std::ostream 的值
 class ScopedTrace {
 public:
-    ScopedTrace(const char* file, int line, const std::string& msg) {
-        if (TestCase* t = current_test()) {
-            t->trace.push_back(std::string(file) + ":" + std::to_string(line) + ": " + msg);
-        }
+    template <typename T>
+    ScopedTrace(const char* file, int line, const T& msg) {
+        std::ostringstream os;
+        stream_value(os, msg, 0);
+        push(file, line, os.str());
     }
+
+    ScopedTrace(const char* file, int line, const char* msg) {
+        push(file, line, msg ? msg : "(null)");
+    }
+
+    ScopedTrace(const char* file, int line, const std::string& msg) {
+        push(file, line, msg);
+    }
+
+    ScopedTrace(const ScopedTrace&) = delete;
+    ScopedTrace& operator=(const ScopedTrace&) = delete;
+
     ~ScopedTrace() {
         if (TestCase* t = current_test()) {
             if (!t->trace.empty()) t->trace.pop_back();
+        }
+    }
+
+private:
+    void push(const char* file, int line, const std::string& msg) {
+        if (TestCase* t = current_test()) {
+            t->trace.push_back(std::string(file) + ":" + std::to_string(line) + ": " + msg);
         }
     }
 };
@@ -391,6 +413,7 @@ inline int run_all_tests() {
         ++total;
         tc.failures = 0;
         tc.skipped = false;
+        tc.trace.clear();
         current_test() = &tc;
 
         emit_tag(TagColor::kGreen, "[ RUN      ]");
@@ -442,7 +465,18 @@ inline int run_all_tests() {
     }
     if (failed) {
         emit_tag(TagColor::kRed, "[  FAILED  ]");
-        std::printf(" %d test(s).\n", failed);
+        if (failed == 1) {
+            std::printf(" 1 test, listed below:\n");
+        } else {
+            std::printf(" %d tests, listed below:\n", failed);
+        }
+        for (size_t i = 0; i < list.size(); ++i) {
+            const TestCase& tc = list[i];
+            if (!tc.skipped && tc.failures > 0) {
+                emit_tag(TagColor::kRed, "[  FAILED  ]");
+                std::printf(" %s.%s\n", tc.suite.c_str(), tc.name.c_str());
+            }
+        }
     }
     return failed;
 }
@@ -465,7 +499,9 @@ inline int RUN_ALL_TESTS() { return ::testing::internal::run_all_tests(); }
 /// @brief 跳过当前测试（支持 "<<" 流式输出）。
 #define GTEST_SKIP() (::testing::internal::SkipHelper())
 
-/// @brief 记录一条跟踪信息，便于定位失败位置。
+/// @brief 记录一条跟踪信息，便于定位失败位置
+///        其作用域内产生的失败都会附带该信息（含文件与行号）
+///        message 可以是任意可流式输出的值
 /// 使用两级拼接，先展开 __LINE__ 再拼接为变量名；否则直接 ##__LINE__ 会拼成
 /// 字面 "___LINE__"，同一作用域多次使用 SCOPED_TRACE 会产生重定义。
 #define AST_TRACE_CONCAT_(a, b) a##b

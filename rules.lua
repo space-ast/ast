@@ -28,9 +28,22 @@ rule("ast")
             target:add("ldflags", "-s INITIAL_MEMORY=33554432")  -- This option was formerly called TOTAL_MEMORY
             target:add("ldflags", "-s TOTAL_MEMORY=33554432")    -- 为了兼容老版本的emscripten
         elseif target:plat() == "windows" then
+            target:add("cxflags", "/utf-8")
             -- 去除 __FILE__ 宏中的项目目录前缀
             -- 但是这个编译选项容易导致部分调试器无法正常工作
             -- target:add("cxflags", "/d1trimfile:" .. os.projectdir() .. "\\")
+        elseif target:is_plat("mingw") then
+            -- MinGW 下 Qt 包的 bin 目录里自带一份构建 Qt 时的旧版本 GCC 运行库
+            -- （libstdc++-6.dll / libgcc_s_seh-1.dll / libwinpthread-1.dll）
+            -- 而 xmake 生成的运行 PATH 会把这个 bin 目录排在当前工具链前面，
+            -- 于是运行时加载到旧运行库，报 STATUS_ENTRYPOINT_NOT_FOUND (0xC0000139)
+            -- 这里把工具链的 bin 目录放到运行 PATH 最前面，保证运行时加载与编译器配套的运行库
+            for _, tc in ipairs(target:toolchains()) do
+                local runenvs = tc:runenvs()
+                if runenvs and runenvs.PATH then
+                    target:add("runenvs", "PATH", runenvs.PATH)
+                end
+            end
         end
         local include_dir = path.join(os.scriptdir(), "include", target:name())
         if os.isdir(include_dir) then
@@ -96,6 +109,17 @@ rule("ast.qt")
     add_deps("qt.env")
     add_deps("qt.ui", "qt.moc", "qt.qrc", "qt.ts")
     on_config(function (target)
+        -- xmake 的 qt.env 规则在 windows/mingw 下将 Qt 的 bin 目录加入 PATH，
+        -- 在 linux/macosx 上将 Qt 的 lib 目录写入二进制文件的 rpath
+        -- 但 ast rules 会将 rpathdirs 显式设置成 $ORIGIN ，
+        -- 故 linux/macosx 上运行时会找不到 Qt 的共享库，`xmake run` / `xmake test` 都跑不起来
+        -- 这里将 Qt 的 lib 目录加入 LD_LIBRARY_PATH 环境变量
+        local qt = target:data("qt")
+        if qt and qt.libdir then
+            if target:is_plat("linux") then
+                target:add("runenvs", "LD_LIBRARY_PATH", qt.libdir)
+            end
+        end
         -- 注意：Qt 缺失不能在这里处理。on_config 只对已经启用的目标执行
         target:add(
             "frameworks", 
@@ -236,85 +260,76 @@ rule("ast.qt.widgetapp")
 rule_end()
 
 
-rule("ast.qt.ts")
-    add_deps("qt.env")
+-- 构建期将 .ts 编译成 .qm，并支持 qt.ts.lrelease.flags 添加 lrelease 命令选项
+-- 不自动执行 lupdate 更新 .ts， 应该使用 `xmake lupdate` 主动更新
+rule("ast.ts")
+    -- 这里不依赖 qt.env，避免内核模块引入 qt 环境依赖
+    -- add_deps("qt.env")
     set_extensions(".ts")
 
-    on_config(function (target)
+    -- 在 qt.env 的 on_config 逻辑之后执行，确保界面模块的 Qt 环境已配置
+    after_config(function (target)
         import("lib.detect.find_file")
-        import("core.base.json")
-        import("core.base.semver")
+        
+        -- 内核模块不引入 qt 环境依赖，不在构建期间直接处理 .ts 文件
+        local qt = target:data("qt")
+        if not qt then
+            return
+        end
 
-        -- get source file
-        local lupdate_argv = {"-no-obsolete", "-tr-function-alias", "qtTrId+=_,QT_TRID_NOOP+=N_,QT_TRANSLATE_NOOP+=NC_,AST_TRANSLATE_NOOP,QT_TR_NOOP+=AST_TR_NOOP"}
-        local sourcefile_ts
-        local source_files = {}
+        local has_ts = false
         for _, sourcebatch in pairs(target:sourcebatches()) do
-            if sourcebatch.rulename == "ast.qt.ts" then
-                sourcefile_ts = sourcebatch.sourcefiles
-            else
-                if sourcebatch.sourcefiles then
-                    for _, sourcefile in ipairs(sourcebatch.sourcefiles) do
-                        table.insert(source_files, sourcefile)
-                    end
-                end
+            if sourcebatch.rulename == "ast.ts" and sourcebatch.sourcefiles and #sourcebatch.sourcefiles > 0 then
+                has_ts = true
+                break
             end
         end
-        if sourcefile_ts and #source_files > 0 then
-            -- save source files
-            source_files = table.unique(source_files)
-            local json_data = {
-                projectFile = "",
-                sources = source_files
-            }
-
-            local json_path = path.join(target:autogendir(), "rules", "qt", "ts", "sources.json")
-            json.savefile(json_path, json_data)
-
-            table.join2(lupdate_argv, {"-project", path(json_path)})
-
-            -- get lupdate and lrelease
-            local qt = assert(target:data("qt"), "qt not found!")
-            if semver.compare(qt.sdkver, "5.15.0") < 0 then
-                target:set("enabled", false)
-                return
-            end
-
+        if has_ts then
+            -- 定位 lrelease 供构建阶段编译 .ts
             local search_dirs = {}
             if qt.bindir_host then table.insert(search_dirs, qt.bindir_host) end
             if qt.bindir then table.insert(search_dirs, qt.bindir) end
             if qt.libexecdir_host then table.insert(search_dirs, qt.libexecdir_host) end
             if qt.libexecdir then table.insert(search_dirs, qt.libexecdir) end
 
-            local lupdate = find_file(is_host("windows") and "lupdate.exe" or "lupdate", search_dirs)
-            assert(os.isexec(lupdate), "lupdate not found!")
-
             local lrelease = find_file(is_host("windows") and "lrelease.exe" or "lrelease", search_dirs)
             assert(os.isexec(lrelease), "lrelease not found!")
-
-            local outputdir = target:targetdir()
-            local fileconfig = target:fileconfig(sourcefile_ts)
-            if fileconfig and fileconfig.prefixdir then
-                if path.is_absolute(fileconfig.prefixdir) then
-                    outputdir = fileconfig.prefixdir
-                else
-                    outputdir = path.join(target:targetdir(), fileconfig.prefixdir)
-                end
-            end
-            for _, tsfile in ipairs(sourcefile_ts) do
-                local tsargv = {}
-                table.join2(tsargv, lupdate_argv)
-                table.join2(tsargv, {"-ts", path(tsfile)})
-                os.vrunv(lupdate, tsargv)
-                local outfile = path.join(outputdir, path.basename(tsfile) .. ".qm")
-                os.mkdir(outputdir)
-                os.vrunv(lrelease, {path(tsfile), "-qm", path(outfile)})
-            end
-            -- save lrelease
             target:data_set("qt.ts.lrelease", lrelease)
         end
     end)
 
+    before_buildcmd_file(function (target, batchcmds, sourcefile_ts, opt)
+        -- get lrelease
+        local lrelease = target:data("qt.ts.lrelease")
+        -- 内核模块不引入 qt 环境依赖，找不到 lrelease，不在构建期间直接处理 .ts 文件
+        if not lrelease then
+            return
+        end
+        local outputdir = target:targetdir()
+        local fileconfig = target:fileconfig(sourcefile_ts)
+        if fileconfig and fileconfig.prefixdir then
+            if path.is_absolute(fileconfig.prefixdir) then
+                outputdir = fileconfig.prefixdir
+            else
+                outputdir = path.join(target:targetdir(), fileconfig.prefixdir)
+            end
+        end
+        local outfile = path.join(outputdir, path.basename(sourcefile_ts) .. ".qm")
+        batchcmds:mkdir(outputdir)
+        batchcmds:show_progress(opt.progress, "${color.build.object}compiling.qt.ts %s", sourcefile_ts)
+        local lrelease_argv = {path(sourcefile_ts), "-qm", path(outfile)}
+        local lrelease_flags = table.wrap(target:get("qt.ts.lrelease.flags") or {})
+        table.join2(lrelease_flags, table.wrap(target:values("qt.ts.lrelease.flags") or {}))
+        table.join2(lrelease_argv, lrelease_flags)
+        batchcmds:vrunv(lrelease, lrelease_argv)
+        batchcmds:add_depfiles(sourcefile_ts)
+    end)
+
+rule_end()
+
+-- 这里用同名的项目规则覆盖 xmake 内置规则
+rule("qt.ts")
+    add_deps("ast.ts")
 rule_end()
 
 -- 自动生成根据包名生成 AST_WITH_* 宏：

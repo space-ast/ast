@@ -1,6 +1,7 @@
 target("AstWeather")
     set_kind("shared")
     add_files("**.cpp")
+    add_files("**.ts")
     add_files("**/nrlmsise-00_data.c")
     add_deps("AstUtil", "AstMath")
     add_headerfiles("**.hpp", {prefixdir="AstWeather"})

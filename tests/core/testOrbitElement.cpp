@@ -1,4 +1,4 @@
-﻿/// @file      testOrbitElement.cpp
+/// @file      testOrbitElement.cpp
 /// @brief     轨道根数转换往返测试
 /// @details   测试各种轨道根数（经典轨道根数、修正轨道根数、春分点根数、改进春分点轨道根数、直角坐标）之间的双向转换精度。
 /// @author    axel
@@ -21,6 +21,7 @@
 #include "ast/Vector.hpp"
 #include "ast/Constants.hpp"
 #include "ast/AstTestMacro.h"
+#include "ast/Posix.hpp"
 #include <cstdio>
 
 AST_USING_NAMESPACE
@@ -39,7 +40,7 @@ TEST(OrbitElement, CartConversion)
     A_UNUSED(CB_RADIUS);
 
 
-    printf("测试: 经典轨道根数 ←→ 直角坐标\n");
+    posix::printf("测试: 经典轨道根数 ←→ 直角坐标\n");
     
     // 测试用例1：低地球轨道
     {
@@ -112,7 +113,7 @@ TEST(OrbitElement, CartConversion)
 /// @brief 测试改进春分点轨道根数与直角坐标之间的转换
 TEST(OrbitElement, ModEquinElemCartConversion)
 {
-    printf("测试: 改进春分点轨道根数 ←→ 直角坐标\n");
+    posix::printf("测试: 改进春分点轨道根数 ←→ 直角坐标\n");
     
     // 测试用例：从改进春分点轨道根数到直角坐标再返回
     {
@@ -153,7 +154,7 @@ TEST(OrbitElement, ModEquinElemCartConversion)
 /// @brief 测试修正轨道根数与直角坐标之间的转换
 TEST(OrbitElement, ModOrbElemCartConversion)
 {
-    printf("测试: 修正轨道根数 ←→ 直角坐标\n");
+    posix::printf("测试: 修正轨道根数 ←→ 直角坐标\n");
     
     // 测试用例
     {
@@ -200,7 +201,7 @@ TEST(OrbitElement, ModOrbElemCartConversion)
 /// @brief 测试春分点根数与直角坐标之间的转换
 TEST(OrbitElement, EquinElemCartConversion)
 {
-    printf("测试: 春分点根数 ←→ 直角坐标\n");
+    posix::printf("测试: 春分点根数 ←→ 直角坐标\n");
     
     // 测试用例
     {
@@ -240,7 +241,7 @@ TEST(OrbitElement, EquinElemCartConversion)
 /// @brief 测试各种轨道根数之间的相互转换
 TEST(OrbitElement, ElementInterconversion)
 {
-    printf("测试: 各种轨道根数之间的相互转换\n");
+    posix::printf("测试: 各种轨道根数之间的相互转换\n");
     
     // 初始经典轨道根数
     OrbElem coe_original = {
@@ -300,7 +301,7 @@ TEST(OrbitElement, ElementInterconversion)
 
 /// @brief 测试特殊轨道情况下的轨道根数转换
 TEST(OrbitElement, SpecialOrbitalCases) {
-    printf("测试: 特殊轨道情况\n");
+    posix::printf("测试: 特殊轨道情况\n");
     
     // 测试用例1: 近圆形轨道（偏心率接近0）
     {
@@ -376,7 +377,7 @@ TEST(OrbitElement, SpecialOrbitalCases) {
 
 /// @brief 测试轨道根数之间的直接转换函数
 TEST(OrbitElement, DirectConversionFunctions) {
-    printf("测试: 直接转换函数\n");
+    posix::printf("测试: 直接转换函数\n");
     
     // 测试用例1: 春分点根数 <-> 修正轨道根数
     {
@@ -482,7 +483,7 @@ TEST(OrbitElement, DirectConversionFunctions) {
 
 /// @brief 测试错误处理
 TEST(OrbitElement, ErrorHandling) {
-    printf("测试: 错误处理\n");
+    posix::printf("测试: 错误处理\n");
     
     // 测试用例1: 抛物线轨道错误处理 (e=1)
     {
@@ -532,7 +533,7 @@ TEST(OrbitElement, ErrorHandling) {
 
 /// @brief 测试多种轨道类型的一致性
 TEST(OrbitElement, OrbitalConsistency) {
-    printf("测试: 多种轨道类型的一致性\n");
+    posix::printf("测试: 多种轨道类型的一致性\n");
     
     // 测试用例: 从同一起始点转换到不同轨道根数，再转回直角坐标，验证结果一致性
     {
@@ -595,7 +596,7 @@ TEST(OrbitElement, OrbitalConsistency) {
 /// @brief 测试Delaunay轨道根数与经典轨道根数之间的转换
 TEST(OrbitElement, DelaunayConversion)
 {
-    printf("测试: Delaunay轨道根数 ←→ 经典轨道根数\n");
+    posix::printf("测试: Delaunay轨道根数 ←→ 经典轨道根数\n");
     
     // 测试用例1：正常轨道
     {
@@ -692,6 +693,275 @@ TEST(OrbitElement, DelaunayConversion)
         EXPECT_NEAR(coe_original.a(), coe_back.a(), EPS);
         EXPECT_NEAR(coe_original.e(), coe_back.e(), EPS);
         EXPECT_NEAR(coe_original.i(), coe_back.i(), ANGLE_EPS);
+    }
+}
+
+/// @brief 测试开普勒轨道根数与春分点轨道根数之间的转换
+TEST(OrbitElement, KeplerianEquinoctialConversion)
+{
+    posix::printf("测试: 开普勒轨道根数 ←→ 春分点轨道根数\n");
+
+    // 正常轨道：真近点角版本
+    {
+        KeplerianElements keplerian = {
+            7000000.0,  // 长半轴 [m]
+            0.01,       // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            0.2,        // 升交点赤经 [rad]
+            0.3,        // 近拱点角 [rad]
+            0.4         // 真近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        // 与底层数组接口的结果一致
+        EquinElem expected;
+        coe2ee(keplerian.data(), expected.data());
+        EXPECT_NEAR(equin.a(), expected.a(), 1e-12);
+        EXPECT_NEAR(equin.h(), expected.h(), 1e-12);
+        EXPECT_NEAR(equin.k(), expected.k(), 1e-12);
+        EXPECT_NEAR(equin.p(), expected.p(), 1e-12);
+        EXPECT_NEAR(equin.q(), expected.q(), 1e-12);
+        EXPECT_NEAR(equin.lambda(), expected.lambda(), 1e-12);
+
+        // 转回开普勒根数
+        KeplerianElements back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.a(), keplerian.a(), EPS);
+        EXPECT_NEAR(back.e(), keplerian.e(), EPS);
+        EXPECT_NEAR(back.i(), keplerian.i(), ANGLE_EPS);
+        EXPECT_NEAR(back.raan(), keplerian.raan(), ANGLE_EPS);
+        EXPECT_NEAR(back.argper(), keplerian.argper(), ANGLE_EPS);
+        EXPECT_NEAR(back.trueA(), keplerian.trueA(), ANGLE_EPS);
+    }
+
+    // 正常轨道：平近点角版本
+    {
+        KeplerianElementsM keplerian = {
+            7000000.0,  // 长半轴 [m]
+            0.01,       // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            0.2,        // 升交点赤经 [rad]
+            0.3,        // 近拱点角 [rad]
+            0.4         // 平近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        // 与真近点角版本的结果一致
+        KeplerianElements keplerianTrue{
+            keplerian.a(),
+            keplerian.e(),
+            keplerian.i(),
+            keplerian.raan(),
+            keplerian.argper(),
+            aMeanToTrue(keplerian.meanA(), keplerian.e())
+        };
+        EquinElem expected;
+        aKeplerianToEquinoctial(keplerianTrue, expected);
+        EXPECT_NEAR(equin.a(), expected.a(), 1e-12);
+        EXPECT_NEAR(equin.h(), expected.h(), 1e-12);
+        EXPECT_NEAR(equin.k(), expected.k(), 1e-12);
+        EXPECT_NEAR(equin.p(), expected.p(), 1e-12);
+        EXPECT_NEAR(equin.q(), expected.q(), 1e-12);
+        EXPECT_NEAR(equin.lambda(), expected.lambda(), 1e-12);
+
+        // 转回开普勒根数（平近点角版本）
+        KeplerianElementsM back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.a(), keplerian.a(), EPS);
+        EXPECT_NEAR(back.e(), keplerian.e(), EPS);
+        EXPECT_NEAR(back.i(), keplerian.i(), ANGLE_EPS);
+        EXPECT_NEAR(back.raan(), keplerian.raan(), ANGLE_EPS);
+        EXPECT_NEAR(back.argper(), keplerian.argper(), ANGLE_EPS);
+        EXPECT_NEAR(back.meanA(), keplerian.meanA(), ANGLE_EPS);
+
+        // 底层数组接口 ee2coem 与类接口结果一致
+        double coeM[6];
+        ee2coem(equin.data(), coeM);
+        EXPECT_NEAR(coeM[0], back.a(), 1e-12);
+        EXPECT_NEAR(coeM[1], back.e(), 1e-12);
+        EXPECT_NEAR(coeM[2], back.i(), 1e-12);
+        EXPECT_NEAR(coeM[3], back.raan(), 1e-12);
+        EXPECT_NEAR(coeM[4], back.argper(), 1e-12);
+        EXPECT_NEAR(coeM[5], back.meanA(), 1e-12);
+
+        // 底层数组接口 coem2ee 与类接口结果一致
+        EquinElem equin2;
+        coem2ee(coeM, equin2.data());
+        EXPECT_NEAR(equin2.a(), equin.a(), 1e-12);
+        EXPECT_NEAR(equin2.h(), equin.h(), 1e-12);
+        EXPECT_NEAR(equin2.k(), equin.k(), 1e-12);
+        EXPECT_NEAR(equin2.p(), equin.p(), 1e-12);
+        EXPECT_NEAR(equin2.q(), equin.q(), 1e-12);
+        EXPECT_NEAR(equin2.lambda(), equin.lambda(), 1e-12);
+    }
+
+    // 平近点角位于 [π, 2π) 时，ee2coem 输出平近点角而非真近点角
+    {
+        KeplerianElementsM keplerian = {
+            7000000.0,  // 长半轴 [m]
+            0.02,       // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            0.2,        // 升交点赤经 [rad]
+            0.3,        // 近拱点角 [rad]
+            5.5         // 平近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        KeplerianElementsM back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.meanA(), keplerian.meanA(), ANGLE_EPS);
+
+        double coeM[6];
+        ee2coem(equin.data(), coeM);
+        EXPECT_NEAR(coeM[5], keplerian.meanA(), ANGLE_EPS);
+        EXPECT_NEAR(coeM[5], back.meanA(), 1e-12);
+
+        EquinElem equin2;
+        coem2ee(coeM, equin2.data());
+        EXPECT_NEAR(equin2.lambda(), equin.lambda(), 1e-12);
+    }
+
+    // 椭圆轨道真近点角位于 [π, 2π) 时，ee2coe 输出归一化后的真近点角
+    {
+        KeplerianElements keplerian = {
+            7000000.0,  // 长半轴 [m]
+            0.02,       // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            0.2,        // 升交点赤经 [rad]
+            0.3,        // 近拱点角 [rad]
+            5.5         // 真近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        KeplerianElements back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.trueA(), keplerian.trueA(), ANGLE_EPS);
+
+        double coe[6];
+        ee2coe(equin.data(), coe);
+        EXPECT_NEAR(coe[5], keplerian.trueA(), ANGLE_EPS);
+    }
+
+    // 双曲线轨道
+    {
+        EquinoctialElements equin;
+        equin.a() = -7000000.0;
+        equin.h() = 1.5 * sin(0.5);
+        equin.k() = 1.5 * cos(0.5);
+        equin.p() = tan(0.05) * sin(0.2);
+        equin.q() = tan(0.05) * cos(0.2);
+        equin.lambda() = 0.1;
+
+        const double meanAnomaly = -0.4;
+        const double expectedTrueAnomaly = aMeanToTrue(meanAnomaly, 1.5);
+
+        double coeM[6];
+        ee2coem(equin.data(), coeM);
+        EXPECT_NEAR(coeM[1], 1.5, EPS);
+        EXPECT_NEAR(coeM[3], 0.2, ANGLE_EPS);
+        EXPECT_NEAR(coeM[4], 0.3, ANGLE_EPS);
+        EXPECT_NEAR(coeM[5], meanAnomaly, ANGLE_EPS);
+
+        double coe[6];
+        ee2coe(equin.data(), coe);
+        EXPECT_NEAR(coe[1], 1.5, EPS);
+        EXPECT_NEAR(coe[5], expectedTrueAnomaly, ANGLE_EPS);
+
+        KeplerianElements keplerian;
+        aEquinoctialToKeplerian(equin, keplerian);
+        EXPECT_NEAR(keplerian.e(), 1.5, EPS);
+        EXPECT_NEAR(keplerian.trueA(), expectedTrueAnomaly, ANGLE_EPS);
+    }
+
+    // 双曲线轨道：coem2ee 不归一化平经度，带符号的平近点角可经 ee2coem 原样还原
+    {
+        KeplerianElementsM keplerian = {
+            -7000000.0, // 长半轴 [m]
+            1.5,        // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            0.2,        // 升交点赤经 [rad]
+            0.3,        // 近拱点角 [rad]
+            -2.0        // 平近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+        EXPECT_NEAR(
+            equin.lambda(),
+            keplerian.raan() + keplerian.argper() + keplerian.meanA(),
+            1e-12
+        );
+
+        KeplerianElementsM back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.e(), keplerian.e(), EPS);
+        EXPECT_NEAR(back.meanA(), keplerian.meanA(), ANGLE_EPS);
+
+        double coeM[6];
+        ee2coem(equin.data(), coeM);
+        EXPECT_NEAR(coeM[5], keplerian.meanA(), ANGLE_EPS);
+    }
+
+    // 双曲线轨道：满足 meanlon = raan + argper + meanA
+    {
+        KeplerianElementsM keplerian = {
+            -7000000.0, // 长半轴 [m]
+            1.5,        // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            5.0,        // 升交点赤经 [rad]
+            4.0,        // 近拱点角 [rad]
+            -0.4        // 平近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        const double expectedMeanLongitude =
+            keplerian.raan() + keplerian.argper() + keplerian.meanA();
+        EXPECT_NEAR(equin.lambda(), expectedMeanLongitude, 1e-12);
+
+        KeplerianElementsM back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.e(), keplerian.e(), EPS);
+        EXPECT_NEAR(back.meanA(), keplerian.meanA(), ANGLE_EPS);
+        EXPECT_NEAR(
+            back.raan() + back.argper() + back.meanA(),
+            equin.lambda(),
+            ANGLE_EPS
+        );
+    }
+}
+
+/// @brief 双曲线轨道的平近点角不应按周期角回卷
+TEST(OrbitElement, HyperbolicMeanAnomalyNotWrapped)
+{
+    const double meanAnomalies[] = {3.0, -3.0};
+    int index = 0;
+    for (const double meanAnomaly : meanAnomalies)
+    {
+        SCOPED_TRACE(index++);
+        KeplerianElementsM keplerian{-7000000.0, 1.5, 0.1, 0.2, 0.3, meanAnomaly};
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        KeplerianElementsM back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.e(), keplerian.e(), EPS);
+        EXPECT_NEAR(back.meanA(), keplerian.meanA(), ANGLE_EPS);
+
+        double coeM[6];
+        ee2coem(equin.data(), coeM);
+        EXPECT_NEAR(coeM[1], keplerian.e(), EPS);
+        EXPECT_NEAR(coeM[5], keplerian.meanA(), ANGLE_EPS);
     }
 }
 

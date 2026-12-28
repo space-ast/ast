@@ -7,16 +7,16 @@
 本项目使用 **xmake 2.9+**，而非 CMake。
 
 ```bash
-xmake                             # 构建（默认 release 模式）
-xmake f -m debug; xmake           # 构建 debug 模式
-xmake f -m coverage; xmake        # 构建覆盖率模式
-xmake f --build_benches=y; xmake  # 构建性能测试（benchmark 包，默认关闭）
-xmake test                        # 运行所有测试
-xmake run bmHPOP                  # 运行某个性能测试（需先 --build_benches=y）
-xmake run <target>                # 运行指定目标（自动先构建）
-xmake cpdata                      # 将 data/ 目录拷贝到所有构建输出目录
-xmake genheader                   # 重新生成转发头文件、聚合头文件和 SWIG 接口文件
-xmake pack -f zip                 # 打包为 zip 压缩包
+xmake                                # 构建
+xmake f -m debug -y; xmake           # 构建 debug 模式，-y 为输入yes如果需要用户确认
+xmake f -m coverage -y; xmake        # 构建覆盖率模式
+xmake f --build_benches=y -y; xmake  # 构建性能测试（benchmark 包，默认关闭）
+xmake test                           # 运行所有测试
+xmake run bmHPOP                     # 运行某个性能测试（需先 --build_benches=y）
+xmake run <target>                   # 运行指定目标（自动先构建）
+xmake cpdata                         # 将 data/ 目录拷贝到所有构建输出目录
+xmake genheader                      # 重新生成转发头文件、聚合头文件和 SWIG 接口文件
+xmake pack -f zip                    # 打包为 zip 压缩包
 ```
 
 配置选项：`--build_tests=y`（启用测试，默认开启）、`--build_benches=y`（启用性能测试，默认关闭）、`--check_warnings=y`（警告视为错误，默认开启）。

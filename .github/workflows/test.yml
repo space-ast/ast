@@ -74,21 +74,19 @@ jobs:
       # 并将相关路径作为环境变量写入 GITHUB_ENV，供后续 step 使用
       - name: 准备超长数据目录
         timeout-minutes: 15
-        run: xmake run PrepareLongPathData
+        run: xmake run prepare-longpath-data
 
       # 环境变量通过 GITHUB_ENV 传给本 step
       # 先跑一次 --check，确认 aDataDir 等没有静默回退到默认目录
       - name: 执行超长数据目录测试
         timeout-minutes: 90
         run: |
-          xmake run PrepareLongPathData --check
+          xmake run prepare-longpath-data --check
           xmake test --output-on-failure
 
   # release.yml 的 Linux 产物在 manylinux_2_28 容器里构建（glibc 2.28），
   # 上面的 ubuntu-latest / ubuntu-22.04-arm 用的是新 glibc，测不出老系统上的运行期问题
   # 因此在同样的容器里再构建一次并跑测试。
-  # 这里不装 Qt：tests/gui 下的目标没有 add_tests，xmake test 不会执行它们，
-  # Qt 只影响编译范围，不影响测试结果。
   test-manylinux:
     strategy:
       fail-fast: false
@@ -153,13 +151,13 @@ jobs:
       # 超长数据目录测试
       - name: 准备超长数据目录
         timeout-minutes: 15
-        run: xmake run PrepareLongPathData
+        run: xmake run prepare-longpath-data
 
       # 先跑一次 --check，确认 aDataDir 等没有静默回退到默认目录
       - name: 执行超长数据目录测试
         timeout-minutes: 90
         run: |
-          xmake run PrepareLongPathData --check
+          xmake run prepare-longpath-data --check
           xmake test --output-on-failure
 
       # xmake.sh（configure + make）构建冒烟测试，源码自解压包安装时走的就是这条路径。

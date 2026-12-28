@@ -1,0 +1,10 @@
+// AstPluginQwt 工程聚合头文件
+#include "AstPluginQwt/AstPluginQwtGlobal.hpp"
+#include "AstPluginQwt/ColoredSurfaceEnrichment.hpp"
+#include "AstPluginQwt/ColoredSurfacePlot.hpp"
+#include "AstPluginQwt/EditFigureDialog.hpp"
+#include "AstPluginQwt/EditFigureOverlay.hpp"
+#include "AstPluginQwt/PropertyPages.hpp"
+#include "AstPluginQwt/QwtBackend.hpp"
+#include "AstPluginQwt/QwtPlotVisitor.hpp"
+#include "AstPluginQwt/UiFigure.hpp"

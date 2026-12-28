@@ -1,4 +1,4 @@
-﻿/// @file      testFileSystem.cpp
+/// @file      testFileSystem.cpp
 /// @brief     
 /// @details   ~
 /// @author    axel
@@ -216,6 +216,40 @@ TEST(SimpleFileSystem, FileOperations) {
     if (fs::exists(test_dir)) {
         fs::remove_all(test_dir);
     }
+}
+
+TEST(SimpleFileSystem, RenameReplacesExistingFile) {
+    namespace fs = _AST fs_simple;
+
+    fs::path test_dir = "rename_replace_test";
+    if (fs::exists(test_dir)) {
+        fs::remove_all(test_dir);
+    }
+    fs::create_directories(test_dir);
+
+    fs::path source_file = test_dir / "source.txt";
+    fs::path target_file = test_dir / "target.txt";
+    {
+        std::ofstream file(source_file.string());
+        file << "new";
+    }
+    {
+        std::ofstream file(target_file.string());
+        file << "old";
+    }
+
+    EXPECT_TRUE(fs::rename(source_file, target_file));
+    EXPECT_FALSE(fs::exists(source_file));
+    EXPECT_TRUE(fs::exists(target_file));
+
+    std::string content;
+    {
+        std::ifstream file(target_file.string());
+        std::getline(file, content);
+    }
+    EXPECT_EQ(content, std::string("new"));
+
+    fs::remove_all(test_dir);
 }
 
 // 测试 is_empty（对标 std::filesystem::is_empty）

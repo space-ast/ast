@@ -3,6 +3,8 @@ if has_package("cpp-httplib") and not is_plat("wasm") then
     target("AstPluginCppHTTP")
         set_kind("shared")
         add_files("**.cpp")
+        add_headerfiles("**.hpp", {prefixdir="AstPluginCppHTTP"})
+        add_headerfiles("**.h", {prefixdir="AstPluginCppHTTP"})
         add_deps("AstUtil")
         add_packages("cpp-httplib")
         -- 包的 exceptions=false 只作用于安装阶段，不会传递给使用方，这里显式与头文件对齐

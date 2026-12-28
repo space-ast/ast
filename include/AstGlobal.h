@@ -37,6 +37,10 @@
  * 前缀 AST_HAS_    ：是否具有某个特定功能，通常是指示标准库是否有某功能，例如是否有某个函数、是否有某个类型
  * */
 
+// 是否启用项目级全局强制包含头文件（由 _AST_FORCE_INCLUDE 指定）
+#ifdef _AST_FORCE_INCLUDE
+#   include _AST_FORCE_INCLUDE
+#endif
 
 #include "AstCompiler.h"    // 通用宏
 #include "AstConfig.h"      // 编译期配置宏
@@ -164,11 +168,12 @@
 
 #if defined(_MSC_VER) && !defined(__clang__)  // clang 的默认执行字符集本就是 utf-8，无需设置
 #   pragma warning(disable: 4251)   // 禁用未导出的符号警告，因为一些类使用了stl等模板容器
-#   if defined(AST_BUILD_LIB) && _MSC_FULL_VER <= 190023918
+#   if defined(AST_BUILD) && _MSC_FULL_VER <= 190023918
     // VS2015 Update 2 之前的版本 (190023918) 不支持 /utf-8 选项
-    // 故采用 #pragma execution_character_set 指定运行时编码
+    // 故采用 A_EXECUTION_CHARSET_UTF8 指定运行时编码
     // 仅在编译时启用，避免污染其他项目的字符串运行时编码
-#       pragma execution_character_set("utf-8")
+    // 该宏展开为 __pragma(execution_character_set("utf-8")) 
+    A_EXECUTION_CHARSET_UTF8  
 #   endif
 #endif
 
@@ -555,8 +560,26 @@ class Euler;                 ///< 欧拉角
 class AngleAxis;             ///< 轴角
 
 class CartState;             ///< 直角坐标
-class ModOrbElem;            ///< 改进轨道根数
-class OrbElem;               ///< 经典轨道根数
+class KeplerianElements;     ///< 开普勒轨道根数(存储真近点角)
+class KeplerianElementsM;    ///< 开普勒轨道根数(存储平近点角)
+class ModKeplerianElements;  ///< 改进开普勒轨道根数
+class EquinoctialElements;   ///< 春分点根数
+class ModEquinoctialElements;///< 改进春分点根数
+class DelaunayElements;      ///< 德洛奈根数
+class BPlaneElements;        ///< B平面根数
+class SphericalElements;     ///< 球坐标轨道根数
+class MixedSphericalElements;///< 混合球坐标轨道根数
+class GeodeticElements;      ///< 大地坐标轨道根数
+
+using OrbElem = KeplerianElements;
+using ModOrbElem = ModKeplerianElements;
+using EquinElem = EquinoctialElements;
+using ModEquinElem = ModEquinoctialElements;
+using DelaunayElem = DelaunayElements;
+using BPlaneElem = BPlaneElements;
+using SphericalElem = SphericalElements;
+using MixedSphericalElem = MixedSphericalElements;
+using GeodeticElem = GeodeticElements;
 
 class TLELines;              ///< TLE 行
 class TLE;                   ///< TLE 根数

@@ -46,6 +46,7 @@ class AST_PLUGIN_GNUPLOT_API GnuplotBackend : public matplot::backend::gnuplot
 public:
     GnuplotBackend();
     ~GnuplotBackend() override;
+    A_DISABLE_COPY(GnuplotBackend);
 };
 
 /*! @} */

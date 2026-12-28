@@ -1,6 +1,7 @@
 target("AstDataUpdate")
     set_kind("shared")
     add_files("**.cpp")
+    add_files("**.ts")
     add_headerfiles("**.hpp", {prefixdir="AstDataUpdate"})
     add_headerfiles("**.h", {prefixdir="AstDataUpdate"})
     add_deps("AstUtil", "AstCore")

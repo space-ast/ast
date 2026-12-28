@@ -3,6 +3,8 @@ if has_package("openvbs") then
     target("AstPluginOpenVBS")
         set_kind("shared")
         add_files("**.cpp")
+        add_headerfiles("**.hpp", {prefixdir="AstPluginOpenVBS"})
+        add_headerfiles("**.h", {prefixdir="AstPluginOpenVBS"})
         add_deps("AstScript")
         add_packages("openvbs")
         add_defines("AST_BUILD_PLUGIN_OPENVBS")

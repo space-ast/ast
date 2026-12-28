@@ -31,8 +31,6 @@ AST_NAMESPACE_BEGIN
     @{
 */
 
-class ModOrbElem;
-
 class AST_CORE_API J4Analytical: public J2J4Analytical
 {
 public:

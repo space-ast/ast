@@ -4,6 +4,8 @@ if has_package("matplotplusplus") and not is_plat("wasm") then
     target("AstPluginGnuplot")
         set_kind("shared")
         add_files("**.cpp")
+        add_headerfiles("**.hpp", {prefixdir="AstPluginGnuplot"})
+        add_headerfiles("**.h", {prefixdir="AstPluginGnuplot"})
         add_deps("AstPlot")
         add_packages("matplotplusplus")
         add_defines("AST_BUILD_PLUGIN_GNUPLOT", "NOMINMAX")

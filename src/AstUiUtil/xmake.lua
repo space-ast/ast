@@ -5,6 +5,7 @@ target("AstUiUtil")
         add_rules("ast.qt.shared")
     end
     add_files("**.cpp")
+    add_files("**.ts")
     add_files("**.hpp")
     add_headerfiles("**.hpp", {prefixdir="AstUiUtil"})
     add_headerfiles("**.h", {prefixdir="AstUiUtil"})

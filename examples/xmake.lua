@@ -33,9 +33,6 @@ for _, pattern in ipairs(patterns) do
             add_files(file)
             set_kind("binary")
             add_tests("example")
-            if is_plat("windows") then
-                add_cxflags("/utf-8")
-            end
         target_end()
     end
 end
@@ -47,8 +44,5 @@ for _, file in ipairs(os.files("**/*.cxx")) do
         add_files(file)
         set_kind("binary")
         -- add_tests("example")
-        if is_plat("windows") then
-            add_cxflags("/utf-8")
-        end
     target_end()
 end

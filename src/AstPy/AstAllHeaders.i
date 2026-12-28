@@ -280,6 +280,7 @@
 %include "../AstUtil/ParseFormat/Json/Json.hpp"
 %include "../AstCore/Atmosphere/AtmosphereProvider.hpp"
 %include "../AstUtil/Plugin/PluginLoader.hpp"
+%include "../AstUtil/Plugin/StartupExtension.hpp"
 %include "../AstUtil/ParseFormat/Markdown/MarkdownBlockParser.hpp"
 %include "../AstUtil/Platform/PosixExt.hpp"
 %include "../AstUtil/Platform/FileSystem.hpp"

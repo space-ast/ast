@@ -1,5 +1,6 @@
 // AstScript 工程聚合头文件
 #include "AstScript/ActiveScriptExecutor.hpp"
+#include "AstScript/ActiveScriptGlobalFunctions.inl"
 #include "AstScript/AllHeaders.hpp"
 #include "AstScript/AstScriptGlobal.h"
 #include "AstScript/BackTrace.hpp"

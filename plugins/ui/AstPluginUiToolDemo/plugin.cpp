@@ -90,8 +90,16 @@ AST_PLUGIN_METADATA_JSON(IUiToolProvider, R"json(
   "api": 1,
   "tools": {
     "hello": {
-      "title":   { "zh": "插件工具示例", "en": "Plugin Tool Example" },
-      "tooltip": { "zh": "插件工具示例，点击后显示一个对话框", "en": "Plugin Tool Example, Click to Show Dialog" },
+      "title": { 
+        "zh": "插件工具示例", 
+        "en": "Plugin Tool Example", 
+        "es": "Ejemplo de herramienta de complemento" 
+      },
+      "tooltip": { 
+        "zh": "插件工具示例，点击后显示一个对话框", 
+        "en": "Plugin Tool Example, Click to Show Dialog", 
+        "es": "Ejemplo de herramienta de complemento; haga clic para mostrar un cuadro de diálogo" 
+      },
       "order": 900
     }
   }

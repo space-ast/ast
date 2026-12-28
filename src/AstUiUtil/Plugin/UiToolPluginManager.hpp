@@ -25,6 +25,8 @@
 #include "AstUtil/JsonValue.hpp"
 #include "AstUtil/PluginInterface.hpp"
 #include "AstUtil/StringView.hpp"
+#include <QObject>
+#include <QString>
 #include <string>
 #include <vector>
 
@@ -71,6 +73,7 @@ public:
     const std::string& iconPath() const noexcept { return iconPath_; }  ///< 图标绝对路径，为空表示没有图标
     int order() const noexcept { return order_; }                       ///< 菜单排序权重，小的在前
     int api() const noexcept { return api_; }                           ///< 插件声明的接口版本
+    bool required() const noexcept { return required_; }                ///< 是否为必需工具（不可禁用）
 
     /// @brief 所属插件动态库的路径
     /// @return 路径；条目尚未关联插件库时返回空串
@@ -99,7 +102,8 @@ private:
                       JsonValue tooltip,
                       std::string iconPath,
                       int order,
-                      int api);
+                      int api,
+                      bool required);
 
     std::string id_{};                              ///< 工具 id
     JsonValue title_{};                             ///< 标题节点（多语言，读取时解析）
@@ -107,10 +111,11 @@ private:
     std::string iconPath_{};                        ///< 图标路径
     int order_{100};                                ///< 排序权重
     int api_{1};                                    ///< 接口版本
+    bool required_{false};                          ///< 是否必需（不可禁用）
 
+    bool enabled_{true};                            ///< 是否启用
     EUiToolState state_{EUiToolState::eNormal};     ///< 当前状态
     std::string error_{};                           ///< 最近一次失败原因
-    bool enabled_{true};                            ///< 是否启用
 
     /// @internal 所属插件库，仅管理器使用
     PluginLoader* plugin_{nullptr};
@@ -122,14 +127,18 @@ private:
 /// 已加载的插件库常驻到进程退出，refresh() 只重建工具清单，不会卸载任何动态库。
 /// 工具条目不保存解析后的文本：切换语言后宿主重建一次菜单即可拿到新语言的标题，
 /// 不需要刷新插件清单。
-class AST_UIUTIL_API UiToolPluginManager
+class AST_UIUTIL_API UiToolPluginManager : public QObject
 {
+    Q_OBJECT
+
 public:
     /// @brief 获取全局单例
     static UiToolPluginManager& Instance();
 
-    /// @brief 扫描插件并重建工具清单（不加载动态库）
-    /// @details 必须在主线程调用；重复调用是幂等的，只重建清单
+    /// @brief 刷新工具清单并加载默认配置
+    /// @details 内部为两步：
+    /// 首先 scanPlugins() 扫描插件重建清单（不加载动态库）
+    /// 然后 load() 加载默认配置文件恢复启用状态
     /// @return 错误码
     errc_t refresh();
 
@@ -150,6 +159,13 @@ public:
     /// @return 工具条目；未命中返回 nullptr
     const UiToolPluginEntry* tool(StringView id) const;
 
+    /// @brief 启用或禁用指定工具
+    /// @param id 工具 id
+    /// @param enabled 是否启用
+    /// @note 启用状态只保存在内存里，refresh() 按 id 保留该状态；
+    ///       禁用的工具仍会出现在管理面板中以便重新启用，但不会出现在菜单里，invoke() 会被拒绝
+    errc_t setToolEnabled(StringView id, bool enabled);
+
     /// @brief 调用工具：首次调用时加载所属动态库并转发给插件
     /// @param key 工具键，即元数据 tools 对象的键
     /// @param parent 主窗口，作为插件对话框的父对象，可为空
@@ -159,6 +175,38 @@ public:
     ///       库已加载但激活失败（如插件执行异常）时允许下次点击重试；
     bool invoke(StringView key, QWidget* parent);
 
+    /// @brief 保存各工具的启用状态
+    /// @param[out] json 输出对象，形如 {"tool-id": {"enabled": true}}
+    /// @return 错误码
+    errc_t save(JsonValue& json) const;
+
+    /// @brief 加载各工具的启用状态
+    /// @param json 状态对象；只更新其中列出的工具，其余工具保持原状态
+    errc_t load(const JsonValue& json);
+
+    /// @brief 把启用状态保存到文件
+    /// @param path 文件路径（UTF-8）；父目录不存在时自动创建
+    errc_t save(StringView path) const;
+
+    /// @brief 从文件加载启用状态
+    /// @param path 文件路径（UTF-8）
+    errc_t load(StringView path);
+
+    /// @brief 保存到默认配置文件
+    errc_t save() const;
+
+    /// @brief 从默认配置文件加载
+    errc_t load();
+
+Q_SIGNALS:
+    /// @brief 工具清单已被重新扫描（refresh() 完成后）
+    void toolsChanged();
+
+    /// @brief 某个工具的启用状态发生变化
+    /// @param id 工具 id
+    /// @param enabled 当前是否启用
+    void toolEnabledChanged(const QString& id, bool enabled);
+
 private:
     UiToolPluginManager() = default;
 
@@ -167,6 +215,9 @@ private:
     /// @brief 按 id 查找工具条目（工具数量很少，直接线性查找）
     UiToolPluginEntry* findTool(StringView id);
     const UiToolPluginEntry* findTool(StringView id) const;
+
+    /// @brief 扫描插件并重建工具清单（原来的 refresh 逻辑，不加载动态库）
+    errc_t scanPlugins();
 
     std::vector<UiToolPluginEntry> tools_{};  ///< 工具清单（已排序，含运行期状态）
     bool invoking_{false};                    ///< 调用重入保护

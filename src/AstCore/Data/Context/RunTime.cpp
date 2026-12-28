@@ -257,16 +257,6 @@ void aGetInitalizeConfig(InitalizeConfig& config)
     _aGetInitalizeConfig(context, config);
 }
 
-static void aEnsurePluginScanned()
-{
-    static bool scanned = false;
-    if(scanned) return;
-    scanned = true;
-    errc_t rc = aScanPlugins();
-    A_UNUSED(rc);
-}
-
-
 errc_t aInitializeByDefault(DataContext* context)
 {
     errc_t err = 0;
@@ -310,7 +300,7 @@ errc_t aInitializeByDefault(DataContext* context)
     }
 
     // 确保插件已扫描
-    aEnsurePluginScanned();
+    aEnsurePluginsScanned();
 
     return err;
 }
@@ -370,7 +360,7 @@ errc_t aInitializeByConfig(DataContext* context, const InitalizeConfig& config)
     }
 
     // 确保插件已扫描
-    aEnsurePluginScanned();
+    aEnsurePluginsScanned();
     
     return err;
 }
