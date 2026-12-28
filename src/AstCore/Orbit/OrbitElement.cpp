@@ -409,7 +409,10 @@ void rv2ee(const double* pos, const double* vel, double gm, double* ee)
     // true anomaly
     double tanom = xlambdat - raan - argper;
     double manom = aTrueToMean(tanom, eccm);
-    meanlon = mod(manom + argper + raan, PI2);
+    if (eccm < 1.0)
+        meanlon = mod(manom + argper + raan, PI2);
+    else
+        meanlon = manom + argper + raan;
 }
 
 errc_t rv2moe(const double* pos, const double* vel, double gm, double* moe)
@@ -472,7 +475,10 @@ errc_t rv2moe(const double* pos, const double* vel, double gm, double* moe)
     else
         argper = 0.0;
     // true anomaly
-    tanom = mod(xlambdat - raan - argper, PI2);
+    if (eccm < 1.0)
+        tanom = mod(xlambdat - raan - argper, PI2);
+    else
+        tanom = mod(xlambdat - raan - argper + PI, PI2) - PI;
     return eNoError;
 }
 
@@ -556,81 +562,26 @@ errc_t rv2coe(const double* pos, const double* vel, double gm, double* coe)
     else
         argper = 0.0;
     // true anomaly
-    tanom = mod(xlambdat - raan - argper, PI2);
+    if (eccm < 1.0)
+        tanom = mod(xlambdat - raan - argper, PI2);
+    else
+        tanom = mod(xlambdat - raan - argper + PI, PI2) - PI;
     return eNoError;
 }
 
 errc_t ee2moe(const double* ee, double* moe)
 {
     double& perirad = moe[0], & ecc = moe[1], & inc = moe[2], & raan = moe[3], & argper = moe[4], & tanom = moe[5];
-    double sma = ee[0], h = ee[1], k = ee[2], p = ee[3], q = ee[4], meanlon = ee[5];
-    ecc = sqrt(h * h + k * k);
-    perirad = sma * (1 - ecc);        // @todo: a<0, 同时e>1如何处理？
-    /*
-     // ee
-     double	SMajAx;	    ///< semimajor axis length
-     double	h;		    ///< e*sin(argper + raan)   omegabar=argper + raan
-     double	k;		    ///< e*cos(argper + raan)
-     double	p;		    ///< tan(i/2)*sin(raan)
-     double	q;		    ///< tan(i/2)*cos(raan)
-     double	MeanLon;	///< mean longitude = M + raan + argper
-     bool	Dir;		///< Retrograde=false, Posigrade=true
-     // mee
-     double p;          // p = a(1-e^2)
-     double f;          // f = e*cos(argper+RAAN)
-     double g;          // g = e*sin(argper+RAAN)
-     double h;          // h = tan(i/2)cos(RAAN)
-     double k;	        // g = tan(i/2)sin(RAAN)
-     double L;	        // L = RAAN + argper + f
-    */
-
-    double temp = sqrt(p * p + q * q);
-    inc = 2.0 * atan(temp);
-    if (temp <= 0.0)  // inc == 0
-    {
-        raan = 0.0;//升交点赤经
-        //  cout<<"轨道倾角接近0或180度,升交点赤经容易奇异.在此将其置为零."<<endl;
-        double manom;
-        if (ecc <= 0.0) // ecc == 0
-        {
-            argper = 0.0;//近星点幅角
-            //	cout<<"偏心率接近0,近星点幅角容易奇异.在此将其置为零."<<endl;      
-            manom = meanlon;
-        }
-        else
-        {
-            argper = atan2(h, k); //近星点幅角       
-            manom = meanlon - argper;
-        }
-        tanom = aMeanToTrue(manom, ecc);   //真近点角
-    }
-    else  // inc != 0
-    {
-        raan = atan2(p, q);
-        double manom = meanlon - raan;  // mean lat
-        if (ecc <= 0.0)
-        {
-            argper = 0.0;
-            // cout<<"偏心率接近0,近星点幅角容易奇异.在此将其置为零."<<endl;
-        }
-        else
-        {
-            argper = atan2(h * q - k * p, k * q + h * p);
-            manom = manom - argper;
-        }
-        tanom = aMeanToTrue(manom, ecc);   //真近点角
-    }
-    //转换到[0,2pi)中
-    raan = mod(raan, PI2);
-    argper = mod(argper, PI2);
-    tanom = mod(tanom, PI2);
-    if (ecc >= 1.0)
-    {
-        if (tanom > PI - acos(1.0 / ecc))
-            tanom -= PI2;
-        else if (tanom < -PI + acos(1.0 / ecc))
-            tanom += PI2;
-    }
+    double coeM[6];
+    ee2coem(ee, coeM);
+    ecc = coeM[1];
+    inc = coeM[2];
+    raan = coeM[3];
+    argper = coeM[4];
+    perirad = coeM[0] * (1.0 - ecc);
+    tanom = aMeanToTrue(coeM[5], ecc);
+    if (ecc < 1.0)
+        tanom = mod(tanom, PI2);
     if (ecc == 1) {
         return eErrorInvalidParam;
     }
@@ -668,7 +619,10 @@ errc_t moe2ee(const double* moe, double* ee)
     p = temp * sin(raan);
     q = temp * cos(raan);
     double manom = aTrueToMean(tanom, ecc);
-    meanlon = mod(raan + argper + manom, PI2);
+    if (ecc < 1.0)
+        meanlon = mod(lonper + manom, PI2);
+    else
+        meanlon = lonper + manom;
     return eNoError;
 }
 errc_t moe2coe(const double* moe_, double* coe_)
@@ -756,16 +710,10 @@ void ee2coe(const double* ee, double* coe)
     ee2coem(ee, coe);
     double ecc = coe[1];
     double tanom = aMeanToTrue(coe[5], ecc);   // 转换为真近点角
+    // 双曲线轨道的平近点角不是周期角，不进行归一化
     if (ecc < 1.0)
     {
         tanom = mod(tanom, PI2);
-    }
-    else
-    {
-        if (tanom > PI - acos(1.0 / ecc))
-            tanom -= PI2;
-        else if (tanom < -PI + acos(1.0 / ecc))
-            tanom += PI2;
     }
     coe[5] = tanom;
 }
@@ -825,18 +773,15 @@ void ee2coem(const double* ee, double* coe)
         {
             argper = 0.0;//近星点幅角
             //	cout<<"偏心率接近0,近星点幅角容易奇异.在此将其置为零."<<endl;      
-            manom = meanlon;
         }
         else
         {
             argper = atan2(h, k); //近星点幅角       
-            manom = meanlon - argper;
         }
     }
     else  // inc != 0
     {
         raan = atan2(p, q);
-        manom = meanlon - raan;  // mean lat
         if (ecc <= 0.0)
         {
             argper = 0.0;
@@ -845,13 +790,14 @@ void ee2coem(const double* ee, double* coe)
         else
         {
             argper = atan2(h * q - k * p, k * q + h * p);
-            manom = manom - argper;
         }
     }
     //转换到[0,2pi)中
     raan = mod(raan, PI2);
     argper = mod(argper, PI2);
-    // 双曲线轨道的平近点角不是周期角，保留符号，不能归一化到[0,2pi)
+    // 在 raan 和 argper 规范化之后再计算平近点角，保证 meanlon = raan + argper + manom
+    manom = meanlon - raan - argper;
+    // 双曲线轨道的平近点角不是周期角，不进行归一化
     if (ecc < 1.0)
         manom = mod(manom, PI2);
 }

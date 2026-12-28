@@ -909,6 +909,60 @@ TEST(OrbitElement, KeplerianEquinoctialConversion)
         ee2coem(equin.data(), coeM);
         EXPECT_NEAR(coeM[5], keplerian.meanA(), ANGLE_EPS);
     }
+
+    // 双曲线轨道：满足 meanlon = raan + argper + meanA
+    {
+        KeplerianElementsM keplerian = {
+            -7000000.0, // 长半轴 [m]
+            1.5,        // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            5.0,        // 升交点赤经 [rad]
+            4.0,        // 近拱点角 [rad]
+            -0.4        // 平近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        const double expectedMeanLongitude =
+            keplerian.raan() + keplerian.argper() + keplerian.meanA();
+        EXPECT_NEAR(equin.lambda(), expectedMeanLongitude, 1e-12);
+
+        KeplerianElementsM back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.e(), keplerian.e(), EPS);
+        EXPECT_NEAR(back.meanA(), keplerian.meanA(), ANGLE_EPS);
+        EXPECT_NEAR(
+            back.raan() + back.argper() + back.meanA(),
+            equin.lambda(),
+            ANGLE_EPS
+        );
+    }
+}
+
+/// @brief 双曲线轨道的平近点角不应按周期角回卷
+TEST(OrbitElement, HyperbolicMeanAnomalyNotWrapped)
+{
+    const double meanAnomalies[] = {3.0, -3.0};
+    int index = 0;
+    for (const double meanAnomaly : meanAnomalies)
+    {
+        SCOPED_TRACE(index++);
+        KeplerianElementsM keplerian{-7000000.0, 1.5, 0.1, 0.2, 0.3, meanAnomaly};
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        KeplerianElementsM back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.e(), keplerian.e(), EPS);
+        EXPECT_NEAR(back.meanA(), keplerian.meanA(), ANGLE_EPS);
+
+        double coeM[6];
+        ee2coem(equin.data(), coeM);
+        EXPECT_NEAR(coeM[1], keplerian.e(), EPS);
+        EXPECT_NEAR(coeM[5], keplerian.meanA(), ANGLE_EPS);
+    }
 }
 
 GTEST_MAIN()
