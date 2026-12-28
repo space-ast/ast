@@ -168,6 +168,25 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
         }
     }
 
+    // CopyHere 之前先枚举一次 zip 的 FolderItems
+    // NameSpace(zip) 返回后，zipfldr 的命名空间可能还没有完成初始化
+    // 如果直接调用 CopyHere，偶尔会出现返回 S_OK 但请求没有真正执行的情况
+    // 对 Folder 调用 Items() 会同步完成初始化
+    {
+        FolderItems* pZipItems = nullptr;
+        hr = pZipFolder->Items(&pZipItems);
+        if (pZipItems)
+            pZipItems->Release();
+        if (FAILED(hr))
+        {
+            aError(_("枚举 zip 命名空间失败: 0x%08X"), hr);
+            pZipFolder->Release();
+            pShell->Release();
+            DeleteFileW(absTarget);
+            return eError;
+        }
+    }
+
     // 步骤 5: 确定 NameSpace 的工作目录和源项名称
     // curdir 为空 → 旧行为：取 source 的父目录
     // curdir 指定 → 以 curdir 为工作目录，source 取其相对名称
@@ -308,6 +327,7 @@ errc_t CompressorImplShellCOM::compress(StringView source, StringView target, St
                 {
                     aError(_("waitForItem 等待超时: %ls"), n.c_str());
                     allOk = false;
+                    break;  // 已超时的尝试不必再为剩余项各等一次
                 }
             }
             if (!allOk)
