@@ -21,6 +21,8 @@
 #pragma once
 
 #include "AstGlobal.h"
+#include <cassert>
+#include <utility>     // for std::swap
 
 #if defined(_WIN32) && !defined(SWIG)
 #include <Windows.h>
@@ -66,16 +68,26 @@ public:
     /// @brief 获取裸指针
     T* get() const { return p_; }
     T* operator->() const { return p_; }
-    T& operator*() const { return *p_; }
+    T& operator*() const { assert(p_ != nullptr); return *p_; }
 
     /// @brief 获取用于接收输出参数的地址，配合 IID_PPV_ARGS 使用
-    /// @warning 要求当前未持有对象，否则原对象不会被 Release，造成引用泄漏
-    T** operator&() { return &p_; }
+    /// @warning 会先释放原持有的对象
+    T** operator&() 
+    {
+        reset(); 
+        return &p_; 
+    }
 
     /// @brief 释放当前持有的对象
-    void reset() { if (p_) p_->Release(); p_ = nullptr; }
-
-    operator bool() const { return p_ != nullptr; }
+    void reset() 
+    { 
+        if (auto p = p_) 
+        { 
+            p_ = nullptr; 
+            p->Release(); 
+        }
+    }
+    explicit operator bool() const { return p_ != nullptr; }
 private:
     T* p_{nullptr};
 };
