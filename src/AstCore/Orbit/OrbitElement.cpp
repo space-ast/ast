@@ -843,7 +843,9 @@ void ee2coem(const double* ee, double* coe)
     //转换到[0,2pi)中
     raan = mod(raan, PI2);
     argper = mod(argper, PI2);
-    manom = mod(manom, PI2);
+    // 双曲线轨道的平近点角不是周期角，保留符号，不能归一化到[0,2pi)
+    if (ecc < 1.0)
+        manom = mod(manom, PI2);
 }
 
 

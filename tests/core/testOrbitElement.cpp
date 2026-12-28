@@ -826,6 +826,37 @@ TEST(OrbitElement, KeplerianEquinoctialConversion)
         coem2ee(coeM, equin2.data());
         EXPECT_NEAR(equin2.lambda(), equin.lambda(), 1e-12);
     }
+
+    // 双曲线轨道
+    {
+        EquinoctialElements equin;
+        equin.a() = -7000000.0;
+        equin.h() = 1.5 * sin(0.5);
+        equin.k() = 1.5 * cos(0.5);
+        equin.p() = tan(0.05) * sin(0.2);
+        equin.q() = tan(0.05) * cos(0.2);
+        equin.lambda() = 0.1;
+
+        const double meanAnomaly = -0.4;
+        const double expectedTrueAnomaly = aMeanToTrue(meanAnomaly, 1.5);
+
+        double coeM[6];
+        ee2coem(equin.data(), coeM);
+        EXPECT_NEAR(coeM[1], 1.5, EPS);
+        EXPECT_NEAR(coeM[3], 0.2, ANGLE_EPS);
+        EXPECT_NEAR(coeM[4], 0.3, ANGLE_EPS);
+        EXPECT_NEAR(coeM[5], meanAnomaly, ANGLE_EPS);
+
+        double coe[6];
+        ee2coe(equin.data(), coe);
+        EXPECT_NEAR(coe[1], 1.5, EPS);
+        EXPECT_NEAR(coe[5], expectedTrueAnomaly, ANGLE_EPS);
+
+        KeplerianElements keplerian;
+        aEquinoctialToKeplerian(equin, keplerian);
+        EXPECT_NEAR(keplerian.e(), 1.5, EPS);
+        EXPECT_NEAR(keplerian.trueA(), expectedTrueAnomaly, ANGLE_EPS);
+    }
 }
 
 GTEST_MAIN()
