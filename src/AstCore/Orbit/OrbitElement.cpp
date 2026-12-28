@@ -756,7 +756,11 @@ void ee2coe(const double* ee, double* coe)
     ee2coem(ee, coe);
     double ecc = coe[1];
     double tanom = aMeanToTrue(coe[5], ecc);   // 转换为真近点角
-    if (ecc >= 1.0)
+    if (ecc < 1.0)
+    {
+        tanom = mod(tanom, PI2);
+    }
+    else
     {
         if (tanom > PI - acos(1.0 / ecc))
             tanom -= PI2;

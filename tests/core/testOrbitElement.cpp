@@ -827,6 +827,29 @@ TEST(OrbitElement, KeplerianEquinoctialConversion)
         EXPECT_NEAR(equin2.lambda(), equin.lambda(), 1e-12);
     }
 
+    // 椭圆轨道真近点角位于 [π, 2π) 时，ee2coe 输出归一化后的真近点角
+    {
+        KeplerianElements keplerian = {
+            7000000.0,  // 长半轴 [m]
+            0.02,       // 偏心率
+            0.1,        // 轨道倾角 [rad]
+            0.2,        // 升交点赤经 [rad]
+            0.3,        // 近拱点角 [rad]
+            5.5         // 真近点角 [rad]
+        };
+
+        EquinElem equin;
+        aKeplerianToEquinoctial(keplerian, equin);
+
+        KeplerianElements back;
+        aEquinoctialToKeplerian(equin, back);
+        EXPECT_NEAR(back.trueA(), keplerian.trueA(), ANGLE_EPS);
+
+        double coe[6];
+        ee2coe(equin.data(), coe);
+        EXPECT_NEAR(coe[5], keplerian.trueA(), ANGLE_EPS);
+    }
+
     // 双曲线轨道
     {
         EquinoctialElements equin;
