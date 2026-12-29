@@ -83,23 +83,6 @@ public:
     errc_t evalFitness(const std::vector<double>& x, std::vector<double>& f) const;
     
 
-    /// @brief 计算目标函数与约束
-    /// @param numVariable 
-    /// @param variable 
-    /// @param numObjective 
-    /// @param objective 
-    /// @param numConstrEq 
-    /// @param constrEq 
-    /// @param numConstrIneq 
-    /// @param constrIneq 
-    /// @return 
-    errc_t evalFitness(
-        int numVariable, double* variable,
-        int numObjective, double* objective,
-        int numConstrEq, double* constrEq,
-        int numConstrIneq, double* constrIneq
-    ) const;
-
     /// @brief 计算非线性方程的解析(数值)Jacobi矩阵
     /// @param ndim          维度   
     /// @param x_input       变量

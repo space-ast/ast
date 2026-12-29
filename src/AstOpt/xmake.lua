@@ -6,5 +6,5 @@
     add_headerfiles("**.hpp", {prefixdir="AstOpt"})
     add_headerfiles("**.h", {prefixdir="AstOpt"})
     add_defines("AST_BUILD_LIB_OPT")
-    add_deps("AstCore", "AstUtil")
+    add_deps("AstCore", "AstUtil", "AstMath")
     -- add_extrafiles("xmake.lua")    

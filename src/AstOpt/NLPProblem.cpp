@@ -147,24 +147,21 @@ errc_t NLPProblem::getBounds(NLPBounds& bounds) const
 	if (bounds.variable().size() > 0)
 	{
 		// 变量的默认值：-∞ <= variable <= +∞
-		assert(bounds.variable_.lower_);
-		assert(bounds.variable_.upper_);
-		std::fill_n(bounds.variable_.lower_, bounds.variable_.size(), -INFBND);
-		std::fill_n(bounds.variable_.upper_, bounds.variable_.size(), +INFBND);
+		bounds.variable().lower().setConstant(-INFBND);
+		bounds.variable().upper().setConstant(+INFBND);
 	}
-	if (bounds.constraintEq_.size() > 0)
+	if (bounds.constraint().size() > 0)
 	{
+		int nec = m_probInfo.getNumConstraintEq();	    // 等式约束维度
+		int nic = m_probInfo.getNumConstraintIneq();	// 不等式约束维度
+
 		// 等式约束的默认值： 0
-		assert(bounds.constraintEq_.data_);
-		std::fill_n(bounds.constraintEq_.data_, bounds.constraintEq_.size(), 0);
-	}
-	if (bounds.constraintIneq_.size() > 0)
-	{
-		// 等式约束的默认值： -∞ <= constrIneq <= 0
-		assert(bounds.constraintIneq_.lower_);
-		assert(bounds.constraintIneq_.upper_);
-		std::fill_n(bounds.constraintIneq_.lower_, bounds.constraintIneq_.size(), -INFBND);
-		std::fill_n(bounds.constraintIneq_.upper_, bounds.constraintIneq_.size(), 0);
+		std::fill_n(bounds.constraint().lower().data(), nec, 0);
+		std::fill_n(bounds.constraint().upper().data(), nec, 0);
+
+		// 不等式约束的默认值： -∞ <= constrIneq <= 0
+		std::fill_n(bounds.constraint().lower().data() + nec, nic, -INFBND);
+		std::fill_n(bounds.constraint().upper().data() + nec, nic, 0);
 	}
 
 	// 2. 然后调用算法接口覆盖上面的默认值
@@ -173,7 +170,7 @@ errc_t NLPProblem::getBounds(NLPBounds& bounds) const
 
 errc_t NLPProblem::evalFitness(const NLPInput& input, NLPOutput& output) const
 {
-	return m_problem->evalFitness(input, output);
+	return m_problem->evalFitness(input.variable(), output.objective().data(), output.constraint());
 }
 
 std::vector<double> NLPProblem::evalFitness(const std::vector<double>& x) const
@@ -184,12 +181,12 @@ std::vector<double> NLPProblem::evalFitness(const std::vector<double>& x) const
 	return f;
 }
 
-errc_t NLPProblem::evalFitness(const std::vector<double>& x, std::vector<double>& f) const
+errc_t NLPProblem::evalFitness(const std::vector<double>& x, std::vector<double>& fitness) const
 {
 	// @todo: check input
 
-	f.resize(m_probInfo.getNumObjConstr());
-	double* constraint = f.data();
+	fitness.resize(m_probInfo.getNumObjConstr());
+	double* data = fitness.data();
 	
 	NLPInput input{};
 	NLPOutput output{};
@@ -197,15 +194,11 @@ errc_t NLPProblem::evalFitness(const std::vector<double>& x, std::vector<double>
 	input.variable_.data_ = (double*)x.data();
 
 	output.objective_.size_ = m_probInfo.getNumObjective();
-	output.objective_.data_ = constraint;
-	constraint += output.objective_.size_;
+	output.objective_.data_ = data;
+	data += output.objective_.size_;
 
-	output.constraintEq_.size_ = m_probInfo.getNumConstraintEq();
-	output.constraintEq_.data_ = constraint;
-	constraint += output.constraintEq_.size_;
-
-	output.constraintIneq_.size_ = m_probInfo.getNumConstraintIneq();
-	output.constraintIneq_.data_ = constraint + output.constraintEq_.size_;
+	output.constraint_.size_ = m_probInfo.getNumConstraint();
+	output.constraint_.data_ = data;
 
 	return evalFitness(input, output);
 }
@@ -236,11 +229,8 @@ errc_t NLPProblem::evalConstraint(int numVariable, const double* variable, int n
 	input.variable_.size_ = numVariable;
 	input.variable_.data_ = (double*)variable;
 
-	output.constraintEq_.size_ = m_probInfo.getNumConstraintEq();
-	output.constraintEq_.data_ = constraint;
-
-	output.constraintIneq_.size_ = m_probInfo.getNumConstraintIneq();
-	output.constraintIneq_.data_ = constraint + output.constraintEq_.size_;
+	output.constraint_.size_ = m_probInfo.getNumConstraint();
+	output.constraint_.data_ = constraint;
 
 	return evalFitness(input, output);
 }
@@ -267,23 +257,6 @@ errc_t NLPProblem::evalObjective(int numVariable, const double* variable, double
 }
 
 
-errc_t NLPProblem::evalFitness(int numVariable, double* variable, int numObjective, double* objective, int numConstrEq, double* constrEq, int numConstrIneq, double* constrIneq) const
-{
-	NLPInput input{};
-	NLPOutput output{};
-	input.variable_.size_ = numVariable;
-	input.variable_.data_ = variable;
-
-	output.objective_.data_ = objective;
-	output.objective_.size_ = numObjective;
-	output.constraintEq_.size_ = numConstrEq;
-	output.constraintEq_.data_ = constrEq;
-	output.constraintIneq_.size_ = numConstrIneq;
-	output.constraintIneq_.data_ = constrIneq;
-
-	return evalFitness(input, output);
-}
-
 errc_t NLPProblem::evalJacobi(int ndim, const double* x_input, int numConstraint, int numJacobiElem, double* nzElemjacobi) const
 {
 	// printf("EvalJacobi(...) method is not overridden\n");
@@ -307,9 +280,10 @@ errc_t NLPProblem::getInitialGuess(int numVariable, double *variable) const
 
 	std::vector<double> lb(numVariable), ub(numVariable);
 	NLPBounds bounds{};
-	bounds.variable_.size() = numVariable;
-	bounds.variable_.lower_ = lb.data();
-	bounds.variable_.upper_ = ub.data();
+	bounds.variable_.lower().size_ = lb.size();
+	bounds.variable_.lower().data_ = lb.data();
+	bounds.variable_.upper().size_ = ub.size();
+	bounds.variable_.upper().data_ = ub.data();
 
 	err = this->getBounds(bounds);
 	if (err) return err;
