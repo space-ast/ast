@@ -21,7 +21,7 @@
 #pragma once
  
 #include "AstGlobal.h"
-#include "NLETypes.hpp"
+#include "NLPTypes.hpp"
 #include <vector>
 
 
@@ -37,12 +37,6 @@ public:
     /// @brief 获取问题的维度信息等
     virtual errc_t getInfo(NLPInfo& info) const = 0;
 
-    /// @brief 获取问题的雅可比矩阵信息
-    virtual errc_t getJacInfo(NLPJacInfo& info) const = 0;
-
-    /// @brief 获取问题的设计变量与约束的上下界
-    virtual errc_t getBounds(NLPBounds& bounds) const = 0;
-
     /// @brief 计算目标函数和约束
     /// @param variables 优化变量
     /// @param objective 目标函数值，如果不需要输出目标函数值，则为 nullptr
@@ -50,22 +44,38 @@ public:
     /// @return 
     virtual errc_t evalFitness(const NLPVector& variables, double* objective, NLPVector& constraints) const = 0;
 
-    /// @brief 计算非线性方程的解析(数值)Jacobi矩阵
-    /// @param variables 优化变量
-    /// @param numConstraint 约束维度
-    /// @param nzElemjacobi  jacobi矩阵非零元素
-    virtual errc_t evalJacobi(const NLPVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const = 0;
+    /// @brief 获取问题的设计变量与约束的上下界
+    virtual errc_t getBounds(NLPBounds& /*bounds*/) const {return eErrorNotImplemented;};
 
     /// @brief 计算目标函数梯度
     /// @param variables 优化变量
     /// @param grad 目标函数梯度
     /// @return 
-    virtual errc_t evalGradient(const NLPVector& variables, NLPVector& grad) const = 0;
+    virtual errc_t evalGradient(const NLPVector& /*variables*/, NLPVector& /*grad*/) const {return eErrorNotImplemented;};
 
+    /// @brief 是否实现了目标函数梯度计算接口
+    virtual bool hasGradient() const { return false;}
+
+    /// @brief 获取问题的雅可比矩阵的稀疏模式
+    virtual errc_t getJacobiSparsity(NLPJacInfo& /*info*/) const {return eErrorNotImplemented;};
+
+    /// @brief 是否实现了雅可比矩阵稀疏模式获取接口
+    virtual bool hasJacobiSparsity() const { return false;}
+
+    /// @brief 计算非线性方程的Jacobi矩阵
+    /// @param variables 优化变量
+    /// @param numConstraint 约束维度
+    /// @param nzElemjacobi  jacobi矩阵非零元素
+    virtual errc_t evalJacobi(const NLPVector& /*variables*/, int /*numConstraint*/, int /*nnzJacobi*/, double* /*nzElemjacobi*/) const {return eErrorNotImplemented;};
+
+    /// @brief 是否实现了雅可比矩阵计算接口
+    virtual bool hasJacobi() const { return false;}
 
     /// @brief 获取初始猜测值(迭代初值/迭代起始点)
-    virtual errc_t getInitialGuess(NLPVector& variables) const = 0;
+    virtual errc_t getInitialGuess(NLPVector& /*variables*/) const {return eErrorNotImplemented;};
 
+    /// @brief 是否实现了初始猜测值获取接口
+    virtual bool hasInitialGuess() const { return false;}
 
 };
 

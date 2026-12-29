@@ -1,1 +1,0 @@
-#include "AstOpt/NLPSnoptSolver.hpp"

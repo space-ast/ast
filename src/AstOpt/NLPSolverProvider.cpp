@@ -44,7 +44,7 @@ INLPSolverProvider* findNLPSolverProvider(StringView name)
 
 } // namespace
 
-INLPSolver* aNLPNewSolver(StringView name)
+NLPSolver* aNLPNewSolver(StringView name)
 {
     INLPSolverProvider* provider = findNLPSolverProvider(name);
     if (!provider) {
@@ -53,7 +53,7 @@ INLPSolver* aNLPNewSolver(StringView name)
         return nullptr;
     }
 
-    INLPSolver* solver = provider->create(name);
+    NLPSolver* solver = provider->create(name);
     if (!solver) {
         aWarning(_("非线性规划求解器插件 '%.*s' 创建求解器失败"),
                  static_cast<int>(name.size()), name.data());

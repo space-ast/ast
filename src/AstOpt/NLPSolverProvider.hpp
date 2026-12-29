@@ -43,7 +43,7 @@ AST_NAMESPACE_BEGIN
 /// class MySolverProvider : public PluginInstance, public INLPSolverProvider
 /// {
 /// public:
-///     INLPSolver* create(StringView key) const override
+///     NLPSolver* create(StringView key) const override
 ///     {
 ///         if (key == "mysolver")
 ///             return new MySolver();
@@ -60,7 +60,7 @@ public:
 
     /// @brief 创建非线性规划求解器实例
     /// @return 求解器实例；所有权归调用方，创建失败时返回 nullptr
-    virtual INLPSolver* create(StringView key) const = 0;
+    virtual NLPSolver* create(StringView key) const = 0;
 };
 
 /// @brief 非线性规划求解器提供者接口的唯一 ID（插件元数据里的 iid 必须是此值）
@@ -72,7 +72,7 @@ AST_DECLARE_INTERFACE(INLPSolverProvider, AST_IID_INLPSolverProvider)
 /// @param name 求解器索引键，如 "ipopt"
 /// @return 求解器实例；未找到插件或创建失败时返回 nullptr。所有权归调用方
 /// @note 尚未扫描插件时会先自动扫描
-AST_OPT_API INLPSolver* aNLPNewSolver(StringView name);
+AST_OPT_API NLPSolver* aNLPNewSolver(StringView name);
 
 /// @brief 列出已发现插件提供的非线性规划求解器索引键
 AST_OPT_API std::vector<std::string> aNLPSolverNames();

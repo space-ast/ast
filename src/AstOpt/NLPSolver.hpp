@@ -26,10 +26,10 @@
 AST_NAMESPACE_BEGIN
  
 
-class AST_OPT_API INLPSolver
+class AST_OPT_API NLPSolver
 {
 public:
-    virtual ~INLPSolver() {}
+    virtual ~NLPSolver() {}
     virtual errc_t solve(NLPProblem& prob, std::vector<double>& xopt) = 0;
 };
 
