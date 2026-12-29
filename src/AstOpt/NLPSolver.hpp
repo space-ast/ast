@@ -26,7 +26,7 @@
 AST_NAMESPACE_BEGIN
  
 
-class INLPSolver
+class AST_OPT_API INLPSolver
 {
 public:
     virtual ~INLPSolver() {}
@@ -36,8 +36,6 @@ public:
  
 AST_NAMESPACE_END
  
-
-
 
 
 

@@ -8,5 +8,6 @@
 #include "AstOpt/NLPProblemWrap.hpp"
 #include "AstOpt/NLPSnoptSolver.hpp"
 #include "AstOpt/NLPSolver.hpp"
+#include "AstOpt/NLPSolverProvider.hpp"
 #include "AstOpt/SnoptAPI.hpp"
 #include "AstOpt/snopt_ast.h"

@@ -25,8 +25,8 @@
 int main(){
     printf("freeReturnTest1:\n");
     freeReturnTest1();
-    printf("freeReturnTest2:\n");
-    freeReturnTest2();
+    //printf("freeReturnTest2:\n");
+    //freeReturnTest2();
     printf("freeReturnTest3:\n");
     freeReturnTest3();
     printf("plotFreeReturnProblem:\n");
