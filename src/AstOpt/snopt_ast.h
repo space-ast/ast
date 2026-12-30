@@ -5,6 +5,9 @@
 #ifndef SNOPT
 #define SNOPT
 
+// This file originates from [snopt_PAGMO.h in pagmo project](https://github.com/esa/pagmo/blob/master/src/algorithm/snopt_cpp_wrapper/snopt_PAGMO.h).
+// Note that SNOPT itself is proprietary and requires a separate license, this file only supplies the interface layer.
+
 #ifdef __cplusplus
 namespace snoptproto{
 #endif

@@ -1,6 +1,6 @@
 ///
 /// @file      snopt_quadratic.cxx
-/// @brief     使用 SnoptCAPI 动态加载 SNOPT 求解带约束的二次规划问题
+/// @brief     使用 SnoptAPI 动态加载 SNOPT 求解带约束的二次规划问题
 /// @details   求解以下优化问题：
 ///
 ///                min  (x1 - 1)^2 + (x2 - 2)^2
@@ -9,13 +9,13 @@
 ///            解析解: x* = (0.5, 1.5), f* = 0.5
 ///            (约束边界上，拉格朗日乘子 λ = 1.0)
 ///
-///            本示例演示 SnoptCAPI 的完整用法：
+///            本示例演示 SnoptAPI 的完整用法：
 ///              1. aSnopt_Find() / aSnopt_Load() — 加载 SNOPT 动态库
-///              2. api->sninit  — 初始化工作空间
-///              3. api->snmema — 估计所需内存
-///              4. api->snseti — 设置求解选项
-///              5. api->snjac  — 确定雅可比稀疏结构
-///              6. api->snopta — 求解 NLP 问题
+///              2. api->sninit_  — 初始化工作空间
+///              3. api->snmema_ — 估计所需内存
+///              4. api->snseti_ — 设置求解选项
+///              5. api->snjac_  — 确定雅可比稀疏结构
+///              6. api->snopta_ — 求解 NLP 问题
 ///
 ///            编译要求：
 ///              - xmake 构建系统（已添加 AstOpt 依赖）
@@ -44,8 +44,8 @@
 #include <cstdlib>
 #include <clocale>
 
-// ── SnoptCAPI 头文件 ────────────────────────────────────────────────
-// SnoptCAPI 通过动态加载提供 SNOPT Fortran 函数的 C 封装
+// ── SnoptAPI 头文件 ────────────────────────────────────────────────
+// SnoptAPI 通过动态加载提供 SNOPT Fortran 函数的 C 封装
 #include "AstOpt/SnoptAPI.hpp"
 
 using namespace ast;
@@ -123,7 +123,7 @@ static bool allocWorkspace(integer lencw, integer leniw, integer lenrw,
 int main()
 {
     std::setlocale(LC_ALL, ".UTF-8");
-    printSeparator("SnoptCAPI 二次规划示例");
+    printSeparator("SnoptAPI 二次规划示例");
     printf("问题: min (x1-1)^2 + (x2-2)^2  s.t. x1+x2-2 <= 0\n");
     printf("解析解: x* = (0.5, 1.5), f* = 0.5\n");
 
@@ -131,13 +131,13 @@ int main()
     printSeparator("加载 SNOPT 动态库");
 
     // 方式 A: 自动搜索 (推荐)
-    SnoptCAPI* api = aSnopt_Find();
+    SnoptAPI* api = aSnopt_Find();
 
     // 方式 B: 指定路径
-    // SnoptCAPI* api = aSnopt_Load("csnopt");
+    // SnoptAPI* api = aSnopt_Load("csnopt");
 
     // 方式 C: 使用 Mock 库进行测试 (不需要真实 SNOPT 许可证)
-    // SnoptCAPI* api = aSnopt_Load(AST_APPEND_DEBUG("AstMock"));
+    // SnoptAPI* api = aSnopt_Load(AST_APPEND_DEBUG("AstMock"));
 
     if (!api)
     {
@@ -174,7 +174,7 @@ int main()
     if (!allocWorkspace(lencw, leniw, lenrw, cw, iw, rw))
         return 1;
 
-    api->sninit(&iprint, &isumm, cw, &lencw, iw, &leniw, rw, &lenrw, cw_len);
+    api->sninit_(&iprint, &isumm, cw, &lencw, iw, &leniw, rw, &lenrw, cw_len);
     printf("✓ sninit 完成 (lencw=%ld, leniw=%ld, lenrw=%ld)\n",
            (long)lencw, (long)leniw, (long)lenrw);
 
@@ -186,7 +186,7 @@ int main()
     integer info;
     integer mincw, miniw, minrw;
 
-    api->snmema(&info, &neF, &n, &nxname, &nfname, &neA, &neG,
+    api->snmema_(&info, &neF, &n, &nxname, &nfname, &neA, &neG,
                 &mincw, &miniw, &minrw,
                 cw, &lencw, iw, &leniw, rw, &lenrw, 8 * 500);
 
@@ -219,19 +219,19 @@ int main()
         integer stropt_len;
 
         stropt_len = (integer)sizeof("Total real workspace   ") - 1;
-        api->snseti(const_cast<char*>("Total real workspace   "), &lenrw,
+        api->snseti_(const_cast<char*>("Total real workspace   "), &lenrw,
                     &iPrt, &iSum, &info, cw, &lencw, iw, &leniw, rw, &lenrw,
                     stropt_len, 8 * 500);
 
         stropt_len = (integer)sizeof("Total integer workspace") - 1;
-        api->snseti(const_cast<char*>("Total integer workspace"), &leniw,
+        api->snseti_(const_cast<char*>("Total integer workspace"), &leniw,
                     &iPrt, &iSum, &info, cw, &lencw, iw, &leniw, rw, &lenrw,
                     stropt_len, 8 * 500);
 
         delete[] tcw; delete[] tiw; delete[] trw;
 
         // 重新初始化
-        api->sninit(&iprint, &isumm, cw, &lencw, iw, &leniw, rw, &lenrw, cw_len);
+        api->sninit_(&iprint, &isumm, cw, &lencw, iw, &leniw, rw, &lenrw, cw_len);
     }
 
     // ── 5. 设置求解选项 ────────────────────────────────────────
@@ -239,7 +239,7 @@ int main()
         integer iPrt = 0, iSum = 0;
         integer majorIter = 500;
         integer stropt_len = (integer)sizeof("Major Iterations Limit") - 1;
-        api->snseti(const_cast<char*>("Major Iterations Limit"), &majorIter,
+        api->snseti_(const_cast<char*>("Major Iterations Limit"), &majorIter,
                     &iPrt, &iSum, &info,
                     cw, &lencw, iw, &leniw, rw, &lenrw,
                     stropt_len, 8 * 500);
@@ -310,7 +310,7 @@ int main()
     integer lenru = lenrw;
     short cu_len = (short)cw_len;
 
-    api->snjac(&info, &neF, &n, UsrFun,
+    api->snjac_(&info, &neF, &n, UsrFun,
                iAfun, jAvar, &lenA, &neA, A,
                iGfun, jGvar, &lenG, &neG,
                x, xlow, xupp,
@@ -341,7 +341,7 @@ int main()
     integer nS, nInf;
     doublereal sInf;
 
-    api->snopta(&start, &neF, &n, &nxname, &nfname, &ObjAdd, &ObjRow,
+    api->snopta_(&start, &neF, &n, &nxname, &nfname, &ObjAdd, &ObjRow,
                 probName, UsrFun,
                 iAfun, jAvar, &lenA, &neA, A,
                 iGfun, jGvar, &lenG, &neG,
