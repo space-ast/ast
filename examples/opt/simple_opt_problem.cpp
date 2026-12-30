@@ -142,20 +142,20 @@ errc_t SimpleOptProblem::getInitialGuess(NLPVector& variables) const
     return eNoError;
 }
 
-int main()
+errc_t solveBySolver(StringView solverName)
 {
     NLPProblem prob(new SimpleOptProblem());
-    std::unique_ptr<NLPSolver> solver(aNLPNewSolver("ipopt"));
+    std::unique_ptr<NLPSolver> solver(aNLPNewSolver(solverName));
     if(!solver)
     {
-        aError(_("创建求解器失败"));
-        return 0;
+        aWarning(_("创建求解器 %.*s 失败，跳过求解"), solverName.size(), solverName.data());
+        return eNoError;
     }
     std::vector<double> xopt;
     errc_t rc = solver->solve(prob, xopt);
     if(rc != eNoError)
     {
-        aError(_("求解失败"));
+        aError(_("求解器 %.*s 求解失败"), solverName.size(), solverName.data());
         return rc;
     }
 
@@ -170,5 +170,18 @@ int main()
             return -1;
         }
     }
-    return 0;
+    return eNoError;
+}
+int main()
+{
+    std::vector<std::string> solvers = aNLPSolverNames();
+    int failed = 0;
+    for (const auto& solver : solvers)
+    {
+        aInfo(_("使用求解器: %s"), solver.c_str());
+        errc_t rc = solveBySolver(solver);
+        if(rc != eNoError)
+            failed++;
+    }
+    return failed;
 }

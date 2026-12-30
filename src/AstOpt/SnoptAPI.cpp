@@ -19,8 +19,9 @@
 
 
 #include "AstUtil/LibraryLoader.hpp"
-#include "AstUtil/Logger.hpp"
 #include "AstUtil/FileSystem.hpp"
+#include "AstUtil/Logger.hpp"
+#include "AstUtil/Posix.hpp"
 #include "SnoptAPI.hpp"
 #include <mutex>
 
@@ -60,7 +61,7 @@ errc_t SnoptAPI::load()
                 return eNoError;
         }
     }
-    return eError;
+    return load(posix::getenv("AST_SNOPT_SHARED_LIB"));
 }
 
 errc_t SnoptAPI::load(StringView sharedLibPath)
