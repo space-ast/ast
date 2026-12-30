@@ -47,6 +47,9 @@ public:
     /// @brief 获取问题的设计变量与约束的上下界
     virtual errc_t getBounds(NLPBounds& /*bounds*/) const {return eErrorNotImplemented;};
 
+    /// @brief 是否实现了获取变量与约束上下界接口
+    virtual bool hasBounds() const { return false;}
+
     /// @brief 计算目标函数梯度
     /// @param variables 优化变量
     /// @param grad 目标函数梯度

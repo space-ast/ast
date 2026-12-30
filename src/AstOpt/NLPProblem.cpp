@@ -101,9 +101,12 @@ errc_t NLPProblem::getBounds(NLPBounds& bounds) const
         std::fill_n(bounds.constraint().lower().data() + nec, nic, -kDefaultInfiniteBound);
         std::fill_n(bounds.constraint().upper().data() + nec, nic, 0.0);
     }
-
     // 3. 再交给问题实现覆盖默认值
-    return inner_->getBounds(bounds);
+    if(inner_->hasBounds())
+    {
+        return inner_->getBounds(bounds);
+    }
+    return eNoError;
 }
 
 errc_t NLPProblem::evalGradient(const NLPVector& variables, NLPVector& grad) const

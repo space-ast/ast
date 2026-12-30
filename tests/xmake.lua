@@ -28,7 +28,7 @@ add_packages("gtest")
 -- 确保测试代码在运行时能找到libcurl库
 add_packages("libcurl", {links = {}})
 -- 插件相关测试需要对应的 AST_WITH_* 宏；插件运行时动态加载，这里只引入包、不链接
-add_packages("cpp-httplib", "duktape", "openvbs", {links = {}})
+add_packages("cpp-httplib", "duktape", "openvbs", "ipopt", {links = {}})
 
 -- 按工程实际解析到的包自动添加 AST_WITH_* 宏
 add_rules("ast.project_package_defines")
