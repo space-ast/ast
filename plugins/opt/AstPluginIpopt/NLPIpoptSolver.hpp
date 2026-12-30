@@ -27,11 +27,11 @@ AST_NAMESPACE_BEGIN
 
 
 /// @brief 非线性规划求解器 Ipopt
-class CNLPIpoptSolver : public NLPSolver
+class NLPIpoptSolver : public NLPSolver
 {
 public:
-    CNLPIpoptSolver() = default;
-    ~CNLPIpoptSolver() override = default;
+    NLPIpoptSolver() = default;
+    ~NLPIpoptSolver() override = default;
 
     /// @param prob 的非线性规划问题
     /// @param xopt 求解成功后输出最优变量

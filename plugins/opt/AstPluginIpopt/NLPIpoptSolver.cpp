@@ -65,7 +65,7 @@ errc_t aConvertIpoptStatus(Ipopt::ApplicationReturnStatus status)
 }
 
 /// @brief NLPProblem 到 Ipopt::TNLP 的适配器
-class CIpoptTNLP : public Ipopt::TNLP
+class IpoptTNLP : public Ipopt::TNLP
 {
 public:
     using Index = Ipopt::Index;
@@ -74,7 +74,7 @@ public:
     using IpoptData = Ipopt::IpoptData;
     using IpoptCalculatedQuantities = Ipopt::IpoptCalculatedQuantities;
 
-    explicit CIpoptTNLP(NLPProblem& problem)
+    explicit IpoptTNLP(NLPProblem& problem)
         : problem_(problem)
     {
     }
@@ -119,7 +119,7 @@ private:
     std::vector<double> xopt_{};
 };
 
-bool CIpoptTNLP::buildJacobianPattern()
+bool IpoptTNLP::buildJacobianPattern()
 {
     jacobiRows_.clear();
     jacobiCols_.clear();
@@ -175,7 +175,7 @@ bool CIpoptTNLP::buildJacobianPattern()
     return true;
 }
 
-bool CIpoptTNLP::get_nlp_info(Index& n, Index& m, Index& nnz_jac_g, Index& nnz_h_lag,
+bool IpoptTNLP::get_nlp_info(Index& n, Index& m, Index& nnz_jac_g, Index& nnz_h_lag,
                              IndexStyleEnum& index_style)
 {
     const errc_t rc = problem_.getInfo(info_);
@@ -210,7 +210,7 @@ bool CIpoptTNLP::get_nlp_info(Index& n, Index& m, Index& nnz_jac_g, Index& nnz_h
     return true;
 }
 
-bool CIpoptTNLP::get_bounds_info(Index n, Number* x_l, Number* x_u,
+bool IpoptTNLP::get_bounds_info(Index n, Number* x_l, Number* x_u,
                                  Index m, Number* g_l, Number* g_u)
 {
     NLPBounds bounds;
@@ -235,7 +235,7 @@ bool CIpoptTNLP::get_bounds_info(Index n, Number* x_l, Number* x_u,
     return true;
 }
 
-bool CIpoptTNLP::get_starting_point(Index n, bool init_x, Number* x,
+bool IpoptTNLP::get_starting_point(Index n, bool init_x, Number* x,
                                     bool init_z, Number* z_L, Number* z_U,
                                     Index m, bool init_lambda, Number* lambda)
 {
@@ -283,7 +283,7 @@ bool CIpoptTNLP::get_starting_point(Index n, bool init_x, Number* x,
     return true;
 }
 
-bool CIpoptTNLP::eval_f(Index n, const Number* x, bool /*new_x*/, Number& obj_value)
+bool IpoptTNLP::eval_f(Index n, const Number* x, bool /*new_x*/, Number& obj_value)
 {
     NLPVector variableView = aMakeView(x, static_cast<int>(n));
     NLPVector noConstraints;
@@ -296,7 +296,7 @@ bool CIpoptTNLP::eval_f(Index n, const Number* x, bool /*new_x*/, Number& obj_va
     return true;
 }
 
-bool CIpoptTNLP::eval_grad_f(Index n, const Number* x, bool /*new_x*/, Number* grad_f)
+bool IpoptTNLP::eval_grad_f(Index n, const Number* x, bool /*new_x*/, Number* grad_f)
 {
     // 未实现解析梯度时，由 Ipopt 的 gradient_approximation=finite-difference-values 处理，
     // 正常情况下不会进入本函数
@@ -317,7 +317,7 @@ bool CIpoptTNLP::eval_grad_f(Index n, const Number* x, bool /*new_x*/, Number* g
     return true;
 }
 
-bool CIpoptTNLP::eval_g(Index n, const Number* x, bool /*new_x*/, Index m, Number* g)
+bool IpoptTNLP::eval_g(Index n, const Number* x, bool /*new_x*/, Index m, Number* g)
 {
     NLPVector variableView = aMakeView(x, static_cast<int>(n));
     NLPVector constraintView = aMakeView(g, static_cast<int>(m));
@@ -330,7 +330,7 @@ bool CIpoptTNLP::eval_g(Index n, const Number* x, bool /*new_x*/, Index m, Numbe
     return true;
 }
 
-bool CIpoptTNLP::eval_jac_g(Index n, const Number* x, bool /*new_x*/, Index m, Index nele_jac,
+bool IpoptTNLP::eval_jac_g(Index n, const Number* x, bool /*new_x*/, Index m, Index nele_jac,
                             Index* iRow, Index* jCol, Number* values)
 {
     if (values == nullptr)
@@ -367,7 +367,7 @@ bool CIpoptTNLP::eval_jac_g(Index n, const Number* x, bool /*new_x*/, Index m, I
     return true;
 }
 
-bool CIpoptTNLP::eval_h(Index n, const Number* /*x*/, bool /*new_x*/, Number /*obj_factor*/,
+bool IpoptTNLP::eval_h(Index n, const Number* /*x*/, bool /*new_x*/, Number /*obj_factor*/,
                         Index /*m*/, const Number* /*lambda*/, bool /*new_lambda*/,
                         Index nele_hess, Index* iRow, Index* jCol, Number* values)
 {
@@ -393,7 +393,7 @@ bool CIpoptTNLP::eval_h(Index n, const Number* /*x*/, bool /*new_x*/, Number /*o
     return false;
 }
 
-void CIpoptTNLP::finalize_solution(SolverReturn /*status*/, Index n, const Number* x,
+void IpoptTNLP::finalize_solution(SolverReturn /*status*/, Index n, const Number* x,
                                    const Number* /*z_L*/, const Number* /*z_U*/, Index /*m*/,
                                    const Number* /*g*/, const Number* /*lambda*/,
                                    Number /*obj_value*/, const IpoptData* /*ip_data*/,
@@ -406,11 +406,11 @@ void CIpoptTNLP::finalize_solution(SolverReturn /*status*/, Index n, const Numbe
 
 } // namespace
 
-errc_t CNLPIpoptSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
+errc_t NLPIpoptSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
 {
     xopt.clear();
 
-    Ipopt::SmartPtr<CIpoptTNLP> nlp = new CIpoptTNLP(prob);
+    Ipopt::SmartPtr<IpoptTNLP> nlp = new IpoptTNLP(prob);
     Ipopt::SmartPtr<Ipopt::IpoptApplication> app = IpoptApplicationFactory();
 
     bool optionsOk = true;

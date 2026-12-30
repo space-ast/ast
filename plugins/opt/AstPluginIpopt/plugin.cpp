@@ -35,7 +35,7 @@ public:
     NLPSolver* create(StringView key) const override
     {
         if (key == "ipopt")
-            return new CNLPIpoptSolver();
+            return new NLPIpoptSolver();
         return nullptr;
     }
 };
