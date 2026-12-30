@@ -33,6 +33,8 @@ public:
 	decltype(&snoptproto::sninit_) sninit_{};
 	decltype(&snoptproto::snjac_)  snjac_{};
 	decltype(&snoptproto::snmema_) snmema_{};
+	decltype(&snoptproto::sngeti_) sngeti_{};
+	decltype(&snoptproto::sngetr_) sngetr_{};
 	decltype(&snoptproto::snseti_) snseti_{};
 	decltype(&snoptproto::snsetr_) snsetr_{};
 	decltype(&snoptproto::snset_)  snset_{};
@@ -86,4 +88,3 @@ AST_OPT_CAPI SnoptAPI* aSnopt_Get();
 
 
 AST_NAMESPACE_END
-

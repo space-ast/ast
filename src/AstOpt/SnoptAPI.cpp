@@ -74,6 +74,8 @@ errc_t SnoptAPI::load(StringView sharedLibPath)
     functions.sninit_ = decltype(&snoptproto::sninit_)(aGetProcAddress(library, A_STR(sninit_)));
     functions.snjac_  = decltype(&snoptproto::snjac_) (aGetProcAddress(library, A_STR(snjac_)));
     functions.snmema_ = decltype(&snoptproto::snmema_)(aGetProcAddress(library, A_STR(snmema_)));
+    functions.sngeti_ = decltype(&snoptproto::sngeti_)(aGetProcAddress(library, A_STR(sngeti_)));
+    functions.sngetr_ = decltype(&snoptproto::sngetr_)(aGetProcAddress(library, A_STR(sngetr_)));
     functions.snseti_ = decltype(&snoptproto::snseti_)(aGetProcAddress(library, A_STR(snseti_)));
     functions.snsetr_ = decltype(&snoptproto::snsetr_)(aGetProcAddress(library, A_STR(snsetr_)));
     functions.snset_  = decltype(&snoptproto::snset_) (aGetProcAddress(library, A_STR(snset_)));
@@ -136,4 +138,3 @@ SnoptAPI* aSnopt_Get()
 
 
 AST_NAMESPACE_END
-
