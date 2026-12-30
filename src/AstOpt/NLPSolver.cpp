@@ -22,6 +22,10 @@
  
 AST_NAMESPACE_BEGIN
  
+std::string NLPSolver::name() const 
+{
+    return typeid(*this).name(); 
+}
  
 AST_NAMESPACE_END
  
