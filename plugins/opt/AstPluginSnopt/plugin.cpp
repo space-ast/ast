@@ -38,7 +38,7 @@ public:
     {
         if (key == "snopt")
         {
-            if(auto api = aSnopt_Find())
+            if(aSnopt_Find())
                 return new NLPSnoptSolver();
             else
                 aWarning(_("未找到 SNOPT 动态库，无法创建 SNOPT 求解器"));
