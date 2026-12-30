@@ -21,6 +21,7 @@
 #pragma once
 
 #include "AstGlobal.h"
+#include <vector>
 
 AST_NAMESPACE_BEGIN
 
@@ -36,7 +37,9 @@ class VectorView
 public:
     VectorView() = default;
     ~VectorView() = default;
-
+    VectorView(T* data, size_t size) : data_(data), size_(size) {}
+    VectorView(std::vector<T>& vec) : data_(vec.data()), size_(vec.size()) {}
+    VectorView(const std::vector<T>& vec) : data_(vec.data()), size_(vec.size()) {}
 public:
     T operator[](size_t index) const { return data_[index]; }
     T& operator[](size_t index) { return data_[index]; }

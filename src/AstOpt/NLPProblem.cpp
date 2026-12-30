@@ -55,7 +55,7 @@ errc_t NLPProblem::getInfo(NLPInfo& info) const
     return inner_->getInfo(info);
 }
 
-errc_t NLPProblem::evalFitness(const NLPVector& variables, double* objective, NLPVector& constraints) const
+errc_t NLPProblem::evalFitness(NLPConstVector& variables, double* objective, NLPVector& constraints) const
 {
     if (!inner_)
         return eErrorNullPtr;
@@ -70,9 +70,7 @@ errc_t NLPProblem::evalObjective(int numVariables, const double* variables, doub
         return eErrorInvalidParam;
 
     // 约束视图为空：只计算目标函数值
-    NLPVector variableView;
-    variableView.data_ = const_cast<double*>(variables);
-    variableView.size_ = static_cast<size_t>(numVariables);
+    NLPConstVector variableView(variables, numVariables);
     NLPVector noConstraints{};
 
     return inner_->evalFitness(variableView, objective, noConstraints);
@@ -109,7 +107,7 @@ errc_t NLPProblem::getBounds(NLPBounds& bounds) const
     return eNoError;
 }
 
-errc_t NLPProblem::evalGradient(const NLPVector& variables, NLPVector& grad) const
+errc_t NLPProblem::evalGradient(NLPConstVector& variables, NLPVector& grad) const
 {
     if (!inner_)
         return eErrorNullPtr;
@@ -133,7 +131,7 @@ bool NLPProblem::hasJacobiSparsity() const
     return inner_ && inner_->hasJacobiSparsity();
 }
 
-errc_t NLPProblem::evalJacobi(const NLPVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const
+errc_t NLPProblem::evalJacobi(NLPConstVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const
 {
     if (!inner_)
         return eErrorNullPtr;

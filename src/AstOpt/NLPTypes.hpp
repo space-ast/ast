@@ -33,6 +33,7 @@ AST_NAMESPACE_BEGIN
 
 
 using NLPVector = VectorView<double>;
+using NLPConstVector = VectorView<const double>;
 
 
 /// @brief 非线性规划问题的维度信息

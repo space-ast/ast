@@ -42,7 +42,7 @@ public:
     /// @param objective 目标函数值，如果不需要输出目标函数值，则为 nullptr
     /// @param constraints 约束值，默认等式约束在前，不等式约束在后，等式约束默认期望值为 0，不等式约束默认上下界为 -∞ <= ineq <= 0，如果不需要输出约束值则为空
     /// @return 
-    virtual errc_t evalFitness(const NLPVector& variables, double* objective, NLPVector& constraints) const = 0;
+    virtual errc_t evalFitness(NLPConstVector& variables, double* objective, NLPVector& constraints) const = 0;
 
     /// @brief 获取问题的设计变量与约束的上下界
     virtual errc_t getBounds(NLPBounds& /*bounds*/) const {return eErrorNotImplemented;};
@@ -54,7 +54,7 @@ public:
     /// @param variables 优化变量
     /// @param grad 目标函数梯度
     /// @return 
-    virtual errc_t evalGradient(const NLPVector& /*variables*/, NLPVector& /*grad*/) const {return eErrorNotImplemented;};
+    virtual errc_t evalGradient(NLPConstVector& /*variables*/, NLPVector& /*grad*/) const {return eErrorNotImplemented;};
 
     /// @brief 是否实现了目标函数梯度计算接口
     virtual bool hasGradient() const { return false;}
@@ -69,7 +69,7 @@ public:
     /// @param variables 优化变量
     /// @param numConstraint 约束维度
     /// @param nzElemjacobi  jacobi矩阵非零元素
-    virtual errc_t evalJacobi(const NLPVector& /*variables*/, int /*numConstraint*/, int /*nnzJacobi*/, double* /*nzElemjacobi*/) const {return eErrorNotImplemented;};
+    virtual errc_t evalJacobi(NLPConstVector& /*variables*/, int /*numConstraint*/, int /*nnzJacobi*/, double* /*nzElemjacobi*/) const {return eErrorNotImplemented;};
 
     /// @brief 是否实现了雅可比矩阵计算接口
     virtual bool hasJacobi() const { return false;}

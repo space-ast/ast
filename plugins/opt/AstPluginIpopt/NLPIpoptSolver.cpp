@@ -37,15 +37,6 @@ namespace {
 
 static_assert(std::is_same<Ipopt::Number, double>::value, "要求 Ipopt 以 double 作为 Number 编译");
 
-/// @brief 由原始数组构造 NLPVector 视图
-NLPVector aMakeView(const double* data, int size)
-{
-    NLPVector view;
-    view.data_ = const_cast<double*>(data);
-    view.size_ = static_cast<size_t>(size);
-    return view;
-}
-
 /// @brief 将 Ipopt 的应用层返回状态转换为项目错误码
 errc_t aConvertIpoptStatus(Ipopt::ApplicationReturnStatus status)
 {
@@ -241,7 +232,7 @@ bool IpoptTNLP::get_starting_point(Index n, bool init_x, Number* x,
 {
     if (init_x)
     {
-        NLPVector variableView = aMakeView(x, static_cast<int>(n));
+        NLPVector variableView(x, n);
         bool gotInitialGuess = false;
         if (problem_.hasInitialGuess())
         {
@@ -285,7 +276,7 @@ bool IpoptTNLP::get_starting_point(Index n, bool init_x, Number* x,
 
 bool IpoptTNLP::eval_f(Index n, const Number* x, bool /*new_x*/, Number& obj_value)
 {
-    NLPVector variableView = aMakeView(x, static_cast<int>(n));
+    NLPConstVector variableView(x, n);
     NLPVector noConstraints;
     const errc_t rc = problem_.evalFitness(variableView, &obj_value, noConstraints);
     if (rc != eNoError)
@@ -306,8 +297,8 @@ bool IpoptTNLP::eval_grad_f(Index n, const Number* x, bool /*new_x*/, Number* gr
         return false;
     }
 
-    NLPVector variableView = aMakeView(x, static_cast<int>(n));
-    NLPVector gradView = aMakeView(grad_f, static_cast<int>(n));
+    NLPConstVector variableView(x, n);
+    NLPVector gradView(grad_f, n);
     const errc_t rc = problem_.evalGradient(variableView, gradView);
     if (rc != eNoError)
     {
@@ -319,8 +310,8 @@ bool IpoptTNLP::eval_grad_f(Index n, const Number* x, bool /*new_x*/, Number* gr
 
 bool IpoptTNLP::eval_g(Index n, const Number* x, bool /*new_x*/, Index m, Number* g)
 {
-    NLPVector variableView = aMakeView(x, static_cast<int>(n));
-    NLPVector constraintView = aMakeView(g, static_cast<int>(m));
+    NLPConstVector variableView(x, n);
+    NLPVector constraintView(g, m);
     const errc_t rc = problem_.evalFitness(variableView, nullptr, constraintView);
     if (rc != eNoError)
     {
@@ -357,8 +348,8 @@ bool IpoptTNLP::eval_jac_g(Index n, const Number* x, bool /*new_x*/, Index m, In
         return false;
     }
 
-    NLPVector variableView = aMakeView(x, static_cast<int>(n));
-    const errc_t rc = problem_.evalJacobi(variableView, static_cast<int>(m), static_cast<int>(nele_jac), values);
+    NLPConstVector variableView(x, n);
+    const errc_t rc = problem_.evalJacobi(variableView, m, nele_jac, values);
     if (rc != eNoError)
     {
         aError(_("计算雅可比矩阵失败，错误码: %d"), rc);

@@ -49,14 +49,6 @@ using snoptproto::integer;
 using snoptproto::doublereal;
 using snoptproto::ftnlen;
 
-/// @brief 由原始数组构造 NLPVector 视图
-NLPVector makeView(double* data, int size)
-{
-    NLPVector view;
-    view.data_ = data;
-    view.size_ = static_cast<size_t>(size);
-    return view;
-}
 
 /// @brief usrfun 回调需要的上下文
 struct SnoptContext
@@ -87,12 +79,12 @@ int SnoptUsrFun(integer* status, integer* n, doublereal x[],
 
     auto* context = reinterpret_cast<SnoptContext*>(cu);
     NLPProblem* problem = context->problem;
-    NLPVector variableView = makeView(x, context->numVariable);
+    NLPConstVector variableView(x, context->numVariable);
 
     if (*needF > 0)
     {
         double objective = 0.0;
-        NLPVector constraintView = makeView(F + 1, context->numConstraint);
+        NLPVector constraintView(F + 1, context->numConstraint);
         const errc_t rc = problem->evalFitness(variableView, &objective, constraintView);
         if (rc != eNoError)
         {
@@ -107,7 +99,7 @@ int SnoptUsrFun(integer* status, integer* n, doublereal x[],
     {
         if (problem->hasGradient())
         {
-            NLPVector gradView = makeView(G, context->numVariable);
+            NLPVector gradView(G, context->numVariable);
             const errc_t rc = problem->evalGradient(variableView, gradView);
             if (rc != eNoError)
             {
@@ -371,14 +363,10 @@ errc_t Snopt::solve(std::vector<double>& xopt)
     std::vector<double> flow(static_cast<size_t>(nf));
     std::vector<double> fupp(static_cast<size_t>(nf));
     NLPBounds bounds;
-    bounds.variable().lower().data_ = xlow.data();
-    bounds.variable().lower().size_ = static_cast<size_t>(n);
-    bounds.variable().upper().data_ = xupp.data();
-    bounds.variable().upper().size_ = static_cast<size_t>(n);
-    bounds.constraint().lower().data_ = flow.data() + 1;
-    bounds.constraint().lower().size_ = static_cast<size_t>(m);
-    bounds.constraint().upper().data_ = fupp.data() + 1;
-    bounds.constraint().upper().size_ = static_cast<size_t>(m);
+    bounds.variable().lower() = xlow;
+    bounds.variable().upper() = xupp;
+    bounds.constraint().lower() = {flow.data() + 1, static_cast<size_t>(m)};
+    bounds.constraint().upper() = {fupp.data() + 1, static_cast<size_t>(m)};
     rc = prob.getBounds(bounds);
     if (rc != eNoError)
     {
@@ -393,7 +381,7 @@ errc_t Snopt::solve(std::vector<double>& xopt)
     bool gotInitialGuess = false;
     if (prob.hasInitialGuess())
     {
-        NLPVector variableView = makeView(x.data(), n);
+        NLPVector variableView{x};
         gotInitialGuess = (prob.getInitialGuess(variableView) == eNoError);
     }
     if (!gotInitialGuess)

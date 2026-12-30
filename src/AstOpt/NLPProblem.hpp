@@ -39,14 +39,14 @@ public:
     NLPProblem(INLPProblem* inner);
     ~NLPProblem();
     errc_t getInfo(NLPInfo& info) const;
-    errc_t evalFitness(const NLPVector& variables, double* objective, NLPVector& constraints) const;
+    errc_t evalFitness(NLPConstVector& variables, double* objective, NLPVector& constraints) const;
     errc_t evalObjective(int numVariables, const double* variables, double* objective) const;
     errc_t getBounds(NLPBounds& bounds) const;
-    errc_t evalGradient(const NLPVector& variables, NLPVector& grad) const;
+    errc_t evalGradient(NLPConstVector& variables, NLPVector& grad) const;
     bool hasGradient() const;
     errc_t getJacobiSparsity(NLPJacInfo& info) const;
     bool hasJacobiSparsity() const;
-    errc_t evalJacobi(const NLPVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const;
+    errc_t evalJacobi(NLPConstVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const;
     bool hasJacobi() const;
     errc_t getInitialGuess(NLPVector& variables) const;
     bool hasInitialGuess() const;

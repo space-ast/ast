@@ -42,16 +42,16 @@ public:
     ~SimpleOptProblem() override = default;
 
     errc_t getInfo(NLPInfo& info) const override;
-    errc_t evalFitness(const NLPVector& variables, double* objective, NLPVector& constraints) const override;
+    errc_t evalFitness(NLPConstVector& variables, double* objective, NLPVector& constraints) const override;
     errc_t getBounds(NLPBounds& bounds) const override;
     bool hasBounds() const override { return true;}
 
-    errc_t evalGradient(const NLPVector& variables, NLPVector& grad) const override;
+    errc_t evalGradient(NLPConstVector& variables, NLPVector& grad) const override;
     bool hasGradient() const override { return true; }
 
     errc_t getJacobiSparsity(NLPJacInfo& info) const override;
     bool hasJacobiSparsity() const override { return true; }
-    errc_t evalJacobi(const NLPVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const override;
+    errc_t evalJacobi(NLPConstVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const override;
     bool hasJacobi() const override { return true; }
 
     errc_t getInitialGuess(NLPVector& variables) const override;
@@ -67,7 +67,7 @@ errc_t SimpleOptProblem::getInfo(NLPInfo& info) const
     return eNoError;
 }
 
-errc_t SimpleOptProblem::evalFitness(const NLPVector& variables, double* objective, NLPVector& constraints) const
+errc_t SimpleOptProblem::evalFitness(NLPConstVector& variables, double* objective, NLPVector& constraints) const
 {
     const double x1 = variables[0];
     const double x2 = variables[1];
@@ -99,7 +99,7 @@ errc_t SimpleOptProblem::getBounds(NLPBounds& bounds) const
     return eNoError;
 }
 
-errc_t SimpleOptProblem::evalGradient(const NLPVector& variables, NLPVector& grad) const
+errc_t SimpleOptProblem::evalGradient(NLPConstVector& variables, NLPVector& grad) const
 {
     const double x2 = variables[1];
 
@@ -124,7 +124,7 @@ errc_t SimpleOptProblem::getJacobiSparsity(NLPJacInfo& info) const
     return eNoError;
 }
 
-errc_t SimpleOptProblem::evalJacobi(const NLPVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const
+errc_t SimpleOptProblem::evalJacobi(NLPConstVector& variables, int numConstraint, int nnzJacobi, double* nzElemjacobi) const
 {
     // 稀疏模式见 getJacobiSparsity：第 0 个元素为 d g1 / d x1，第 1 个元素为 d g1 / d x2
     const double x1 = variables[0];
