@@ -514,8 +514,11 @@ errc_t Snopt::solve(std::vector<double>& xopt)
     integer nfname = 1;
     integer objRow = 1;             // 目标函数在 F 中的行号（1-based）
     double objAdd = 0.0;
-    char probName[] = "SPACEOPT";
-    integer probNameLen = static_cast<integer>(sizeof(probName) - 1);
+    std::string& name = info.name();
+    if(name.size() < 8)
+        name.append(8, ' ');
+    char* probName = const_cast<char*>(name.c_str());
+    integer probNameLen = static_cast<integer>(name.size());
     char xnames[8] = {};
     char fnames[8] = {};
     integer xnamesLen = static_cast<integer>(sizeof(xnames));

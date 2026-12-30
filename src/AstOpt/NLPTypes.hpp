@@ -23,6 +23,7 @@
 #include "AstGlobal.h"
 #include "AstMath/VectorView.hpp"
 #include <vector>
+#include <string>
 
 AST_NAMESPACE_BEGIN
 
@@ -66,15 +67,17 @@ public:
         return numConstraintIneq_;
     }
 
+    std::string& name(){return name_;}
     int& numVariable(){return numVariable_;}
     int& numConstraintEq(){return numConstraintEq_;}
     int& numConstraintIneq(){return numConstraintIneq_;}
     int& numObjective(){return numObjective_;}
 public:
-    int  numVariable_{ 0 };           // 优化变量的维度，默认为0
-    int  numObjective_{ 0 };          // 优化目标的维度，默认为0
-    int  numConstraintEq_{ 0 };       // 等式约束的维度，默认为0
-    int  numConstraintIneq_{ 0 };     // 不等式约束维度，默认为0
+    std::string name_{};              ///< 问题名称
+    int  numVariable_{ 0 };           ///< 优化变量的维度，默认为0
+    int  numObjective_{ 0 };          ///< 优化目标的维度，默认为0
+    int  numConstraintEq_{ 0 };       ///< 等式约束的维度，默认为0
+    int  numConstraintIneq_{ 0 };     ///< 不等式约束维度，默认为0
 };
 
 
