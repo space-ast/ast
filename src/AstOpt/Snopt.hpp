@@ -75,6 +75,7 @@ private:
     long int    lenrw_{};               /// 实数工作区长度（元素个数，须满足 lenrw_ >= 500）
 };
 
+using NLPSnoptSolver = Snopt;
 
 /*! @} */
 
