@@ -85,8 +85,8 @@ public:
 class NLPJacInfo
 {
 public:
-    std::vector<int> idxVariable_;       // 变量索引，从0开始
-    std::vector<int> idxConstraint_;     // 约束索引，从0开始
+    std::vector<int> idxVariable_{};       ///< 变量索引，从0开始
+    std::vector<int> idxConstraint_{};     ///< 约束索引，从0开始
 };
 
 /// @brief 非线性规划问题的向量上下界
@@ -99,8 +99,8 @@ public:
     const NLPVector& vector() const {return lower_;}
     const NLPVector& upper() const {return upper_;}
 public:
-    NLPVector lower_;
-    NLPVector upper_;
+    NLPVector lower_{};
+    NLPVector upper_{};
 };
 
 /// @brief 非线性规划问题的上下界值
@@ -110,8 +110,8 @@ public:
     NLPVectorBounds& variable(){return variable_;}
     NLPVectorBounds& constraint(){return constraint_;}
 public:
-    NLPVectorBounds variable_;        // 优化变量的上下界，不设置则默认是  -∞ <= variable <= +∞
-    NLPVectorBounds constraint_;      // 约束上下界，默认等式约束在前，不等式约束在后，等式约束默认期望值为 0，不等式约束默认上下界为 -∞ <= ineq <= 0
+    NLPVectorBounds variable_{};        ///< 优化变量的上下界，不设置则默认是  -∞ <= variable <= +∞
+    NLPVectorBounds constraint_{};      ///< 约束上下界，默认等式约束在前，不等式约束在后，等式约束默认期望值为 0，不等式约束默认上下界为 -∞ <= ineq <= 0
 };
 
 /// @brief 非线性规划问题输入
@@ -121,7 +121,7 @@ public:
     NLPVector& variable(){return variable_;}
     const NLPVector& variable() const {return variable_;}
 public:
-    NLPVector variable_;
+    NLPVector variable_{};
 };
 
 /// @brief 非线性规划问题输出
@@ -131,8 +131,8 @@ public:
     NLPVector& objective(){return objective_;}
     NLPVector& constraint(){return constraint_;}
 public:
-    NLPVector objective_;
-    NLPVector constraint_;
+    NLPVector objective_{};
+    NLPVector constraint_{};
 };
 
 

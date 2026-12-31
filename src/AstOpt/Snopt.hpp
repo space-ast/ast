@@ -64,6 +64,7 @@ private:
     /// @param lenrw 实数工作区长度（元素个数，须满足 lenrw >= 500）
     void reserve(integer lencw, integer leniw, integer lenrw);
 private:
+    A_DISABLE_COPY(Snopt);
     bool        initialized_{false};    /// 工作区是否已初始化成功
     bool        verbose_{false};        /// 是否输出 SNOPT 详细信息
     SnoptAPI*   api_{};                 /// SNOPT 动态库接口（非拥有指针）

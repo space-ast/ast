@@ -48,6 +48,7 @@ public:
     errc_t solve(NLPProblem& prob, std::vector<double>& xopt) override;
 
 private:
+    A_DISABLE_COPY(NLPIpoptSolver);
 #ifdef AST_WITH_IPOPT
     Ipopt::SmartPtr<Ipopt::IpoptApplication> app_{};
 #endif
