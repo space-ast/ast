@@ -14,6 +14,7 @@ add_packages("cspice")
 add_packages("openmp")
 add_packages("gtest")
 add_packages("ipopt")
+add_packages("nlopt")
 
 -- 按工程实际解析到的包自动添加 AST_WITH_* 宏
 add_rules("ast.project_package_defines")
