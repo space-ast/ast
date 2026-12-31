@@ -22,6 +22,9 @@
 
 #include "AstGlobal.h"
 #include "AstOpt/NLPSolver.hpp"
+#ifdef AST_WITH_IPOPT
+#include "IpIpoptApplication.hpp"
+#endif
 
 AST_NAMESPACE_BEGIN
 
@@ -30,12 +33,25 @@ AST_NAMESPACE_BEGIN
 class NLPIpoptSolver : public NLPSolver
 {
 public:
-    NLPIpoptSolver() = default;
-    ~NLPIpoptSolver() override = default;
+    NLPIpoptSolver();
+    ~NLPIpoptSolver() override;
+
+    std::string name() const override;
+    errc_t setVerbose(bool verbose) override;
+    errc_t setOptionInt(StringView option, int value) override;
+    errc_t getOptionInt(StringView option, int& value) override;
+    errc_t setOptionReal(StringView option, double value) override;
+    errc_t getOptionReal(StringView option, double& value) override;
 
     /// @param prob 的非线性规划问题
     /// @param xopt 求解成功后输出最优变量
     errc_t solve(NLPProblem& prob, std::vector<double>& xopt) override;
+
+private:
+#ifdef AST_WITH_IPOPT
+    Ipopt::SmartPtr<Ipopt::IpoptApplication> app_{};
+#endif
+    bool initialized_{false};
 };
 
 AST_NAMESPACE_END

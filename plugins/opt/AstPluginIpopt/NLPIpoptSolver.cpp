@@ -397,40 +397,109 @@ void IpoptTNLP::finalize_solution(SolverReturn /*status*/, Index n, const Number
 
 } // namespace
 
+NLPIpoptSolver::NLPIpoptSolver()
+    : app_(IpoptApplicationFactory())
+{
+    // 默认静默，可通过 setVerbose(true) 或 print_level 选项开启输出
+    if (IsValid(app_))
+    {
+        app_->Options()->SetIntegerValue("print_level", 0);
+        // sb 是 Ipopt 的隐藏选项，用于跳过 Ipopt 版权 banner
+        app_->Options()->SetStringValue("sb", "yes");
+    }
+}
+
+NLPIpoptSolver::~NLPIpoptSolver() = default;
+
+std::string NLPIpoptSolver::name() const
+{
+    return "ipopt";
+}
+
+errc_t NLPIpoptSolver::setVerbose(bool verbose)
+{
+    if (!IsValid(app_))
+        return eErrorNotInit;
+    return app_->Options()->SetIntegerValue("print_level", verbose ? 5 : 0)
+               ? eNoError : eErrorInvalidParam;
+}
+
+errc_t NLPIpoptSolver::setOptionInt(StringView option, int value)
+{
+    if (option.empty() || !IsValid(app_))
+        return eErrorInvalidParam;
+    const std::string name(option);
+    return app_->Options()->SetIntegerValue(name, static_cast<Ipopt::Index>(value))
+               ? eNoError : eErrorInvalidParam;
+}
+
+errc_t NLPIpoptSolver::getOptionInt(StringView option, int& value)
+{
+    if (option.empty() || !IsValid(app_))
+        return eErrorInvalidParam;
+    const std::string name(option);
+    Ipopt::Index indexValue = 0;
+    if (!app_->Options()->GetIntegerValue(name, indexValue, ""))
+        return eErrorNotFound;
+    value = static_cast<int>(indexValue);
+    return eNoError;
+}
+
+errc_t NLPIpoptSolver::setOptionReal(StringView option, double value)
+{
+    if (option.empty() || !IsValid(app_))
+        return eErrorInvalidParam;
+    const std::string name(option);
+    return app_->Options()->SetNumericValue(name, static_cast<Ipopt::Number>(value))
+               ? eNoError : eErrorInvalidParam;
+}
+
+errc_t NLPIpoptSolver::getOptionReal(StringView option, double& value)
+{
+    if (option.empty() || !IsValid(app_))
+        return eErrorInvalidParam;
+    const std::string name(option);
+    Ipopt::Number numberValue = 0.0;
+    if (!app_->Options()->GetNumericValue(name, numberValue, ""))
+        return eErrorNotFound;
+    value = static_cast<double>(numberValue);
+    return eNoError;
+}
+
 errc_t NLPIpoptSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
 {
     xopt.clear();
+    if (!IsValid(app_))
+        return eErrorNotInit;
 
     Ipopt::SmartPtr<IpoptTNLP> nlp = new IpoptTNLP(prob);
-    Ipopt::SmartPtr<Ipopt::IpoptApplication> app = IpoptApplicationFactory();
 
+    Ipopt::SmartPtr<Ipopt::OptionsList> options = app_->Options();
+    const char* gradientApproximation = prob.hasGradient() ? "exact" : "finite-difference-values";
+    const char* jacobianApproximation = prob.hasJacobi() ? "exact" : "finite-difference-values";
     bool optionsOk = true;
     // 当前 INLPProblem 接口没有 Hessian，使用 Ipopt 的 limited-memory 拟牛顿近似
-    optionsOk = app->Options()->SetStringValue("hessian_approximation", "limited-memory") && optionsOk;
-    if (!prob.hasGradient())
-    {
-        optionsOk = app->Options()->SetStringValue("gradient_approximation", "finite-difference-values")
-                    && optionsOk;
-    }
-    if (!prob.hasJacobi())
-    {
-        optionsOk = app->Options()->SetStringValue("jacobian_approximation", "finite-difference-values")
-                    && optionsOk;
-    }
+    optionsOk &= options->SetStringValue("hessian_approximation", "limited-memory");
+    optionsOk &= options->SetStringValue("gradient_approximation", gradientApproximation);
+    optionsOk &= options->SetStringValue("jacobian_approximation", jacobianApproximation);
     if (!optionsOk)
     {
         aError(_("设置 Ipopt 选项失败：当前 Ipopt 版本可能不支持梯度/雅可比有限差分选项"));
         return eErrorUnsupported;
     }
 
-    Ipopt::ApplicationReturnStatus status = app->Initialize();
-    if (status != Ipopt::Solve_Succeeded)
+    if (!initialized_)
     {
-        aError(_("初始化 Ipopt 失败，返回状态码: %d"), static_cast<int>(status));
-        return aConvertIpoptStatus(status);
+        Ipopt::ApplicationReturnStatus initStatus = app_->Initialize();
+        if (initStatus != Ipopt::Solve_Succeeded)
+        {
+            aError(_("初始化 Ipopt 失败，返回状态码: %d"), static_cast<int>(initStatus));
+            return aConvertIpoptStatus(initStatus);
+        }
+        initialized_ = true;
     }
 
-    status = app->OptimizeTNLP(nlp);
+    Ipopt::ApplicationReturnStatus status = app_->OptimizeTNLP(nlp);
     if (status == Ipopt::Solve_Succeeded || status == Ipopt::Solved_To_Acceptable_Level)
     {
         xopt = nlp->optimalVariables();
@@ -444,4 +513,3 @@ errc_t NLPIpoptSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
 AST_NAMESPACE_END
 
 #endif
-
