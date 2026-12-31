@@ -23,7 +23,7 @@
 #include "AstUtil/Logger.hpp"
 #include "AstOpt/NLPSolverProvider.hpp"
 #include "AstOpt/SnoptAPI.hpp"
-#include "NLPSnoptSolver.hpp"
+#include "AstOpt/Snopt.hpp"
 
 AST_USING_NAMESPACE
 
@@ -39,7 +39,7 @@ public:
         if (key == "snopt")
         {
             if(aSnopt_Find())
-                return new NLPSnoptSolver();
+                return new Snopt();
             else
                 aWarning(_("未找到 SNOPT 动态库，无法创建 SNOPT 求解器"));
         }

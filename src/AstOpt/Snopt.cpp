@@ -222,8 +222,7 @@ const char* Snopt::InfoMessage(long int info)
     }
 }
 
-Snopt::Snopt(NLPProblem &problem)
-    :problem_{problem}
+Snopt::Snopt()
 {
     init();
 }
@@ -265,6 +264,21 @@ void Snopt::reserve(integer lencw, integer leniw, integer lenrw)
         this->lenrw_ = lenrw;
         setOptionInt("Total real workspace", static_cast<int>(lenrw));
     }
+}
+
+std::string Snopt::name() const
+{
+    return "snopt";
+}
+
+errc_t Snopt::setVerbose(bool verbose)
+{
+    verbose_ = verbose;
+    if (!initialized_ || !api_ || !api_->isLoaded())
+        return eError;
+    setOptionInt("Print file", verbose ? 6 : 0);
+    setOptionInt("Summary file", verbose ? 6 : 0);
+    return eNoError;
 }
 
 errc_t Snopt::setOptionInt(StringView option, int value)
@@ -329,13 +343,12 @@ errc_t Snopt::getOptionReal(StringView option, double& value)
     return eNoError;
 }
 
-errc_t Snopt::solve(std::vector<double>& xopt)
+errc_t Snopt::solve(NLPProblem& prob, std::vector<double>& xopt)
 {
     xopt.clear();
     if (!initialized_ || !api_ || !api_->isLoaded())
         return eErrorNotInit;
 
-    NLPProblem& prob = problem_;
     NLPInfo info;
     errc_t rc = prob.getInfo(info);
     if (rc != eNoError)
@@ -457,19 +470,18 @@ errc_t Snopt::solve(std::vector<double>& xopt)
     }
     const long int neG = static_cast<long int>(iGfun.size());
     const long int lenG = neG;
-
     {
         // 按实际的 neG 重新估算工作区需求并扩容
-        long int nxname = 1;
-        long int nfname = 1;
-        long int nfMemo = nf;
-        long int nMemo = static_cast<long int>(n);
-        long int nea = 0;
-        long int neg = neG;
-        long int memoInfo = 0;
-        long int mincw = lencw_;
-        long int miniw = leniw_;
-        long int minrw = lenrw_;
+        long int nxname = 1;                                        // 变量名数量；1 表示不提供变量名（使用通用名），否则应为 n
+        long int nfname = 1;                                        // 问题函数名数量；1 表示不提供函数名（使用通用名），否则应为 nf
+        long int nfMemo = nf;                                       // 问题函数 F 的维数，包含目标函数和全部约束（nf > 0）
+        long int nMemo = static_cast<long int>(n);                  // 变量个数 n（矩阵 A、G 的列数，n > 0）
+        long int nea = 0;                                           // 线性部分 A 的非零元个数；-1 表示尚未确定（用于内存估算）
+        long int neg = neG;                                         // 非线性部分 G 的非零元个数；-1 表示尚未确定（仅用于内存估算）
+        long int memoInfo = 0;                                      // snmema_ 返回状态：104 成功并给出估计；81 工作区长度不足 500
+        long int mincw = lencw_;                                    // 估计所需的最小字符工作区长度（单位：8 字符块）
+        long int miniw = leniw_;                                    // 估计所需的最小整数工作区长度（元素个数）
+        long int minrw = lenrw_;                                    // 估计所需的最小实数工作区长度（元素个数）
         long int cwlen = 8 * lencw_;
         api_->snmema_(&memoInfo, &nfMemo, &nMemo, &nxname, &nfname, &nea, &neg,
                       &mincw, &miniw, &minrw,
@@ -568,22 +580,12 @@ errc_t Snopt::solve(std::vector<double>& xopt)
 errc_t Snopt::init()
 {
     initialized_ = false;
-    api_ = nullptr;
-    NLPInfo probinfo;
-    errc_t rc = problem_.getInfo(probinfo);
-    if (rc != eNoError)
-    {
-        aError(_("获取非线性规划问题维度信息失败"));
-        return rc;
-    }
-
-    SnoptAPI* api = aSnopt_Find();
-    if (!api)
+    api_ = aSnopt_Find();
+    if (!api_)
     {
         aError(_("无法加载 SNOPT 动态库"));
         return eErrorNotFound;
     }
-    api_ = api;
 
     // 允许重复初始化，先释放旧的工作区
     delete[] cw_;
@@ -600,29 +602,11 @@ errc_t Snopt::init()
     iw_ = new long int[leniw_];
     rw_ = new double[lenrw_];
 
-    // 初始化 SNOPT：Print 文件静默，Summary 输出到标准输出
-    long int iprint = 0;                                                // Print 文件单元号；<=0 时不输出 Print 文件（典型值 9）
-    long int isumm = 6;                                                 // Summary 文件单元号；6 为标准输出，<=0 时不输出 Summary 文件
+    // 初始化 SNOPT：详细输出时 Print/Summary 都写到标准输出，否则完全静默
+    long int iprint = verbose_ ? 6 : 0;                                 // Print 文件单元号；<=0 时不输出 Print 文件
+    long int isumm = verbose_ ? 6 : 0;                                  // Summary 文件单元号；6 为标准输出，<=0 时不输出 Summary 文件
     long int cwlen = 8 * lencw_;                                        // cw_ 的字符总长度，作为 Fortran 字符串长度参数传入
-    api->sninit_(&iprint, &isumm, cw_, &lencw_, iw_, &leniw_, rw_, &lenrw_, cwlen);
-
-    // 根据问题规模估算所需的最小工作区。
-    // nF、n、nxname、nFname、neA、neG 的定义与 snOptA 的对应参数相同
-    long int n  = static_cast<long int>(probinfo.getNumVariable());     // 变量个数 n（矩阵 A、G 的列数，n > 0）
-    long int nf = static_cast<long int>(probinfo.getNumObjConstr());    // 问题函数 F 的维数，包含目标函数和全部约束（nf > 0）
-    long int nxname = 1;                                                // 变量名数量；1 表示不提供变量名（使用通用名），否则应为 n
-    long int nfname = 1;                                                // 问题函数名数量；1 表示不提供函数名（使用通用名），否则应为 nf
-    long int neA = -1;                                                  // 线性部分 A 的非零元个数；-1 表示尚未确定（仅用于内存估算）
-    long int neG = -1;                                                  // 非线性部分 G 的非零元个数；-1 表示尚未确定（仅用于内存估算）
-    long int info = 0;                                                  // snmema_ 返回状态：104 成功并给出估计；81 工作区长度不足 500
-    long int mincw = lencw_;                                            // 估计所需的最小字符工作区长度（单位：8 字符块）
-    long int miniw = leniw_;                                            // 估计所需的最小整数工作区长度（元素个数）
-    long int minrw = lenrw_;                                            // 估计所需的最小实数工作区长度（元素个数）
-    api->snmema_(&info, &nf, &n, &nxname, &nfname, &neA, &neG,
-                 &mincw, &miniw, &minrw,
-                 cw_, &lencw_, iw_, &leniw_, rw_, &lenrw_, cwlen);
-
-    reserve(mincw, miniw, minrw);
+    api_->sninit_(&iprint, &isumm, cw_, &lencw_, iw_, &leniw_, rw_, &lenrw_, cwlen);
 
     initialized_ = true;
     return eNoError;

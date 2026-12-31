@@ -39,33 +39,32 @@ public:
     virtual errc_t solve(NLPProblem& prob, std::vector<double>& xopt) = 0;
 
     /// @brief 设置是否输出详细信息
-    virtual errc_t setVerbose(bool verbose) {return eErrorUnsupported; };
+    virtual errc_t setVerbose(bool verbose);
 
     /// @brief 设置整数选项
     /// @param option 选项名称
     /// @param value 选项值
-    virtual errc_t setOptionInt(StringView option, int value) {return eErrorUnsupported; };
+    virtual errc_t setOptionInt(StringView option, int value);
 
     /// @brief 获取整数选项
     /// @param option 选项名称
     /// @param value 选项值
-    virtual errc_t getOptionInt(StringView option, int& value) {return eErrorUnsupported; };
+    virtual errc_t getOptionInt(StringView option, int& value);
 
     /// @brief 设置实数选项
     /// @param option 选项名称
     /// @param value 选项值
-    virtual errc_t setOptionReal(StringView option, double value) {return eErrorUnsupported; };
+    virtual errc_t setOptionReal(StringView option, double value);
     
     /// @brief 获取实数选项
     /// @param option 选项名称
     /// @param value 选项值
-    virtual errc_t getOptionReal(StringView option, double& value) {return eErrorUnsupported; };
+    virtual errc_t getOptionReal(StringView option, double& value);
 };
 
  
 AST_NAMESPACE_END
  
-
 
 
 

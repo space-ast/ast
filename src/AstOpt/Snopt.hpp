@@ -22,6 +22,7 @@
 
 #include "AstGlobal.h"
 #include "AstUtil/StringView.hpp"
+#include "NLPSolver.hpp"
 #include <vector>
 
 AST_NAMESPACE_BEGIN
@@ -35,22 +36,25 @@ class NLPProblem;
 class SnoptAPI;
 
 /// @brief SNOPT 求解器接口
-class AST_OPT_API Snopt
+class AST_OPT_API Snopt final : public NLPSolver
 {
 public:
-    Snopt(NLPProblem& problem);
+    Snopt();
     ~Snopt();
     using integer = long int;
     using doublereal = double;
 public:
     /// @brief 获取 SNOPT 退出码对应的说明
     static const char* InfoMessage(long int info);
-    
-    errc_t solve(std::vector<double>& xopt);
-    errc_t setOptionInt (StringView option, int value);
-    errc_t setOptionReal(StringView option, double value);
-    errc_t getOptionInt(StringView option, int& value);
-    errc_t getOptionReal(StringView option, double& value);
+
+    /// @brief 设置是否输出 SNOPT 详细信息
+    std::string name() const override;
+    errc_t solve(NLPProblem& problem, std::vector<double>& xopt) override;
+    errc_t setVerbose(bool verbose) override;
+    errc_t setOptionInt (StringView option, int value) override;
+    errc_t setOptionReal(StringView option, double value) override;
+    errc_t getOptionInt(StringView option, int& value) override;
+    errc_t getOptionReal(StringView option, double& value) override;
 private:
     errc_t init();
 
@@ -60,8 +64,8 @@ private:
     /// @param lenrw 实数工作区长度（元素个数，须满足 lenrw >= 500）
     void reserve(integer lencw, integer leniw, integer lenrw);
 private:
-    NLPProblem& problem_;               /// 非线性规划问题
     bool        initialized_{false};    /// 工作区是否已初始化成功
+    bool        verbose_{false};        /// 是否输出 SNOPT 详细信息
     SnoptAPI*   api_{};                 /// SNOPT 动态库接口（非拥有指针）
     char*       cw_{};                  /// 字符工作区，共 8*lencw_ 个字符（SNOPT 按 8 字符一块使用）
     long int*   iw_{};                  /// 整数工作区，共 leniw_ 个元素
