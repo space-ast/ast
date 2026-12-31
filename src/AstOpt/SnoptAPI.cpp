@@ -47,7 +47,7 @@ errc_t SnoptAPI::load()
     if(isLoaded())
         return eNoError;
     std::vector<std::string> dirpaths {std::string(), aLibDir(), fs::current_path()};
-    char* libnames[] = {AST_SNOPT_LIB_NAME, AST_SNOPT_LIB_NAME_ALT};
+    const char* libnames[] = {AST_SNOPT_LIB_NAME, AST_SNOPT_LIB_NAME_ALT};
     for (auto libname : libnames)
     {
         for (auto dirpath : dirpaths)
