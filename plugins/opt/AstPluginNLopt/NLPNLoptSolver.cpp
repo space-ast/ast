@@ -45,6 +45,11 @@ struct NLoptContext;
 /// @brief NLopt 侧的一条约束行：result = sign * c[index] + offset
 struct NLoptConstraintRow
 {
+    NLoptConstraintRow(size_t index, int sign, double offset)
+        : index_(index), sign_(sign), offset_(offset)
+    {
+    }
+
     size_t index_{0};     ///< 原问题中的约束索引（从0开始）
     int sign_{1};         ///< 原约束的符号：+1 或 -1
     double offset_{0.0};  ///< 常量偏移
@@ -53,6 +58,11 @@ struct NLoptConstraintRow
 /// @brief NLopt 约束梯度矩阵的一个非零元
 struct NLoptJacobiEntry
 {
+    NLoptJacobiEntry(size_t row, size_t column, size_t index, int sign)
+        : row_(row), column_(column), index_(index), sign_(sign)
+    {
+    }
+
     size_t row_{0};      ///< 本组 NLopt 约束梯度中的行号
     size_t column_{0};   ///< 变量列号
     size_t index_{0};    ///< 原问题 evalJacobi 输出中的非零元下标
