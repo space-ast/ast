@@ -107,6 +107,11 @@ errc_t NLPProblem::getBounds(NLPBounds& bounds) const
     return eNoError;
 }
 
+bool NLPProblem::hasBounds() const
+{
+    return inner_ && inner_->hasBounds();
+}
+
 errc_t NLPProblem::evalGradient(NLPConstVector& variables, NLPVector& grad) const
 {
     if (!inner_)

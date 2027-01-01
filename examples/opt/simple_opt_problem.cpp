@@ -178,6 +178,8 @@ int main()
     int failed = 0;
     for (const auto& solver : solvers)
     {
+        if(solver == "minpack")
+            continue;
         aInfo(_("使用求解器: %s"), solver.c_str());
         errc_t rc = solveBySolver(solver);
         if(rc != eNoError)

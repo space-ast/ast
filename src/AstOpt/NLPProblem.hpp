@@ -42,6 +42,7 @@ public:
     errc_t evalFitness(NLPConstVector& variables, double* objective, NLPVector& constraints) const;
     errc_t evalObjective(int numVariables, const double* variables, double* objective) const;
     errc_t getBounds(NLPBounds& bounds) const;
+    bool hasBounds() const;
     errc_t evalGradient(NLPConstVector& variables, NLPVector& grad) const;
     bool hasGradient() const;
     errc_t getJacobiSparsity(NLPJacInfo& info) const;
