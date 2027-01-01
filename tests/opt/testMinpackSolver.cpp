@@ -28,12 +28,16 @@ public:
     int numObjective{0};
     int numConstraintEq{0};
     int numConstraintIneq{0};
+    errc_t infoError{eNoError};
+    errc_t initialGuessError{eNoError};
     std::function<errc_t(NLPConstVector&, double*, NLPVector&)> fitness;
     std::function<errc_t(NLPVector&)> initialGuess;
     bool boundsEnabled{false};
 
     errc_t getInfo(NLPInfo& info) const override
     {
+        if (infoError != eNoError)
+            return infoError;
         info.numVariable() = numVariable;
         info.numObjective() = numObjective;
         info.numConstraintEq() = numConstraintEq;
@@ -48,6 +52,8 @@ public:
 
     errc_t getInitialGuess(NLPVector& variables) const override
     {
+        if (initialGuessError != eNoError)
+            return initialGuessError;
         return initialGuess ? initialGuess(variables) : eErrorNotImplemented;
     }
 
@@ -82,6 +88,7 @@ TEST(MinpackSolver, FactoryAndOptions)
     EXPECT_EQ(solver->setOptionReal("tol", 0.0), eErrorInvalidParam);
     EXPECT_EQ(solver->setOptionReal("tol", std::numeric_limits<double>::infinity()), eErrorInvalidParam);
     EXPECT_EQ(solver->setOptionReal("tol", std::numeric_limits<double>::quiet_NaN()), eErrorInvalidParam);
+    EXPECT_EQ(solver->setOptionReal("unknown", 1.0), eErrorNotFound);
     EXPECT_EQ(solver->getOptionReal("unknown", realValue), eErrorNotFound);
 }
 
@@ -229,6 +236,72 @@ TEST(MinpackSolver, RejectsOversizedWorkspace)
     std::vector<double> xopt;
     EXPECT_EQ(solver->solve(wrapped, xopt), eErrorInvalidParam);
     EXPECT_TRUE(xopt.empty());
+}
+
+TEST(MinpackSolver, RejectsInvalidProblemData)
+{
+    MINPACK_SOLVER_GUARD();
+    std::vector<double> xopt;
+
+    {
+        auto* problem = new EquationProblem();
+        problem->numVariable = 0;
+        problem->numConstraintEq = 0;
+        problem->fitness = [](NLPConstVector&, double*, NLPVector&) -> errc_t { return eNoError; };
+        NLPProblem wrapped(problem);
+        EXPECT_EQ(solver->solve(wrapped, xopt), eErrorInvalidParam);
+        EXPECT_TRUE(xopt.empty());
+    }
+    {
+        auto* problem = new EquationProblem();
+        problem->infoError = eErrorInvalidParam;
+        problem->numVariable = 1;
+        problem->numConstraintEq = 1;
+        problem->fitness = [](NLPConstVector&, double*, NLPVector&) -> errc_t { return eNoError; };
+        NLPProblem wrapped(problem);
+        EXPECT_EQ(solver->solve(wrapped, xopt), eErrorInvalidParam);
+        EXPECT_TRUE(xopt.empty());
+    }
+    {
+        auto* problem = new EquationProblem();
+        problem->numVariable = 1;
+        problem->numConstraintEq = 1;
+        problem->fitness = [](NLPConstVector& x, double*, NLPVector& constraints) -> errc_t {
+            constraints[0] = x[0] - 1.0;
+            return eNoError;
+        };
+        problem->initialGuess = [](NLPVector&) -> errc_t { return eErrorInvalidParam; };
+        NLPProblem wrapped(problem);
+        EXPECT_EQ(solver->solve(wrapped, xopt), eErrorInvalidParam);
+        EXPECT_TRUE(xopt.empty());
+    }
+    {
+        auto* problem = new EquationProblem();
+        problem->numVariable = 1;
+        problem->numConstraintEq = 1;
+        problem->fitness = [](NLPConstVector& x, double*, NLPVector& constraints) -> errc_t {
+            constraints[0] = x[0] - 1.0;
+            return eNoError;
+        };
+        problem->initialGuess = [](NLPVector& x) -> errc_t {
+            x[0] = std::numeric_limits<double>::quiet_NaN();
+            return eNoError;
+        };
+        NLPProblem wrapped(problem);
+        EXPECT_EQ(solver->solve(wrapped, xopt), eErrorInvalidParam);
+        EXPECT_TRUE(xopt.empty());
+    }
+    {
+        auto* problem = new EquationProblem();
+        problem->numVariable = 1;
+        problem->numConstraintEq = 1;
+        problem->fitness = [](NLPConstVector&, double*, NLPVector&) -> errc_t {
+            return eErrorInvalidParam;
+        };
+        NLPProblem wrapped(problem);
+        EXPECT_EQ(solver->solve(wrapped, xopt), eError);
+        EXPECT_TRUE(xopt.empty());
+    }
 }
 
 GTEST_MAIN()
