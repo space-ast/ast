@@ -1,7 +1,7 @@
 ///
 /// @file      NLPMinpackSolver.cpp
 /// @brief     基于 MINPACK 的非线性方程组求解器实现
-/// @details   仅支持无目标函数、无不等式约束且方程数等于未知数的方程组，
+/// @details   仅支持无目标函数、无不等式约束、无边界限制且方程数等于未知数的方程组，
 ///            直接调用 cminpack 的 hybrd1 求解 F(x)=0
 /// @author    axel
 /// @date      2027-01-01
@@ -28,6 +28,7 @@
 #endif
 
 #include <cmath>
+#include <limits>
 #include <vector>
 
 AST_NAMESPACE_BEGIN
@@ -72,13 +73,16 @@ std::string NLPMinpackSolver::name() const
 errc_t NLPMinpackSolver::setOptionReal(StringView option, double value)
 {
     if (option == "tol")
-    {
-        if (!std::isfinite(value) || value <= 0.0)
-            return eErrorInvalidParam;
-        tol_ = value;
-        return eNoError;
-    }
+        return setTol(value);
     return eErrorNotFound;
+}
+
+errc_t NLPMinpackSolver::setTol(double tol)
+{
+    if (!std::isfinite(tol) || tol <= 0.0)
+        return eErrorInvalidParam;
+    tol_ = tol;
+    return eNoError;
 }
 
 errc_t NLPMinpackSolver::getOptionReal(StringView option, double& value)
@@ -113,8 +117,19 @@ errc_t NLPMinpackSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
     }
     if(prob.hasBounds())
     {
-        aWarning(_("MINPACK 不支持有边界的问题，将忽略问题的边界"));
+        aWarning(_("MINPACK 不支持带边界或非零等式目标值的问题"));
+        return eErrorUnsupported;
     }
+
+    // 工作区长度 n*(3n+13)/2；使用无符号宽类型计算，避免乘加过程溢出 int
+    const unsigned long long n64 = static_cast<unsigned long long>(n);
+    const unsigned long long lwa64 = n64 * (3ULL * n64 + 13ULL) / 2ULL;
+    if (lwa64 > static_cast<unsigned long long>(std::numeric_limits<int>::max()))
+    {
+        aWarning(_("MINPACK 问题维数过大，工作区长度超出 int 范围"));
+        return eErrorInvalidParam;
+    }
+    const int lwa = static_cast<int>(lwa64);
 
     std::vector<double> x(static_cast<size_t>(n), 0.0);
     if (prob.hasInitialGuess())
@@ -131,8 +146,7 @@ errc_t NLPMinpackSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
     }
 
     std::vector<double> fvec(static_cast<size_t>(n), 0.0);
-    const int lwa = (n * (3 * n + 13)) / 2;
-    std::vector<double> wa(static_cast<size_t>(lwa > 0 ? lwa : 1), 0.0);
+    std::vector<double> wa(static_cast<size_t>(lwa), 0.0);
 
     const int infoCode = hybrd1(&hybrdCallback, &prob, n, x.data(), fvec.data(), tol_,
                                 wa.data(), lwa);

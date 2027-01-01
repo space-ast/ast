@@ -22,6 +22,7 @@
 
 #include "AstGlobal.h"
 #include "snopt_ast.h"
+#include <mutex>
 
 AST_NAMESPACE_BEGIN
 
@@ -58,12 +59,20 @@ public:
 	errc_t load(StringView sharedLibPath);
 
 	/// @brief 是否已加载了动态库
-	bool isLoaded() const { return library_ != nullptr; }
+	bool isLoaded() const
+	{
+		std::lock_guard<std::mutex> lock(mutex_);
+		return library_ != nullptr;
+	}
 
 	/// @brief 卸载动态库
 	void unload();
 private:
+	/// @note 以下函数不加锁，调用方必须已持有 mutex_
+	errc_t loadNoLock(StringView sharedLibPath);
+
 	void* library_{};		///< 动态库句柄
+	mutable std::mutex mutex_{};	///< 保护动态库加载与函数表发布
 };
 
 

@@ -44,7 +44,8 @@ SnoptAPI::~SnoptAPI()
 
 errc_t SnoptAPI::load()
 {
-    if(isLoaded())
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (library_)
         return eNoError;
     std::vector<std::string> dirpaths {std::string(), aLibDir(), fs::current_path()};
     const char* libnames[] = {AST_SNOPT_LIB_NAME, AST_SNOPT_LIB_NAME_ALT};
@@ -57,20 +58,26 @@ errc_t SnoptAPI::load()
                 libpath = dirpath + "/" + libname;
             else
                 libpath = libname;
-            if (load(StringView(libpath)) == eNoError)
+            if (loadNoLock(StringView(libpath)) == eNoError)
                 return eNoError;
         }
     }
-    return load(posix::getenv("AST_SNOPT_SHARED_LIB"));
+    return loadNoLock(posix::getenv("AST_SNOPT_SHARED_LIB"));
 }
 
 errc_t SnoptAPI::load(StringView sharedLibPath)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    return loadNoLock(sharedLibPath);
+}
+
+errc_t SnoptAPI::loadNoLock(StringView sharedLibPath)
 {
     auto* library = aLoadLibrary(sharedLibPath);
     if (!library) {
         return eError;
     }
-    SnoptFunctions& functions = *this;
+    SnoptFunctions functions;
     functions.snopta_ = decltype(&snoptproto::snopta_)(aGetProcAddress(library, A_STR(snopta_)));
     functions.sninit_ = decltype(&snoptproto::sninit_)(aGetProcAddress(library, A_STR(sninit_)));
     functions.snjac_  = decltype(&snoptproto::snjac_) (aGetProcAddress(library, A_STR(snjac_)));
@@ -90,14 +97,17 @@ errc_t SnoptAPI::load(StringView sharedLibPath)
             return eError;
         }
     }
-    if(this->library_)
-        aFreeLibrary(this->library_);
-    this->library_ = library;
+    static_cast<SnoptFunctions&>(*this) = functions;
+    void* oldLibrary = library_;
+    library_ = library;
+    if (oldLibrary)
+        aFreeLibrary(oldLibrary);
     return eNoError;
 }
 
 void SnoptAPI::unload()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     if (library_) {
         aFreeLibrary(library_);
         library_ = nullptr;

@@ -21,6 +21,7 @@
 #pragma once
 
 #include "AstGlobal.h"
+#include <type_traits>
 #include <vector>
 
 AST_NAMESPACE_BEGIN
@@ -38,8 +39,12 @@ public:
     VectorView() = default;
     ~VectorView() = default;
     VectorView(T* data, size_t size) : data_(data), size_(size) {}
-    VectorView(std::vector<T>& vec) : data_(vec.data()), size_(vec.size()) {}
-    VectorView(const std::vector<T>& vec) : data_(vec.data()), size_(vec.size()) {}
+
+    template <typename U, typename std::enable_if<std::is_convertible<U*, T*>::value, int>::type = 0>
+    VectorView(std::vector<U>& vec) : data_(vec.data()), size_(vec.size()) {}
+
+    template <typename U, typename std::enable_if<std::is_convertible<const U*, T*>::value, int>::type = 0>
+    VectorView(const std::vector<U>& vec) : data_(vec.data()), size_(vec.size()) {}
 public:
     T operator[](size_t index) const { return data_[index]; }
     T& operator[](size_t index) { return data_[index]; }

@@ -11,6 +11,7 @@
 
 #include <cmath>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -29,6 +30,7 @@ public:
     int numConstraintIneq{0};
     std::function<errc_t(NLPConstVector&, double*, NLPVector&)> fitness;
     std::function<errc_t(NLPVector&)> initialGuess;
+    bool boundsEnabled{false};
 
     errc_t getInfo(NLPInfo& info) const override
     {
@@ -50,13 +52,20 @@ public:
     }
 
     bool hasInitialGuess() const override { return static_cast<bool>(initialGuess); }
+    bool hasBounds() const override { return boundsEnabled; }
+    errc_t getBounds(NLPBounds&) const override { return eNoError; }
 };
 
-/// @brief 创建求解器；插件未构建时跳过当前测试
+/// @brief 创建求解器；仅当当前构建配置未启用插件时跳过测试
+#ifdef AST_TEST_MINPACK_PLUGIN_ENABLED
 #define MINPACK_SOLVER_GUARD()                                                                 \
     std::unique_ptr<NLPSolver> solver(aNLPNewSolver("minpack"));                              \
-    if (!solver)                                                                              \
-        GTEST_SKIP() << "未构建 AstPluginMinpack，跳过 MINPACK 插件测试";
+    ASSERT_NE(solver.get(), nullptr) << "AstPluginMinpack 已启用，但创建 MINPACK 求解器失败";
+#else
+#define MINPACK_SOLVER_GUARD()                                                                 \
+    std::unique_ptr<NLPSolver> solver;                                                         \
+    GTEST_SKIP() << "当前构建配置未启用 AstPluginMinpack，跳过 MINPACK 插件测试";
+#endif
 
 } // namespace
 
@@ -71,6 +80,8 @@ TEST(MinpackSolver, FactoryAndOptions)
     EXPECT_EQ(solver->getOptionReal("tol", realValue), eNoError);
     EXPECT_DOUBLE_EQ(realValue, 1.0e-9);
     EXPECT_EQ(solver->setOptionReal("tol", 0.0), eErrorInvalidParam);
+    EXPECT_EQ(solver->setOptionReal("tol", std::numeric_limits<double>::infinity()), eErrorInvalidParam);
+    EXPECT_EQ(solver->setOptionReal("tol", std::numeric_limits<double>::quiet_NaN()), eErrorInvalidParam);
     EXPECT_EQ(solver->getOptionReal("unknown", realValue), eErrorNotFound);
 }
 
@@ -188,6 +199,36 @@ TEST(MinpackSolver, RejectsUnsupportedProblems)
         EXPECT_EQ(solver->solve(wrapped, xopt), eErrorUnsupported);
         EXPECT_TRUE(xopt.empty());
     }
+    {
+        // 带边界的问题
+        auto* problem = new EquationProblem();
+        problem->numVariable = 1;
+        problem->numConstraintEq = 1;
+        problem->boundsEnabled = true;
+        problem->fitness = [](NLPConstVector& x, double*, NLPVector& constraints) -> errc_t {
+            constraints[0] = x[0] - 1.0;
+            return eNoError;
+        };
+        NLPProblem wrapped(problem);
+        EXPECT_EQ(solver->solve(wrapped, xopt), eErrorUnsupported);
+        EXPECT_TRUE(xopt.empty());
+    }
+}
+
+TEST(MinpackSolver, RejectsOversizedWorkspace)
+{
+    MINPACK_SOLVER_GUARD();
+    auto* problem = new EquationProblem();
+    problem->numVariable = std::numeric_limits<int>::max();
+    problem->numConstraintEq = problem->numVariable;
+    problem->fitness = [](NLPConstVector&, double*, NLPVector&) -> errc_t {
+        return eNoError;
+    };
+    NLPProblem wrapped(problem);
+
+    std::vector<double> xopt;
+    EXPECT_EQ(solver->solve(wrapped, xopt), eErrorInvalidParam);
+    EXPECT_TRUE(xopt.empty());
 }
 
 GTEST_MAIN()

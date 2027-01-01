@@ -30,6 +30,11 @@ add_packages("libcurl", {links = {}})
 -- 插件相关测试需要对应的 AST_WITH_* 宏；插件运行时动态加载，这里只引入包、不链接
 add_packages("cpp-httplib", "duktape", "openvbs", "ipopt", "nlopt", "cminpack", {links = {}})
 
+-- 与 AstPluginMinpack 目标的启用条件保持一致，供插件测试区分“未构建”和“创建失败”
+if has_config("build_plugins") and has_package("cminpack") and not is_plat("wasm") then
+    add_defines("AST_TEST_MINPACK_PLUGIN_ENABLED")
+end
+
 -- 按工程实际解析到的包自动添加 AST_WITH_* 宏
 add_rules("ast.project_package_defines")
 

@@ -210,21 +210,23 @@ errc_t initJacobiPattern(NLoptContext& ctx)
         }
     }
 
+    // 原约束索引 -> 由它派生的 NLopt 约束行（双边约束会派生两行）
+    std::vector<std::vector<size_t>> equalityRows(static_cast<size_t>(m));
+    std::vector<std::vector<size_t>> inequalityRows(static_cast<size_t>(m));
+    for (size_t row = 0; row < ctx.equality_.rows_.size(); ++row)
+        equalityRows[ctx.equality_.rows_[row].index_].push_back(row);
+    for (size_t row = 0; row < ctx.inequality_.rows_.size(); ++row)
+        inequalityRows[ctx.inequality_.rows_[row].index_].push_back(row);
+
     // 每个 NLopt 约束行 r 的梯度 = sign_ * 原约束 rows_[r].index_ 的雅可比行
-    // 遍历原问题的每个非零元（原约束行 rowRaw、变量列 column），找到所有由该原约束派生的 NLopt 约束行
     for (size_t index = 0; index < jacobiRows.size(); ++index)
     {
         const size_t rowRaw = static_cast<size_t>(jacobiRows[index]);
         const size_t column = static_cast<size_t>(jacobiCols[index]);
-        for (NLoptConstraintGroup* group : {&ctx.equality_, &ctx.inequality_})
-        {
-            for (size_t row = 0; row < group->rows_.size(); ++row)
-            {
-                const NLoptConstraintRow& constr = group->rows_[row];
-                if (constr.index_ == rowRaw)
-                    group->jacobiEntries_.push_back({row, column, index, constr.sign_});
-            }
-        }
+        for (size_t row : equalityRows[rowRaw])
+            ctx.equality_.jacobiEntries_.push_back({row, column, index, ctx.equality_.rows_[row].sign_});
+        for (size_t row : inequalityRows[rowRaw])
+            ctx.inequality_.jacobiEntries_.push_back({row, column, index, ctx.inequality_.rows_[row].sign_});
     }
 
     ctx.jacobiValues_.assign(jacobiRows.size(), 0.0);
@@ -344,8 +346,12 @@ errc_t NLPNLoptSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
 
     const int n = info.getNumVariable();
     const int m = info.getNumConstraint();
-    if (n <= 0)
+    if (m < 0 || n <= 0)
         return eErrorInvalidParam;
+
+    // 解析导数齐全时用 SLSQP，否则用不需要导数的 COBYLA
+    const bool hasAllDerivatives = prob.hasGradient() && (m == 0 || prob.hasJacobi());
+    const nlopt_algorithm algorithm = hasAllDerivatives ? NLOPT_LD_SLSQP : NLOPT_LN_COBYLA;
 
     // 变量与约束上下界（先按维度准备好视图，getBounds 才会填入默认值）
     std::vector<double> xlow(static_cast<size_t>(n));
@@ -395,13 +401,13 @@ errc_t NLPNLoptSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
     rc = buildConstraintRows(ctx, bounds);
     if (rc != eNoError)
         return rc;
-    rc = initJacobiPattern(ctx);
-    if (rc != eNoError)
-        return rc;
-
-    // 解析导数齐全时用 SLSQP，否则用不需要导数的 COBYLA
-    const bool hasAllDerivatives = prob.hasGradient() && (m == 0 || prob.hasJacobi());
-    const nlopt_algorithm algorithm = hasAllDerivatives ? NLOPT_LD_SLSQP : NLOPT_LN_COBYLA;
+    if (algorithm == NLOPT_LD_SLSQP
+        && (!ctx.equality_.rows_.empty() || !ctx.inequality_.rows_.empty()))
+    {
+        rc = initJacobiPattern(ctx);
+        if (rc != eNoError)
+            return rc;
+    }
 
     NLoptOptPtr optPtr(nlopt_create(algorithm, static_cast<unsigned>(n)));
     if (!optPtr)

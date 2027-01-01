@@ -27,7 +27,6 @@
 #include "snopt_ast.h"
 #include <algorithm>
 #include <cstring>
-#include <cassert>
 
 AST_NAMESPACE_BEGIN
 
@@ -275,15 +274,17 @@ errc_t Snopt::setVerbose(bool verbose)
 {
     verbose_ = verbose;
     if (!initialized_ || !api_ || !api_->isLoaded())
-        return eError;
-    setOptionInt("Print file", verbose ? 6 : 0);
-    setOptionInt("Summary file", verbose ? 6 : 0);
-    return eNoError;
+        return eErrorNotInit;
+    const errc_t rc = setOptionInt("Print file", verbose ? 6 : 0);
+    if (rc != eNoError)
+        return rc;
+    return setOptionInt("Summary file", verbose ? 6 : 0);
 }
 
 errc_t Snopt::setOptionInt(StringView option, int value)
 {
-    assert(api_ != nullptr);
+    if (!initialized_ || !api_ || !api_->isLoaded())
+        return eErrorNotInit;
 
     long int snoptValue = value;
     long int iprint = 0;   // Print 输出单元号；0 表示不输出选项设置信息
@@ -298,7 +299,8 @@ errc_t Snopt::setOptionInt(StringView option, int value)
 
 errc_t Snopt::setOptionReal(StringView option, double value)
 {
-    assert(api_ != nullptr);
+    if (!initialized_ || !api_ || !api_->isLoaded())
+        return eErrorNotInit;
 
     double snoptValue = value;
     long int iprint = 0;   // Print 输出单元号；0 表示不输出选项设置信息
@@ -313,7 +315,8 @@ errc_t Snopt::setOptionReal(StringView option, double value)
 
 errc_t Snopt::getOptionInt(StringView option, int& value)
 {
-    assert(api_ != nullptr);
+    if (!initialized_ || !api_ || !api_->isLoaded())
+        return eErrorNotInit;
 
     long int snoptValue = 0;
     long int errors = 0;
@@ -329,7 +332,8 @@ errc_t Snopt::getOptionInt(StringView option, int& value)
 
 errc_t Snopt::getOptionReal(StringView option, double& value)
 {
-    assert(api_ != nullptr);
+    if (!initialized_ || !api_ || !api_->isLoaded())
+        return eErrorNotInit;
 
     double snoptValue = 0.0;
     long int errors = 0;

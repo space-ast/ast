@@ -28,6 +28,8 @@
 
 #include "IpTNLP.hpp"
 #include "IpIpoptApplication.hpp"
+#include "IpJournalist.hpp"
+#include "IpOptionsList.hpp"
 
 #include <type_traits>
 
@@ -53,6 +55,21 @@ errc_t aConvertIpoptStatus(Ipopt::ApplicationReturnStatus status)
     default:
         return eError;
     }
+}
+
+/// @brief 将当前 print_level 应用到已初始化的 console journal
+void aRefreshIpoptConsoleJournal(const Ipopt::SmartPtr<Ipopt::IpoptApplication>& app)
+{
+    Ipopt::Index printLevel = 0;
+    app->Options()->GetIntegerValue("print_level", printLevel, "");
+
+    Ipopt::SmartPtr<Ipopt::Journal> console = app->Jnlst()->GetJournal("console");
+    if (!IsValid(console))
+        return;
+
+    const Ipopt::EJournalLevel level = static_cast<Ipopt::EJournalLevel>(printLevel);
+    console->SetAllPrintLevels(level);
+    console->SetPrintLevel(Ipopt::J_DBG, Ipopt::J_NONE);
 }
 
 /// @brief NLPProblem 到 Ipopt::TNLP 的适配器
@@ -193,10 +210,8 @@ bool IpoptTNLP::get_nlp_info(Index& n, Index& m, Index& nnz_jac_g, Index& nnz_h_
     m = static_cast<Index>(info_.getNumConstraint());
     nnz_jac_g = static_cast<Index>(jacobiRows_.size());
 
-    // 当前接口没有 Hessian，使用 limited-memory 时不真正使用该稀疏结构
-    // 这里仍给出完整下三角，避免 Ipopt 在初始化阶段需要结构信息时出错
-    const Index nvar = n;
-    nnz_h_lag = nvar * (nvar + 1) / 2;
+    // 当前接口不提供 Hessian，求解时使用 limited-memory 拟牛顿近似
+    nnz_h_lag = 0;
     index_style = Ipopt::TNLP::C_STYLE;
     return true;
 }
@@ -358,29 +373,11 @@ bool IpoptTNLP::eval_jac_g(Index n, const Number* x, bool /*new_x*/, Index m, In
     return true;
 }
 
-bool IpoptTNLP::eval_h(Index n, const Number* /*x*/, bool /*new_x*/, Number /*obj_factor*/,
+bool IpoptTNLP::eval_h(Index /*n*/, const Number* /*x*/, bool /*new_x*/, Number /*obj_factor*/,
                         Index /*m*/, const Number* /*lambda*/, bool /*new_lambda*/,
-                        Index nele_hess, Index* iRow, Index* jCol, Number* values)
+                        Index /*nele_hess*/, Index* /*iRow*/, Index* /*jCol*/, Number* /*values*/)
 {
-    if (values == nullptr)
-    {
-        // 下三角完整结构：行号 >= 列号
-        Index k = 0;
-        for (Index row = 0; row < n; ++row)
-        {
-            for (Index col = 0; col <= row; ++col)
-            {
-                if (k >= nele_hess)
-                    return false;
-                iRow[k] = row;
-                jCol[k] = col;
-                ++k;
-            }
-        }
-        return k == nele_hess;
-    }
-
-    // 统一使用 limited-memory 近似，不提供解析 Hessian
+    // 当前接口不提供 Hessian，求解时使用 limited-memory 拟牛顿近似
     return false;
 }
 
@@ -438,9 +435,16 @@ errc_t NLPIpoptSolver::getOptionInt(StringView option, int& value)
     if (option.empty() || !IsValid(app_))
         return eErrorInvalidParam;
     const std::string name(option);
-    Ipopt::Index indexValue = 0;
-    if (!app_->Options()->GetIntegerValue(name, indexValue, ""))
+    const Ipopt::SmartPtr<const Ipopt::RegisteredOption> registered =
+        app_->RegOptions()->GetOption(name);
+    if (!IsValid(registered))
         return eErrorNotFound;
+    if (registered->Type() != Ipopt::OT_Integer)
+        return eErrorInvalidParam;
+
+    Ipopt::Index indexValue = 0;
+    // 返回 false 表示选项未显式设置，此时 indexValue 已被填入注册默认值
+    app_->Options()->GetIntegerValue(name, indexValue, "");
     value = static_cast<int>(indexValue);
     return eNoError;
 }
@@ -459,9 +463,16 @@ errc_t NLPIpoptSolver::getOptionReal(StringView option, double& value)
     if (option.empty() || !IsValid(app_))
         return eErrorInvalidParam;
     const std::string name(option);
-    Ipopt::Number numberValue = 0.0;
-    if (!app_->Options()->GetNumericValue(name, numberValue, ""))
+    const Ipopt::SmartPtr<const Ipopt::RegisteredOption> registered =
+        app_->RegOptions()->GetOption(name);
+    if (!IsValid(registered))
         return eErrorNotFound;
+    if (registered->Type() != Ipopt::OT_Number)
+        return eErrorInvalidParam;
+
+    Ipopt::Number numberValue = 0.0;
+    // 返回 false 表示选项未显式设置，此时 numberValue 已被填入注册默认值
+    app_->Options()->GetNumericValue(name, numberValue, "");
     value = static_cast<double>(numberValue);
     return eNoError;
 }
@@ -497,6 +508,11 @@ errc_t NLPIpoptSolver::solve(NLPProblem& prob, std::vector<double>& xopt)
             return aConvertIpoptStatus(initStatus);
         }
         initialized_ = true;
+    }
+    else
+    {
+        // Ipopt 只在初始化时把 print_level 应用到 journal，后续求解前同步一次
+        aRefreshIpoptConsoleJournal(app_);
     }
 
     Ipopt::ApplicationReturnStatus status = app_->OptimizeTNLP(nlp);

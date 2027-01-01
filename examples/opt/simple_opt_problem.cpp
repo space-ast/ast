@@ -159,16 +159,83 @@ errc_t solveBySolver(StringView solverName)
         return rc;
     }
 
-    if (xopt.size() == 2)
+    constexpr double kFeasibilityTol = 1e-6;
+    constexpr double kObjectiveTol = 1e-6;
+
+    if (xopt.size() != 2 || !std::isfinite(xopt[0]) || !std::isfinite(xopt[1]))
     {
-        double objective = 0.0;
-        prob.evalObjective(2, xopt.data(), &objective);
-        aInfo(_("最优解 x* = (%.6f, %.6f)，最优目标值 f* = %.6f"), xopt[0], xopt[1], objective);
-        if(fabs(objective + 4.0) > 1e-6)
+        aError(_("求解器 %.*s 返回了无效的最优变量"), solverName.size(), solverName.data());
+        return eError;
+    }
+
+    NLPInfo info;
+    rc = prob.getInfo(info);
+    if (rc != eNoError)
+        return rc;
+    if (info.getNumVariable() != 2 || info.getNumConstraint() != 1)
+    {
+        aError(_("示例问题的变量数或约束数不正确"));
+        return eError;
+    }
+
+    NLPBounds bounds;
+    std::vector<double> variableLower(static_cast<size_t>(info.getNumVariable()), 0.0);
+    std::vector<double> variableUpper(static_cast<size_t>(info.getNumVariable()), 0.0);
+    std::vector<double> constraintLower(static_cast<size_t>(info.getNumConstraint()), 0.0);
+    std::vector<double> constraintUpper(static_cast<size_t>(info.getNumConstraint()), 0.0);
+    bounds.variable().lower() = variableLower;
+    bounds.variable().upper() = variableUpper;
+    bounds.constraint().lower() = constraintLower;
+    bounds.constraint().upper() = constraintUpper;
+    rc = prob.getBounds(bounds);
+    if (rc != eNoError)
+        return rc;
+
+    for (size_t i = 0; i < xopt.size(); ++i)
+    {
+        if (xopt[i] < bounds.variable().lower()[i] - kFeasibilityTol ||
+            xopt[i] > bounds.variable().upper()[i] + kFeasibilityTol)
         {
-            aError(_("最优目标值与预期不一致"));
-            return -1;
+            aError(_("求解器 %.*s 返回的变量 x[%d] = %.17g 超出边界 [%.17g, %.17g]"),
+                   solverName.size(), solverName.data(), static_cast<int>(i), xopt[i],
+                   bounds.variable().lower()[i], bounds.variable().upper()[i]);
+            return eError;
         }
+    }
+
+    std::vector<double> constraint(1, 0.0);
+    NLPConstVector variableView(xopt);
+    NLPVector constraintView(constraint);
+    rc = prob.evalFitness(variableView, nullptr, constraintView);
+    if (rc != eNoError)
+    {
+        aError(_("求解器 %.*s 的结果约束计算失败"), solverName.size(), solverName.data());
+        return rc;
+    }
+    if (!std::isfinite(constraint[0]) || std::fabs(constraint[0]) > kFeasibilityTol)
+    {
+        aError(_("求解器 %.*s 返回的结果不满足等式约束"), solverName.size(), solverName.data());
+        return eError;
+    }
+
+    double objective = 0.0;
+    rc = prob.evalObjective(2, xopt.data(), &objective);
+    if (rc != eNoError)
+    {
+        aError(_("求解器 %.*s 的结果目标函数计算失败"), solverName.size(), solverName.data());
+        return rc;
+    }
+    if (!std::isfinite(objective))
+    {
+        aError(_("求解器 %.*s 返回了非有限的目标函数值"), solverName.size(), solverName.data());
+        return eError;
+    }
+
+    aInfo(_("最优解 x* = (%.6f, %.6f)，最优目标值 f* = %.6f"), xopt[0], xopt[1], objective);
+    if (std::fabs(objective + 4.0) > kObjectiveTol)
+    {
+        aError(_("最优目标值与预期不一致"));
+        return eError;
     }
     return eNoError;
 }

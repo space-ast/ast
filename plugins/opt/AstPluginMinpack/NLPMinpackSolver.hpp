@@ -27,7 +27,7 @@
 AST_NAMESPACE_BEGIN
 
 /// @brief 基于 MINPACK（cminpack）的非线性方程组求解器
-/// @details 仅支持无目标函数、无不等式约束且方程数等于未知数的方程组：
+/// @details 仅支持无目标函数、无不等式约束、无边界限制且方程数等于未知数的方程组：
 ///          F(x) = constraints(x) = 0，直接调用 hybrd1 求根
 class NLPMinpackSolver final : public NLPSolver
 {
@@ -42,8 +42,8 @@ public:
 
     errc_t solve(NLPProblem& prob, std::vector<double>& xopt) override;
 
-    /// @brief 设置收敛容差
-    void setTol(double tol){tol_ = tol;}
+    /// @brief 设置收敛容差，要求为有限正数
+    errc_t setTol(double tol);
     double tol() const{return tol_;}
 
 private:

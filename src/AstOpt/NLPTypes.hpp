@@ -96,7 +96,7 @@ public:
     size_t size() const { return lower_.size(); }
     NLPVector& lower(){return lower_;}
     NLPVector& upper(){return upper_;}
-    const NLPVector& vector() const {return lower_;}
+    const NLPVector& lower() const {return lower_;}
     const NLPVector& upper() const {return upper_;}
 public:
     NLPVector lower_{};
