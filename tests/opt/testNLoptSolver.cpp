@@ -112,7 +112,7 @@ TEST(NLoptSolver, ConstraintMappingForSLSQPAndCOBYLA)
         };
         raw->gradientEnabled = true;
         raw->gradientCallback = [](NLPConstVector& x, NLPVector& grad) -> errc_t {
-            grad[0] = 2.0 * (x[0] - 0.3);
+            grad[0] = 2.0 * (x[0] + 2.0);
             return eNoError;
         };
         raw->jacobiEnabled = true;
@@ -131,7 +131,7 @@ TEST(NLoptSolver, ConstraintMappingForSLSQPAndCOBYLA)
         };
         raw->fitnessCallback = [](NLPConstVector& x, double* objective, NLPVector& constraints) -> errc_t {
             if (objective)
-                *objective = (x[0] - 0.3) * (x[0] - 0.3);
+                *objective = (x[0] + 2.0) * (x[0] + 2.0);
             if (!constraints.empty())
                 constraints[0] = x[0];
             return eNoError;
@@ -140,7 +140,7 @@ TEST(NLoptSolver, ConstraintMappingForSLSQPAndCOBYLA)
         std::vector<double> xopt;
         EXPECT_EQ(solver->solve(problem, xopt), eNoError);
         ASSERT_EQ(xopt.size(), 1u);
-        EXPECT_NEAR(xopt[0], 0.3, 1e-4);
+        EXPECT_NEAR(xopt[0], -1.0, 1e-4);
     }
 
     {
@@ -150,7 +150,7 @@ TEST(NLoptSolver, ConstraintMappingForSLSQPAndCOBYLA)
         raw->numConstraintIneq = 0;
         raw->gradientEnabled = true;
         raw->gradientCallback = [](NLPConstVector& x, NLPVector& grad) -> errc_t {
-            grad[0] = 2.0 * (x[0] - 0.3);
+            grad[0] = 2.0 * x[0];
             return eNoError;
         };
         raw->jacobiEnabled = true;
@@ -167,7 +167,7 @@ TEST(NLoptSolver, ConstraintMappingForSLSQPAndCOBYLA)
         };
         raw->fitnessCallback = [](NLPConstVector& x, double* objective, NLPVector& constraints) -> errc_t {
             if (objective)
-                *objective = (x[0] - 0.3) * (x[0] - 0.3);
+                *objective = x[0] * x[0];
             if (!constraints.empty())
                 constraints[0] = x[0] - 0.3;
             return eNoError;

@@ -36,7 +36,7 @@ class INLPProblem;
 class AST_OPT_API NLPProblem
 {
 public:
-    NLPProblem(INLPProblem* inner);
+    explicit NLPProblem(INLPProblem* inner);
     ~NLPProblem();
     errc_t getInfo(NLPInfo& info) const;
     errc_t evalFitness(NLPConstVector& variables, double* objective, NLPVector& constraints) const;

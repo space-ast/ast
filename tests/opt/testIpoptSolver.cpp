@@ -185,7 +185,9 @@ TEST(IpoptSolver, HandlesCallbackFailures)
 
     {
         auto* raw = makeStandardProblem();
-        raw->fitnessCallback = [](NLPConstVector&, double*, NLPVector& constraints) -> errc_t {
+        raw->fitnessCallback = [](NLPConstVector&, double* objective, NLPVector& constraints) -> errc_t {
+            if (objective != nullptr)
+                *objective = 0.0;
             if (!constraints.empty())
                 return eErrorInvalidParam;
             return eNoError;

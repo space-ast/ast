@@ -68,6 +68,9 @@ errc_t SnoptAPI::load()
 errc_t SnoptAPI::load(StringView sharedLibPath)
 {
     std::lock_guard<std::mutex> lock(mutex_);
+    // 已加载时保持现有库和函数表不变，避免释放仍在使用的函数指针
+    if (library_)
+        return eNoError;
     return loadNoLock(sharedLibPath);
 }
 
@@ -98,10 +101,7 @@ errc_t SnoptAPI::loadNoLock(StringView sharedLibPath)
         }
     }
     static_cast<SnoptFunctions&>(*this) = functions;
-    void* oldLibrary = library_;
     library_ = library;
-    if (oldLibrary)
-        aFreeLibrary(oldLibrary);
     return eNoError;
 }
 

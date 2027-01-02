@@ -40,24 +40,34 @@ TEST(SnoptAPI, BasicUsage)
     const auto snseti = api->snseti_;
     ASSERT_NE(snseti, nullptr);
 
-    // 成功替换后旧句柄被释放，新表保持可用
+    // 已加载时再次显式加载不能替换或释放现有库
     EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstMock")), api);
     EXPECT_TRUE(api->isLoaded());
     EXPECT_EQ(api->snseti_, snseti);
 
-    // 新库缺少 SNOPT 符号时必须回滚，原函数表和句柄仍可用
-    EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstUtil")), nullptr);
+    // 加载另一个库的请求被忽略，现有函数表保持可用
+    EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstUtil")), api);
     EXPECT_TRUE(api->isLoaded());
     EXPECT_EQ(api->snseti_, snseti);
     EXPECT_EQ(aSnopt_Find(), api);
 
-    EXPECT_EQ(api->load("missing_snopt_library_for_test"), eError);
+    EXPECT_EQ(api->load("missing_snopt_library_for_test"), eNoError);
     EXPECT_TRUE(api->isLoaded());
     EXPECT_EQ(api->snseti_, snseti);
 
     aSnopt_Unload();
     EXPECT_FALSE(api->isLoaded());
     EXPECT_EQ(aSnopt_Get(), nullptr);
+
+    // 卸载后非法库缺少 SNOPT 符号，加载失败且不提交函数表
+    EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstUtil")), nullptr);
+    EXPECT_FALSE(api->isLoaded());
+    EXPECT_EQ(api->load("missing_snopt_library_for_test"), eError);
+    EXPECT_FALSE(api->isLoaded());
+
+    EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstMock")), api);
+    EXPECT_TRUE(api->isLoaded());
+    aSnopt_Unload();
 }
 
 GTEST_MAIN()

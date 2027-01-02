@@ -18,6 +18,7 @@
 
 
 #include "AstGlobal.h"
+#include <stdlib.h>
 
 typedef long int integer;
 typedef double   doublereal;
@@ -143,11 +144,28 @@ void snopta_(integer* start, integer* nf, integer* n,
     {
         integer status = 0;
         integer needF = 1;
-        integer needG = 1;
+        integer needG = 0;
         integer neF = *nf;
         integer neG = *neg;
-        usrfun(&status, n, x, &needF, &neF, f, &needG, &neG, rw,
+        needG = neG > 0 ? 1 : 0;
+        doublereal* derivatives = NULL;
+        if (neG < 0)
+        {
+            *inform__ = -1;
+            return;
+        }
+        if (neG > 0)
+        {
+            derivatives = (doublereal*)malloc((size_t)neG * sizeof(doublereal));
+            if (!derivatives)
+            {
+                *inform__ = -1;
+                return;
+            }
+        }
+        usrfun(&status, n, x, &needF, &neF, f, &needG, &neG, derivatives,
                cu, lencu, iu, leniu, ru, lenru);
+        free(derivatives);
     }
 
     if (*n > 0)

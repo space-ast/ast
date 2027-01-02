@@ -26,7 +26,6 @@
 #include "AstUtil/StringView.hpp"
 #include "snopt_ast.h"
 #include <algorithm>
-#include <cstring>
 
 AST_NAMESPACE_BEGIN
 
@@ -239,7 +238,7 @@ void Snopt::reserve(integer lencw, integer leniw, integer lenrw)
     if(lencw > this->lencw_)
     {
         char* newCw = new char[8 * lencw];
-        std::memcpy(newCw, cw_, static_cast<size_t>(8 * this->lencw_) * sizeof(char));
+        std::copy_n(cw_, static_cast<size_t>(8 * this->lencw_), newCw);
         delete[] cw_;
         cw_ = newCw;
         this->lencw_ = lencw;
@@ -248,7 +247,7 @@ void Snopt::reserve(integer lencw, integer leniw, integer lenrw)
     if(leniw > this->leniw_)
     {
         long int* newIw = new long int[leniw];
-        std::memcpy(newIw, iw_, static_cast<size_t>(this->leniw_) * sizeof(long int));
+        std::copy_n(iw_, static_cast<size_t>(this->leniw_), newIw);
         delete[] iw_;
         iw_ = newIw;
         this->leniw_ = leniw;
@@ -257,7 +256,7 @@ void Snopt::reserve(integer lencw, integer leniw, integer lenrw)
     if(lenrw > this->lenrw_)
     {
         double* newRw = new double[lenrw];
-        std::memcpy(newRw, rw_, static_cast<size_t>(this->lenrw_) * sizeof(double));
+        std::copy_n(rw_, static_cast<size_t>(this->lenrw_), newRw);
         delete[] rw_;
         rw_ = newRw;
         this->lenrw_ = lenrw;
