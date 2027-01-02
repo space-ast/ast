@@ -22,23 +22,49 @@
  
 #include "AstGlobal.h"
 #include "NLPProblem.hpp"
+#include "AstUtil/StringView.hpp"
 
 AST_NAMESPACE_BEGIN
  
 
-class INLPSolver
+/// @brief 非线性规划求解器基类
+class AST_OPT_API NLPSolver
 {
 public:
-    virtual ~INLPSolver() {}
+    virtual ~NLPSolver() {}
+    /// @brief 获取求解器名称
+    virtual std::string name() const;
+
+    /// @brief 求解非线性规划问题
     virtual errc_t solve(NLPProblem& prob, std::vector<double>& xopt) = 0;
+
+    /// @brief 设置是否输出详细信息
+    virtual errc_t setVerbose(bool verbose);
+
+    /// @brief 设置整数选项
+    /// @param option 选项名称
+    /// @param value 选项值
+    virtual errc_t setOptionInt(StringView option, int value);
+
+    /// @brief 获取整数选项
+    /// @param option 选项名称
+    /// @param value 选项值
+    virtual errc_t getOptionInt(StringView option, int& value);
+
+    /// @brief 设置实数选项
+    /// @param option 选项名称
+    /// @param value 选项值
+    virtual errc_t setOptionReal(StringView option, double value);
+    
+    /// @brief 获取实数选项
+    /// @param option 选项名称
+    /// @param value 选项值
+    virtual errc_t getOptionReal(StringView option, double& value);
 };
 
  
 AST_NAMESPACE_END
  
-
-
-
 
 
 

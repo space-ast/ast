@@ -21,119 +21,11 @@
 #pragma once
  
 #include "AstGlobal.h"
+#include "NLPTypes.hpp"
 #include <vector>
 
 
 AST_NAMESPACE_BEGIN
-
-
-
-/// @brief 非线性规划问题的维度信息
-struct NLPInfo
-{
-    int  numVariable_{ 0 };           // 优化变量的维度，默认为0
-    int  numConstraintEq_{ 0 };       // 等式约束的维度，默认为0
-    int  numConstraintIneq_{ 0 };     // 不等式约束维度，默认为0
-    int  numObjective_{ 0 };          // 优化目标的维度，默认为0
-
-public:
-    int getNumConstraint() const
-    {
-        return getNumConstraintEq() + getNumConstraintIneq();
-    }
-    int getNumObjConstr() const
-    {
-        return getNumObjective() + getNumConstraint();
-    }
-    int getNumVariable() const
-    {
-        return numVariable_;
-    }
-    int getNumObjective() const
-    {
-        return numObjective_;
-    }
-    int getNumConstraintEq() const
-    {
-        return numConstraintEq_;
-    }
-    int getNumConstraintIneq() const
-    {
-        return numConstraintIneq_;
-    }
-
-    int& numVariable(){return numVariable_;}
-    int& numConstraintEq(){return numConstraintEq_;}
-    int& numConstraintIneq(){return numConstraintIneq_;}
-    int& numObjective(){return numObjective_;}
-};
-
-
-// @brief 非线性规划问题的雅可比矩阵信息 
-struct NLPJacInfo
-{
-    std::vector<int> idxVariable_;       // 变量索引，从0开始
-    std::vector<int> idxConstraint_;     // 约束索引，从0开始
-};
-
-/// @brief 非线性规划问题的向量上下界
-struct NLPVectorBounds
-{
-    size_t  size_{ 0 };              // 维度
-    double* lower_{ nullptr };       // 下界
-    double* upper_{ nullptr };       // 上界
-public:
-    size_t size() const { return size_; }
-    size_t& size(){return size_;}
-    double* lower(){return lower_;}
-    double* upper(){return upper_;}
-};
-
-/// @brief 非线性规划问题的向量值
-struct NLPVector
-{
-    double* data_{ nullptr };         // 数值
-    size_t  size_{ 0 };                // 维度
-public:
-    double* data() const {return data_;}
-    size_t& size(){return size_;}
-    size_t size() const { return size_; }
-    double& operator[](size_t index) {return data_[index];}
-    double operator[](size_t index) const {return data_[index];}
-};
-
-/// @brief 非线性规划问题的上下界值
-struct NLPBounds
-{
-    NLPVectorBounds variable_;        // 优化变量的上下界，不设置则默认是  -∞ <= variable <= +∞
-    NLPVectorBounds constraintIneq_;  // 不等式约束上下界，不设置则默认是  -∞ <= constrIneq <= 0
-    NLPVector       constraintEq_;    // 等式约束的期望值，不设置则默认是 0
-public:
-    NLPVectorBounds& variable(){return variable_;}
-    NLPVectorBounds& constraintIneq(){return constraintIneq_;}
-    NLPVector& constraintEq(){return constraintEq_;}
-};
-
-/// @brief 非线性规划问题输入
-struct NLPInput
-{
-    NLPVector variable_;
-public:
-    NLPVector& variable(){return variable_;}
-    const NLPVector& variable() const {return variable_;}
-};
-
-/// @brief 非线性规划问题输出
-struct NLPOutput
-{
-    NLPVector objective_;
-    NLPVector constraintEq_;
-    NLPVector constraintIneq_;
-public:
-    NLPVector& objective(){return objective_;}
-    NLPVector& constraintEq(){return constraintEq_;}
-    NLPVector& constraintIneq(){return constraintIneq_;}
-};
 
 
 class INLPProblem
@@ -145,34 +37,48 @@ public:
     /// @brief 获取问题的维度信息等
     virtual errc_t getInfo(NLPInfo& info) const = 0;
 
-    /// @brief 获取问题的雅可比矩阵信息
-    virtual errc_t getJacInfo(NLPJacInfo& info) const = 0;
+    /// @brief 计算目标函数和约束
+    /// @param variables 优化变量
+    /// @param objective 目标函数值，如果不需要输出目标函数值，则为 nullptr
+    /// @param constraints 约束值，默认等式约束在前，不等式约束在后，等式约束默认期望值为 0，不等式约束默认上下界为 -∞ <= ineq <= 0，如果不需要输出约束值则为空
+    /// @return 
+    virtual errc_t evalFitness(NLPConstVector& variables, double* objective, NLPVector& constraints) const = 0;
 
     /// @brief 获取问题的设计变量与约束的上下界
-    virtual errc_t getBounds(NLPBounds& bounds) const = 0;
+    virtual errc_t getBounds(NLPBounds& /*bounds*/) const {return eErrorNotImplemented;};
 
-
-    /// @brief 计算目标函数和约束
-    virtual errc_t evalFitness(const NLPInput& input, NLPOutput& output) const = 0;
-
-
-    /// @brief 计算非线性方程的解析(数值)Jacobi矩阵
-    /// @param ndim          维度   
-    /// @param x_input       变量
-    /// @param nzElemjacobi  jacobi矩阵非零元素
-    virtual errc_t evalJacobi(int numVariable, const double* variable, int numConstraint, int nnzJacobi, double* nzElemjacobi) const = 0;
-
+    /// @brief 是否实现了获取变量与约束上下界接口
+    virtual bool hasBounds() const { return false;}
 
     /// @brief 计算目标函数梯度
-    /// @param numVariable 
-    /// @param variable 
+    /// @param variables 优化变量
+    /// @param grad 目标函数梯度
     /// @return 
-    virtual errc_t evalGradient(int numVariable, const double* variable, double* grad) const = 0;
+    virtual errc_t evalGradient(NLPConstVector& /*variables*/, NLPVector& /*grad*/) const {return eErrorNotImplemented;};
 
+    /// @brief 是否实现了目标函数梯度计算接口
+    virtual bool hasGradient() const { return false;}
+
+    /// @brief 获取问题的雅可比矩阵的稀疏模式
+    virtual errc_t getJacobiSparsity(NLPJacInfo& /*info*/) const {return eErrorNotImplemented;};
+
+    /// @brief 是否实现了雅可比矩阵稀疏模式获取接口
+    virtual bool hasJacobiSparsity() const { return false;}
+
+    /// @brief 计算非线性方程的Jacobi矩阵
+    /// @param variables 优化变量
+    /// @param numConstraint 约束维度
+    /// @param nzElemjacobi  jacobi矩阵非零元素
+    virtual errc_t evalJacobi(NLPConstVector& /*variables*/, int /*numConstraint*/, int /*nnzJacobi*/, double* /*nzElemjacobi*/) const {return eErrorNotImplemented;};
+
+    /// @brief 是否实现了雅可比矩阵计算接口
+    virtual bool hasJacobi() const { return false;}
 
     /// @brief 获取初始猜测值(迭代初值/迭代起始点)
-    virtual errc_t getInitialGuess(int numVariable, double* variable) const = 0;
+    virtual errc_t getInitialGuess(NLPVector& /*variables*/) const {return eErrorNotImplemented;};
 
+    /// @brief 是否实现了初始猜测值获取接口
+    virtual bool hasInitialGuess() const { return false;}
 
 };
 

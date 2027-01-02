@@ -19,8 +19,9 @@
 
 
 #include "AstUtil/LibraryLoader.hpp"
-#include "AstUtil/Logger.hpp"
 #include "AstUtil/FileSystem.hpp"
+#include "AstUtil/Logger.hpp"
+#include "AstUtil/Posix.hpp"
 #include "SnoptAPI.hpp"
 #include <mutex>
 
@@ -30,86 +31,121 @@
 
 AST_NAMESPACE_BEGIN
 
-namespace
+SnoptAPI *SnoptAPI::Instance()
 {
-    SnoptCAPI s_snoptAPI{};
-    void* s_snoptLibHandle = nullptr;
-    std::mutex s_snoptMutex;
+    static SnoptAPI instance;
+    return &instance;
 }
 
-SnoptCAPI* aSnopt_Load(const char* sharedLibPath)
+SnoptAPI::~SnoptAPI()
 {
-    if (s_snoptLibHandle) {
-        return &s_snoptAPI;
-    }
-    else {
-        std::lock_guard<std::mutex> lock(s_snoptMutex); // 使用互斥锁保护加载过程
-        // 双重检查
-        if (s_snoptLibHandle) {
-            return &s_snoptAPI;
-        }
-        // 尝试加载库
-        s_snoptLibHandle = aLoadLibrary(sharedLibPath);
-        if (s_snoptLibHandle) {
-            s_snoptAPI.snopta = decltype(&snoptproto::snopta_)(aGetProcAddress(s_snoptLibHandle, A_STR(snopta_)));
-            s_snoptAPI.sninit = decltype(&snoptproto::sninit_)(aGetProcAddress(s_snoptLibHandle, A_STR(sninit_)));
-            s_snoptAPI.snjac  = decltype(&snoptproto::snjac_)(aGetProcAddress(s_snoptLibHandle, A_STR(snjac_)));
-            s_snoptAPI.snmema = decltype(&snoptproto::snmema_)(aGetProcAddress(s_snoptLibHandle, A_STR(snmema_)));
-            s_snoptAPI.snseti = decltype(&snoptproto::snseti_)(aGetProcAddress(s_snoptLibHandle, A_STR(snseti_)));
-            s_snoptAPI.snsetr = decltype(&snoptproto::snsetr_)(aGetProcAddress(s_snoptLibHandle, A_STR(snsetr_)));
-            s_snoptAPI.snset  = decltype(&snoptproto::snset_)(aGetProcAddress(s_snoptLibHandle, A_STR(snset_)));
+    unload();
+}
 
-            for (auto func : s_snoptAPI) {
-                if (func == nullptr) {
-                    // 如果有任何一个函数加载失败，则认为整个加载失败
-                    aSnopt_Unload();
-                    return nullptr;
-                }
-            }
+errc_t SnoptAPI::load()
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (library_)
+        return eNoError;
+    std::vector<std::string> dirpaths {std::string(), aLibDir(), fs::current_path()};
+    const char* libnames[] = {AST_SNOPT_LIB_NAME, AST_SNOPT_LIB_NAME_ALT};
+    for (auto libname : libnames)
+    {
+        for (auto dirpath : dirpaths)
+        {
+            std::string libpath;
+            if (!dirpath.empty())
+                libpath = dirpath + "/" + libname;
+            else
+                libpath = libname;
+            if (loadNoLock(StringView(libpath)) == eNoError)
+                return eNoError;
         }
     }
-    return aSnopt_Get();
+    return loadNoLock(posix::getenv("AST_SNOPT_SHARED_LIB"));
+}
+
+errc_t SnoptAPI::load(StringView sharedLibPath)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    // 已加载时保持现有库和函数表不变，避免释放仍在使用的函数指针
+    if (library_)
+        return eNoError;
+    return loadNoLock(sharedLibPath);
+}
+
+errc_t SnoptAPI::loadNoLock(StringView sharedLibPath)
+{
+    auto* library = aLoadLibrary(sharedLibPath);
+    if (!library) {
+        return eError;
+    }
+    SnoptFunctions functions;
+    functions.snopta_ = decltype(&snoptproto::snopta_)(aGetProcAddress(library, A_STR(snopta_)));
+    functions.sninit_ = decltype(&snoptproto::sninit_)(aGetProcAddress(library, A_STR(sninit_)));
+    functions.snjac_  = decltype(&snoptproto::snjac_) (aGetProcAddress(library, A_STR(snjac_)));
+    functions.snmema_ = decltype(&snoptproto::snmema_)(aGetProcAddress(library, A_STR(snmema_)));
+    functions.sngeti_ = decltype(&snoptproto::sngeti_)(aGetProcAddress(library, A_STR(sngeti_)));
+    functions.sngetr_ = decltype(&snoptproto::sngetr_)(aGetProcAddress(library, A_STR(sngetr_)));
+    functions.snseti_ = decltype(&snoptproto::snseti_)(aGetProcAddress(library, A_STR(snseti_)));
+    functions.snsetr_ = decltype(&snoptproto::snsetr_)(aGetProcAddress(library, A_STR(snsetr_)));
+    functions.snset_  = decltype(&snoptproto::snset_) (aGetProcAddress(library, A_STR(snset_)));
+
+    for (auto func : functions) 
+    {
+        if (func == nullptr) 
+        {
+            // 如果有任何一个函数加载失败，则认为整个加载失败
+            aFreeLibrary(library);
+            return eError;
+        }
+    }
+    static_cast<SnoptFunctions&>(*this) = functions;
+    library_ = library;
+    return eNoError;
+}
+
+void SnoptAPI::unload()
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (library_) {
+        aFreeLibrary(library_);
+        library_ = nullptr;
+    }
+}
+
+SnoptAPI* aSnopt_Load(const char* sharedLibPath)
+{
+    auto api = SnoptAPI::Instance();
+    if(api->load(sharedLibPath) == eNoError)
+        return api;
+    return nullptr;
 }
 
 void aSnopt_Unload()
 {
-    s_snoptAPI = {}; // 清空函数指针
-    if (s_snoptLibHandle) {
-        aFreeLibrary(s_snoptLibHandle);
-        s_snoptLibHandle = nullptr;
-    }
+    auto api = SnoptAPI::Instance();
+    api->unload();
 }
 
-static SnoptCAPI* aSnopt_Load(const fs::path& path)
-{
-    return aSnopt_Load(path.string().c_str());
-}
 
-SnoptCAPI* aSnopt_Find()
+SnoptAPI* aSnopt_Find()
 {
-    if(s_snoptLibHandle)
-        return &s_snoptAPI;
-    SnoptCAPI* api;
-    if ((api = aSnopt_Load(fs::path(aLibDir()) / AST_SNOPT_LIB_NAME)))
+    auto api = SnoptAPI::Instance();
+    if(api->isLoaded())
         return api;
-    if ((api = aSnopt_Load(fs::current_path() / AST_SNOPT_LIB_NAME)))
-        return api;
-    if ((api = aSnopt_Load(fs::path(aLibDir()) / AST_SNOPT_LIB_NAME_ALT)))
-        return api;
-    if ((api = aSnopt_Load(fs::current_path() / AST_SNOPT_LIB_NAME_ALT)))
+    if(api->load() == eNoError)
         return api;
     return nullptr;
 }
 
-SnoptCAPI* aSnopt_Get()
+SnoptAPI* aSnopt_Get()
 {
-    if (s_snoptLibHandle)
-        return &s_snoptAPI;
+    auto api = SnoptAPI::Instance();
+    if(api->isLoaded())
+        return api;
     return nullptr;
 }
-
-
-
 
 
 AST_NAMESPACE_END

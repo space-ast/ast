@@ -22,6 +22,35 @@
  
 AST_NAMESPACE_BEGIN
  
+std::string NLPSolver::name() const 
+{
+    return typeid(*this).name(); 
+}
+
+errc_t NLPSolver::setVerbose(bool /*verbose*/)
+{
+    return eErrorUnsupported;
+}
+
+errc_t NLPSolver::setOptionInt(StringView /*option*/, int /*value*/)
+{
+    return eErrorUnsupported;
+}
+
+errc_t NLPSolver::getOptionInt(StringView /*option*/, int& /*value*/)
+{
+    return eErrorUnsupported;
+}
+
+errc_t NLPSolver::setOptionReal(StringView /*option*/, double /*value*/)
+{
+    return eErrorUnsupported;
+}
+
+errc_t NLPSolver::getOptionReal(StringView /*option*/, double& /*value*/)
+{
+    return eErrorUnsupported;
+}
  
 AST_NAMESPACE_END
  

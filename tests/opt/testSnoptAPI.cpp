@@ -1,4 +1,4 @@
-﻿/// @file      testSnoptAPI.cpp
+/// @file      testSnoptAPI.cpp
 /// @brief     
 /// @details   ~
 /// @author    axel
@@ -27,11 +27,47 @@ AST_USING_NAMESPACE
 
 TEST(SnoptAPI, BasicUsage)
 {
-    auto api = aSnopt_Find();
-    printf("snoptapi address: %p\n", (void*)api);
-    api = aSnopt_Load(AST_LIB_LINKNAME("AstMock"));
-    printf("snoptapi address: %p\n", (void*)api);
-    EXPECT_TRUE(api);
+    aSnopt_Unload();
+    EXPECT_EQ(aSnopt_Get(), nullptr);
+
+    auto api = aSnopt_Load(AST_LIB_LINKNAME("AstMock"));
+    ASSERT_NE(api, nullptr);
+    EXPECT_TRUE(api->isLoaded());
+    EXPECT_EQ(aSnopt_Get(), api);
+    EXPECT_EQ(aSnopt_Find(), api);
+    EXPECT_EQ(api->load(), eNoError);
+
+    const auto snseti = api->snseti_;
+    ASSERT_NE(snseti, nullptr);
+
+    // 已加载时再次显式加载不能替换或释放现有库
+    EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstMock")), api);
+    EXPECT_TRUE(api->isLoaded());
+    EXPECT_EQ(api->snseti_, snseti);
+
+    // 加载另一个库的请求被忽略，现有函数表保持可用
+    EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstUtil")), api);
+    EXPECT_TRUE(api->isLoaded());
+    EXPECT_EQ(api->snseti_, snseti);
+    EXPECT_EQ(aSnopt_Find(), api);
+
+    EXPECT_EQ(api->load("missing_snopt_library_for_test"), eNoError);
+    EXPECT_TRUE(api->isLoaded());
+    EXPECT_EQ(api->snseti_, snseti);
+
+    aSnopt_Unload();
+    EXPECT_FALSE(api->isLoaded());
+    EXPECT_EQ(aSnopt_Get(), nullptr);
+
+    // 卸载后非法库缺少 SNOPT 符号，加载失败且不提交函数表
+    EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstUtil")), nullptr);
+    EXPECT_FALSE(api->isLoaded());
+    EXPECT_EQ(api->load("missing_snopt_library_for_test"), eError);
+    EXPECT_FALSE(api->isLoaded());
+
+    EXPECT_EQ(aSnopt_Load(AST_LIB_LINKNAME("AstMock")), api);
+    EXPECT_TRUE(api->isLoaded());
+    aSnopt_Unload();
 }
 
 GTEST_MAIN()

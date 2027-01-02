@@ -1,4 +1,4 @@
-﻿target("AstMock")
+target("AstMock")
     set_kind("shared")
     add_files("**.cpp")
     add_files("**.c")
@@ -13,7 +13,10 @@
                 "snopta_", "sninit_",  "snset_", 
                 "sngeti_", "sngetr_", "sngetc_", 
                 "snseti_", "snsetr_",
-                "snspec_", "snmema_", "snjac_"
+                "snspec_", "snmema_", "snjac_",
+                "aMockSnoptReset", "aMockSnoptSetInfo",
+                "aMockSnoptSetOptionError", "aMockSnoptSetCallUsrFun",
+                "aMockSnoptSetWorkspace"
             },
         })
     end

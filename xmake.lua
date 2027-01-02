@@ -295,6 +295,7 @@ else
     add_requires("cminpack", {optional = true, configs = {long_double = true}})     -- 可选的cminpack库，用于求解非线性方程组
     add_requires("cspice", {optional = true})                                       -- 可选的cspice库，用于天文计算
     add_requires("ipopt", {optional = true, configs = {shared = true, debug = is_mode("debug")}}) -- 可选的ipopt库，用于求解非线性优化问题
+    add_requires("nlopt", {optional = true, configs = {shared = true}})             -- 可选的nlopt库，用于求解非线性优化问题
 
     local qt_sdkver = get_config("qt_sdkver")
     local system_qt = get_config("system_qt")

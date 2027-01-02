@@ -37,7 +37,6 @@
 #include "AstPlot/AstPlot.hpp"
 #include "AstOpt/NLPProblem.hpp"
 #include "FreeReturnPlan.hpp"
-#include "FreeReturnProblem.hpp"
 #include "cminpack.h"
 
 AST_USING_NAMESPACE
@@ -229,17 +228,17 @@ int freeReturnTest1()
     return 0;
 }
 
-int freeReturnTest2()
-{
-    aInitialize();
-    NLPProblem problem(new FreeReturnProblem());
-    double ustep = 1e-10;
-    double x[3] = {0.0, 0.0, 0.0};
-    double colmaj_jacobi[9] = {};
-    problem.evalNLEJacobiBD(ustep, 3, x, 3, colmaj_jacobi);
-    aColMajorMatrixPrint(colmaj_jacobi, 3, 3);
-    return 0;
-}
+// int freeReturnTest2()
+// {
+//     aInitialize();
+//     NLPProblem problem(new FreeReturnProblem());
+//     double ustep = 1e-10;
+//     double x[3] = {0.0, 0.0, 0.0};
+//     double colmaj_jacobi[9] = {};
+//     problem.evalNLEJacobiBD(ustep, 3, x, 3, colmaj_jacobi);
+//     aColMajorMatrixPrint(colmaj_jacobi, 3, 3);
+//     return 0;
+// }
 
 int targetfunc(void *p, int n, const double *x, double *fvec, int iflag )
 {

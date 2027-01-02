@@ -22,36 +22,73 @@
 
 #include "AstGlobal.h"
 #include "snopt_ast.h"
+#include <mutex>
 
 AST_NAMESPACE_BEGIN
 
 
-struct SnoptCAPI
+class SnoptFunctions
 {
-	decltype(&snoptproto::snopta_) snopta;
-	decltype(&snoptproto::sninit_) sninit;
-	decltype(&snoptproto::snjac_)  snjac;
-	decltype(&snoptproto::snmema_) snmema;
-	decltype(&snoptproto::snseti_) snseti;
-	decltype(&snoptproto::snsetr_) snsetr;
-	decltype(&snoptproto::snset_)  snset;
+public:
+	decltype(&snoptproto::snopta_) snopta_{};
+	decltype(&snoptproto::sninit_) sninit_{};
+	decltype(&snoptproto::snjac_)  snjac_{};
+	decltype(&snoptproto::snmema_) snmema_{};
+	decltype(&snoptproto::sngeti_) sngeti_{};
+	decltype(&snoptproto::sngetr_) sngetr_{};
+	decltype(&snoptproto::snseti_) snseti_{};
+	decltype(&snoptproto::snsetr_) snsetr_{};
+	decltype(&snoptproto::snset_)  snset_{};
 	A_DEF_POD_ITERABLE(void*)
+};
+
+class AST_OPT_API SnoptAPI: public SnoptFunctions
+{
+public:
+	SnoptAPI() = default;
+	~SnoptAPI();
+	A_DISABLE_COPY(SnoptAPI)
+public:
+	static SnoptAPI* Instance();
+public:
+	/// @brief 加载动态库
+	errc_t load();
+	
+	/// @brief 加载动态库
+	/// @param sharedLibPath 动态库路径
+	errc_t load(StringView sharedLibPath);
+
+	/// @brief 是否已加载了动态库
+	bool isLoaded() const
+	{
+		std::lock_guard<std::mutex> lock(mutex_);
+		return library_ != nullptr;
+	}
+
+	/// @brief 卸载动态库
+	void unload();
+private:
+	/// @note 以下函数不加锁，调用方必须已持有 mutex_
+	errc_t loadNoLock(StringView sharedLibPath);
+
+	void* library_{};		///< 动态库句柄
+	mutable std::mutex mutex_{};	///< 保护动态库加载与函数表发布
 };
 
 
 /// @brief 加载snopt动态库函数
 /// @param sharedLibPath
 /// @return 成功返回非空，失败返回空
-AST_OPT_CAPI SnoptCAPI* aSnopt_Load(const char* sharedLibPath);
+AST_OPT_CAPI SnoptAPI* aSnopt_Load(const char* sharedLibPath);
 
 
 AST_OPT_CAPI void aSnopt_Unload();
 
 
-AST_OPT_CAPI SnoptCAPI* aSnopt_Find();
+AST_OPT_CAPI SnoptAPI* aSnopt_Find();
 
 
-AST_OPT_CAPI SnoptCAPI* aSnopt_Get();
+AST_OPT_CAPI SnoptAPI* aSnopt_Get();
 
 
 
@@ -60,4 +97,3 @@ AST_OPT_CAPI SnoptCAPI* aSnopt_Get();
 
 
 AST_NAMESPACE_END
-

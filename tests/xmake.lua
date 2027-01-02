@@ -28,7 +28,21 @@ add_packages("gtest")
 -- 确保测试代码在运行时能找到libcurl库
 add_packages("libcurl", {links = {}})
 -- 插件相关测试需要对应的 AST_WITH_* 宏；插件运行时动态加载，这里只引入包、不链接
-add_packages("cpp-httplib", "duktape", "openvbs", {links = {}})
+add_packages("cpp-httplib", "duktape", "openvbs", "cminpack", {links = {}})
+
+-- 与各插件目标的启用条件保持一致，供插件测试区分“未构建”和“创建失败”
+if has_config("build_plugins") and not is_plat("wasm") then
+    add_defines("AST_TEST_SNOPT_PLUGIN_ENABLED")
+    if has_package("cminpack") then
+        add_defines("AST_TEST_MINPACK_PLUGIN_ENABLED")
+    end
+    if has_package("ipopt") then
+        add_defines("AST_TEST_IPOPT_PLUGIN_ENABLED")
+    end
+    if has_package("nlopt") then
+        add_defines("AST_TEST_NLOPT_PLUGIN_ENABLED")
+    end
+end
 
 -- 按工程实际解析到的包自动添加 AST_WITH_* 宏
 add_rules("ast.project_package_defines")
@@ -58,6 +72,19 @@ for _, file in ipairs(test_files1) do
         add_files(file)
         set_kind("binary")
         add_tests("unittest")
+        if basename == "testIpoptSolver" and has_package("ipopt") then
+            add_packages("ipopt")
+            -- Ipopt 的 Windows 运行时 DLL 位于包 bin 目录，补充到测试运行 PATH
+            on_load(function(target)
+                local pkg = target:pkg("ipopt")
+                if pkg then
+                    target:add("runenvs", "PATH", path.join(pkg:installdir({readonly = true}), "bin"))
+                end
+            end)
+        elseif basename == "testNLoptSolver" and has_package("nlopt") then
+            add_packages("nlopt")
+        end
+    target_end()
 end
 local test_files2 = os.files("**/test*.cxx")
 for _, file in ipairs(test_files2) do
